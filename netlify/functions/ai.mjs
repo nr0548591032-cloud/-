@@ -7,7 +7,7 @@
    - השרת רק קורא ומחזיר הצעה. הוא לא כותב, לא מוחק ולא משנה שום נתון.
      השמירה נעשית באפליקציה, ורק אחרי אישור של המשתמש.
    כתובת: /api/ai   (POST)
-   גוף הבקשה: { task: "pricelist" | "document" | "voice" | "quotes", parts: [...], hint?: "..." }
+   גוף הבקשה: { task: "pricelist" | "document" | "delivery" | "invoice" | "voice" | "quotes", parts: [...], hint?: "..." }
      quotes = השוואת הצעות מחיר של פרויקט (טקסט JSON בלבד, בלי קבצים)
      parts: { type:"text", text } | { type:"image", mediaType, data } | { type:"pdf", data }
      (data = base64, בלי הקידומת data:...)
@@ -82,6 +82,38 @@ const TOOLS = {
         }
       },
       required: ["rows"]
+    }
+  },
+  invoice: {
+    name: "save_supplier_invoice",
+    description: "Return the product rows of a supplier invoice (חשבונית ספק), each matched to the order line it belongs to, with quantity and price as printed.",
+    input_schema: {
+      type: "object",
+      properties: {
+        supplier: { type: "string", description: "Supplier name as printed, or empty" },
+        doc_number: { type: "string", description: "Invoice number, or empty" },
+        date: { type: "string", description: "Invoice date as YYYY-MM-DD if possible, else empty" },
+        prices_include_vat: { type: ["boolean", "null"], description: "true if the line prices include VAT, false if the line prices are before VAT (VAT added at the bottom), null if unclear" },
+        total: { type: ["number", "null"], description: "Final total to pay including VAT, as printed" },
+        rows: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "Product description exactly as printed (Hebrew, correct reading order)" },
+              sku: { type: "string", description: "Item code (מק\"ט) or empty" },
+              line: { type: "integer", description: "Index of the matching order line from the list in the user info, or -1 if this product is not in the order" },
+              qty: { type: ["number", "null"], description: "Quantity charged, as printed (same unit as unit_price)" },
+              unit_price: { type: ["number", "null"], description: "Price per unit as printed, after the line discount if a discount is shown" },
+              line_total: { type: ["number", "null"], description: "Line total as printed (after discount), or null" },
+              confidence: { type: "string", enum: ["high", "low"], description: "low if the match, quantity or price is uncertain" },
+              note: { type: "string", description: "Short Hebrew note if something is unclear, else empty" }
+            },
+            required: ["name", "line", "confidence"]
+          }
+        }
+      },
+      required: ["rows", "prices_include_vat"]
     }
   },
   document: {
@@ -167,6 +199,11 @@ const PROMPTS = {
     "החזר כל שורת מוצר שמופיעה בתעודה בעזרת הכלי save_delivery_note. לכל שורה: התאם אותה לשורת ההזמנה המתאימה (line = המספר מהרשימה), לפי מק\"ט אם יש ואחרת לפי שם המוצר, גם אם השם כתוב קצת אחרת. " +
     "qty = הכמות שסופקה, ביחידת ההזנה של אותה שורה (אם השורה בקרטונים – בקרטונים). אם בתעודה כתוב ביחידות ושורת ההזמנה בקרטונים, המר לפי מה שכתוב בשם המוצר; אם אי אפשר לדעת – החזר null וסמן confidence=low. " +
     "מוצר שלא מופיע בהזמנה – line=-1. אל תמציא שורות ואל תנחש כמויות שלא כתובות. דלג על כותרות, סיכומים ומע\"מ.",
+  invoice:
+    "זו חשבונית (או חשבונית מס / קבלה) של ספק מזון / ציוד למוסד בישראל. היא יכולה להיות סרוקה או מצולמת. במידע הנוסף יש רשימה ממוספרת של שורות ההזמנה שנשלחה לספק, עם הכמות ומחיר המחירון. " +
+    "החזר כל שורת מוצר שמופיעה בחשבונית בעזרת הכלי save_supplier_invoice. לכל שורה: התאם אותה לשורת ההזמנה המתאימה (line = המספר מהרשימה), לפי מק\"ט אם יש ואחרת לפי שם המוצר, גם אם השם כתוב קצת אחרת. " +
+    "qty, unit_price ו-line_total – בדיוק כפי שהם מודפסים בחשבונית (אם החיוב בקרטונים – הכמות בקרטונים והמחיר לקרטון). אם יש הנחה בשורה – unit_price אחרי ההנחה. אל תמיר מע\"מ בעצמך, רק דווח ב-prices_include_vat אם מחירי השורות כוללים מע\"מ. " +
+    "מוצר שלא מופיע בהזמנה – line=-1. אל תמציא שורות ואל תנחש מספרים שלא כתובים. דלג על כותרות, סיכומים, מע\"מ ופיקדונות.",
   document:
     "זה מסמך שהועלה למערכת ניהול של בניין / מוסד בישראל (חשבונית, קבלה, אישור עבודה, אישור בודק, דוח ליקויים, הצעת מחיר, חוזה שירות ועוד). " +
     "זהה את סוג המסמך והחזר את השדות בעזרת הכלי save_document. אל תנחש: שדה שלא כתוב – השאר ריק. " +
@@ -237,10 +274,10 @@ export default async (req) => {
   const blocks = toBlocks(body.parts);
   if (!blocks.length) return json({ ok: false, error: "לא נשלח תוכן לקריאה" }, 400);
 
-  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : task === "delivery" ? 6000 : 500) : "";
+  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : (task === "delivery" || task === "invoice") ? 6000 : 500) : "";
   const payload = {
     model: env("AI_MODEL", "claude-sonnet-5-5"),
-    max_tokens: task === "pricelist" ? 16000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : task === "delivery" ? 6000 : 4000,
+    max_tokens: task === "pricelist" ? 16000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,
     tools: [TOOLS[task]],
     tool_choice: { type: "auto" },
     messages: [{ role: "user", content: [...blocks, { type: "text", text: PROMPTS[task] + hint + "\n\nחובה להחזיר את התשובה רק דרך קריאה לכלי " + TOOLS[task].name + ", בלי טקסט נוסף." }] }]
