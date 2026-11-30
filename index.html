@@ -3725,7 +3725,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261147; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261148; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21642,6 +21642,168 @@ html.cm-open .sp-toast.spx{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .spx .gcalc b{font-family:var(--sp-f-head);font-weight:400;font-size:1.3rem}
 
 
+/* ===== תפריט, מנות ותוספות – עיצוב חדש (נובמבר 2026) ===== */
+.spx .mn-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.spx .mn-seg{display:flex;gap:4px;background:var(--sp-chip);padding:4px;border-radius:14px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.spx .mn-seg::-webkit-scrollbar{display:none}
+.spx .mn-seg button{border:0;background:transparent;border-radius:10px;min-height:38px;padding:0 14px;font:600 14px var(--sp-f-body);color:var(--sp-soft);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.spx .mn-seg button[aria-pressed="true"]{background:var(--sp-card);color:var(--sp-ink);box-shadow:var(--sp-shadow)}
+.spx .mn-seg .n{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.spx .sb.mn-agent{background:var(--sp-brand-dark);color:#fff;border-color:transparent}
+.spx .sb.mn-agent svg{color:#7fe0e0}
+.spx .mn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+@media (max-width:420px){.spx .mk{padding:10px 12px}.spx .mk .v{font-size:1.2rem}}
+.spx .mk{background:var(--sp-card);border-radius:var(--sp-r);padding:12px 14px;box-shadow:var(--sp-shadow);display:flex;flex-direction:column;gap:5px;border:0;text-align:right;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s}
+.spx button.mk{cursor:pointer}
+.spx button.mk:hover{transform:translateY(-2px);box-shadow:var(--sp-shadow-up)}
+.spx .mk .k{font-size:12.5px;color:var(--sp-soft);font-weight:600}
+.spx .mk .v{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums}
+.spx .mk .s{font-size:12px;color:var(--sp-soft)}
+.spx .mk .bar{height:6px;border-radius:6px;background:var(--sp-chip);overflow:hidden}
+.spx .mk .bar i{display:block;height:100%;border-radius:6px;background:#0e9a9a;animation:spgrow .7s ease-out}
+.spx .mk .bar i.r{background:#d6362f}.spx .mk .bar i.a{background:#d99100}.spx .mk .bar i.g{background:#18864c}
+@keyframes spgrow{from{width:0}}
+.spx .dstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.spx .dday{border:1px solid var(--sp-line);background:#fff;border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font:inherit;color:var(--sp-ink);min-height:84px;transition:transform .15s,box-shadow .15s;min-width:0}
+.spx .dday:hover{transform:translateY(-2px);box-shadow:var(--sp-shadow)}
+.spx .dday[aria-pressed="true"]{background:#0e9a9a;border-color:#0e9a9a;color:#fff}
+.spx .dday b{font-size:14px}
+.spx .dday .bars{display:flex;align-items:flex-end;gap:3px;height:26px}
+.spx .dday .bars i{width:7px;border-radius:3px;min-height:3px}
+.spx .dday .c{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.spx .dday.drop-on,.spx .mcard.drop-on{outline:3px dashed #0e9a9a;outline-offset:2px}
+.spx .mn-dndhint{font-size:12px}
+@media (max-width:560px){.spx .dday{min-height:62px;padding:6px 1px}.spx .dday b{font-size:12.5px}.spx .dday .c{display:none}.spx .mn-dndhint{display:none}}
+.spx .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.spx .mcard{background:var(--sp-card);border-radius:18px;box-shadow:var(--sp-shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.spx .mc-h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.spx .mc-ic{width:38px;height:38px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.spx .mc-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spx .mc-h h3{margin:0;font-family:var(--sp-f-head);font-weight:400;font-size:1.2rem}
+.spx .mc-sub{font-size:12.5px;color:#4a443c}
+.spx .mc-h .stepper{background:#fff}
+.spx .mc-b{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.spx .mc-f{display:flex;justify-content:flex-end;align-items:center;gap:4px;padding:0 10px 8px}
+.spx .mdish{display:flex;align-items:flex-start;gap:10px;padding:9px 8px 9px 4px;border-radius:14px;background:#fff;border:1px solid rgba(32,30,29,.08);transition:box-shadow .15s}
+.spx .mdish:hover{box-shadow:var(--sp-shadow)}
+.spx .mdish[draggable="true"]{cursor:grab}
+.spx .mdish.dragging{opacity:.45}
+.spx .plate{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.spx .plate svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.spx .plate.lg{width:54px;height:54px;background:#fff!important;box-shadow:0 4px 12px rgba(46,43,37,.12)}
+.spx .plate.lg svg{width:30px;height:30px}
+.spx .md-top{display:flex;align-items:center;gap:4px}
+.spx .md-name{border:0;background:none;padding:0;font:700 15px var(--sp-f-body);color:var(--sp-ink);cursor:pointer;text-align:right;flex:1;min-width:0;overflow-wrap:anywhere}
+.spx .md-name:hover{color:#0a7373}
+.spx .md-cost{font-size:12.5px;color:var(--sp-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spx .md-sides{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}
+.spx .spill{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;padding:2px 4px 2px 9px;border-radius:999px;background:#f0fae1;color:#3f5a1f;border:1px dashed #b9d38f}
+.spx .spill button{border:0;background:none;cursor:pointer;color:inherit;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.spx .md-add{font:600 12.5px var(--sp-f-body);padding:2px 10px;border-radius:999px;background:transparent;color:#0a7373;border:1px solid #9fd8d8;cursor:pointer;min-height:28px}
+.spx .fbb{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.spx .fbb.out{background:#fde3e1;color:#a0241d}.spx .fbb.left{background:#e1ecfb;color:#1d4f9c}
+.spx .mc-add{min-height:44px;border-radius:12px;border:1.5px dashed rgba(14,154,154,.55);background:transparent;color:#0a7373;font:700 14px var(--sp-f-body);cursor:pointer;width:100%}
+.spx .mc-add:hover{background:#e1f4f4}
+.spx .dtool{gap:10px}
+.spx .dtool .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spx .dtool .search{flex:1 1 240px}
+.spx .abc{display:flex;flex-wrap:wrap;gap:3px}
+.spx .abc button{width:32px;height:32px;border-radius:9px;border:0;background:#fff;font:700 14px var(--sp-f-body);cursor:pointer;color:var(--sp-ink)}
+.spx .abc button:hover:not(:disabled){background:#0e9a9a;color:#fff}
+.spx .abc button:disabled{background:transparent;color:#b7ad9e;cursor:default}
+.spx .dlist{display:flex;flex-direction:column;gap:12px}
+.spx .dl-cell{position:relative;display:flex;flex-direction:column;scroll-margin-top:90px;min-width:0}
+.spx .dl-cell>*{flex:1}
+.spx .dl-l{position:absolute;top:-9px;inset-inline-start:-6px;z-index:1;width:28px;height:28px;border-radius:9px;background:#0e9a9a;color:#fff;font:700 14px var(--sp-f-body);display:flex;align-items:center;justify-content:center;box-shadow:var(--sp-shadow);flex:none!important}
+.spx .dl-cell.flash>*:not(.dl-l){outline:3px solid #0e9a9a;outline-offset:2px}
+.spx .dl-h{display:flex;align-items:center;gap:10px;scroll-margin-top:90px}
+.spx .dl-h b{font-family:var(--sp-f-head);font-weight:400;font-size:1.35rem;color:#0a7373}
+.spx .dl-h i{flex:1;height:1px;background:var(--sp-line)}
+.spx .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.spx .dcard{background:var(--sp-card);border-radius:20px;overflow:hidden;box-shadow:var(--sp-shadow);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s;min-width:0}
+.spx .dcard:hover{transform:translateY(-2px);box-shadow:var(--sp-shadow-up)}
+.spx .dc-h{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 6px}
+.spx .dc-cat{font-size:12px;font-weight:700}
+.spx .dc-name{border:0;background:none;padding:0;font-family:var(--sp-f-head);font-weight:400;font-size:1.3rem;color:var(--sp-ink);cursor:pointer;text-align:right;overflow-wrap:anywhere}
+.spx .dc-heart{background:#fff;width:38px;height:38px}
+.spx .dc-b{padding:12px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.spx .dc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+.spx .dc-stats div{background:#fff;border-radius:12px;padding:6px 9px;display:flex;flex-direction:column}
+.spx .dc-stats span{font-size:11.5px;color:var(--sp-soft)}
+.spx .dc-stats b{font-size:15.5px;font-variant-numeric:tabular-nums}
+.spx .dc-b .dc-edit{margin-top:auto;justify-content:center}
+.spx .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.spx .scard{border-radius:16px;border:1.5px dashed #b9d38f;background:#f6fbef;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;font:inherit;color:inherit;text-align:right;transition:transform .15s,box-shadow .15s;min-height:56px}
+.spx .scard:hover{transform:translateY(-2px);box-shadow:var(--sp-shadow)}
+.spx .scard .lf{width:36px;height:36px;border-radius:50%;background:#ddf3e5;color:#18864c;display:flex;align-items:center;justify-content:center;flex:none}
+.spx .scard b{display:block;font-size:14.5px}
+.spx .scard .muted{font-size:12px;color:#4a5a3a}
+/* חלון צד לעריכת מנה */
+.spx .ov.ov-dr{justify-content:flex-start;align-items:stretch;padding:0}
+.spx .modal.drawer{max-width:540px;width:100%;max-height:none;height:100%;border-radius:0;padding:0;gap:0}
+.spx .modal.drawer.dr-in{animation:spdr .22s ease-out}
+@keyframes spdr{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+.spx .dr-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top,0px))}
+.spx .dr-kick{font-size:12px;font-weight:700}
+.spx .dr-name{display:block;width:100%;border:0;background:transparent;font-family:var(--sp-f-head);font-size:1.55rem;padding:2px 0;outline:none;color:var(--sp-ink);border-radius:0}
+.spx .dr-name:focus{box-shadow:0 2px 0 #0e9a9a}
+.spx .dr-fav{background:#fff;width:42px;height:42px}
+.spx .dr-x{width:44px;height:44px;border-radius:12px;border:0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;color:var(--sp-ink)}
+.spx .dr-body{padding:14px 16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.spx .dr-sec{display:flex;flex-direction:column;gap:8px}
+.spx .dr-sec h3{margin:0;font-size:15px}
+.spx .dr-ing{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 10px}
+.spx .dr-ing .stepper input{width:64px}
+.spx .dr-sides{background:#f6fbef;border:1px solid #cfe3b3;border-radius:16px;padding:12px}
+.spx .dr-chosen{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;align-items:center}
+.spx .dr-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 12px;border-radius:999px;background:#18864c;color:#fff;font-weight:600;font-size:14px}
+.spx .dr-chip button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.spx .dr-sl{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow:auto;background:#fff;border-radius:12px;padding:6px}
+.spx .dr-lt{font-size:12px;font-weight:700;color:#0a7373;padding:6px 8px 2px}
+.spx .dr-opt{display:flex;align-items:center;gap:10px;min-height:44px;border:0;border-radius:10px;background:transparent;padding:0 10px;text-align:right;font:inherit;font-size:14.5px;cursor:pointer;color:var(--sp-ink);width:100%}
+.spx .dr-opt:hover{background:var(--sp-bg)}
+.spx .dr-opt[aria-pressed="true"]{background:#eef8e6}
+.spx .dr-box{width:22px;height:22px;border-radius:6px;border:2px solid #b7ad9e;background:#fff;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.spx .dr-opt[aria-pressed="true"] .dr-box{background:#18864c;border-color:#18864c}
+.spx .dr-new{min-height:44px;border:0;border-radius:10px;background:#e1f4f4;color:#0a7373;font:700 14.5px var(--sp-f-body);text-align:right;padding:0 12px;cursor:pointer}
+.spx .dr-fb{background:#fff0d4;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.spx .dr-foot{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sp-line);background:var(--sp-card)}
+.spx .dr-st{flex:1;font-size:12.5px;font-weight:600;color:#18864c;min-width:130px}
+.spx .dr-st.w{color:#b86e00}
+/* "+ מנה" בארוחה */
+.spx .pk-list{display:flex;flex-direction:column;gap:2px;max-height:min(58vh,520px);overflow:auto;margin:0 -4px;padding:0 4px}
+.spx .pk-g{font-size:12px;font-weight:700;padding:8px 8px 2px}
+.spx .pk-it{display:flex;align-items:center;gap:10px;min-height:46px;border:0;border-radius:12px;background:transparent;padding:4px 8px;text-align:right;font:inherit;font-size:14.5px;cursor:pointer;color:var(--sp-ink);width:100%}
+.spx .pk-it:hover:not(:disabled){background:var(--sp-bg)}
+.spx .pk-it .plate{width:32px;height:32px}.spx .pk-it .plate svg{width:18px;height:18px}
+.spx .pk-it:disabled{opacity:.6;cursor:default}
+.spx .pk-it .st{font-size:12px;color:#18864c;font-weight:700;white-space:nowrap}
+/* שכבה עליונה: אישור והודעת "שינויים שלא נשמרו" */
+#sp-layerRoot .ov{z-index:9100}
+.spx .modal.guard{max-width:420px;gap:10px}
+.spx .modal.guard h2{margin:0}
+.spx .modal.guard .g-ic{width:46px;height:46px;border-radius:14px;background:#fff0d4;color:#b86e00;display:flex;align-items:center;justify-content:center}
+.spx .modal.guard .sb{width:100%;justify-content:center;min-height:46px}
+/* סוכן עלויות */
+.spx .modal.wide{max-width:860px}
+.spx .ag-logo{width:40px;height:40px;border-radius:12px;background:#0e9a9a;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.spx .ag-logo svg{width:22px;height:22px}
+.spx .ag-alerts{display:flex;flex-direction:column;gap:6px;background:var(--sp-bg);border-radius:14px;padding:10px 12px}
+.spx .ag-al{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.5}
+.spx .ag-al i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.spx .ag-chat{display:flex;flex-direction:column;gap:10px}
+.spx .ag-u{align-self:flex-start;max-width:85%;background:#0e9a9a;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 13px;font-size:14.5px}
+.spx .ag-a{align-self:flex-end;width:min(100%,680px);background:#fff;border:1px solid var(--sp-line);border-radius:16px 16px 16px 4px;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.6}
+.spx .ag-tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.spx .ag-tip{border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;background:#fff0d4}
+.spx .ag-tip:nth-child(3n+2){background:#e1ecfb}.spx .ag-tip:nth-child(3n){background:#ddf3e5}
+.spx .ag-tip .sv{font-weight:700;color:#18864c}
+.spx .ag-in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spx .ag-in input{flex:1 1 220px;min-height:44px}
+.spx .ag-busy{display:flex;align-items:center;gap:8px;color:var(--sp-soft);font-size:13.5px;align-self:flex-end}
+.spx .sp-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--sp-chip);border-top-color:#0e9a9a;animation:spspin .8s linear infinite;display:inline-block}
+@keyframes spspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spx .modal.drawer.dr-in,.spx .mk .bar i{animation:none}.spx .dcard,.spx .mk,.spx .dday,.spx .scard{transition:none}}
 </style>
 <script>
 /* ===================== רכש ואספקה (מודול) =====================
@@ -23563,7 +23725,7 @@ function weekNumOf(ds){
 const mealsOf = (w, day) => S.menu.filter(m=>(m.week||1)===w && m.day===day);
 const dm = ds => { const d = new Date(ds+'T00:00:00'); return d.getDate()+'.'+(d.getMonth()+1); };
 
-let MN = {view: pref('mnview') || 'week', day: new Date().getDay(), week: null, openDish:null, dishFilter:'all', period:'week', calcWeek: null, month:today().slice(0,7), counts:null, deduct:true, weekShabbat:true, ingQ:'', cycOpen:false, calYm:today().slice(0,7)};
+let MN = {view: pref('mnview') || 'week', day: new Date().getDay(), week: null, openDish:null, dishFilter:'all', period:'week', calcWeek: null, month:today().slice(0,7), counts:null, deduct:true, weekShabbat:true, ingQ:'', cycOpen:false, calYm:today().slice(0,7), dq:'', dFil:'all', dSort:'az'};
 /* מוודא שהשבוע המוצג קיים בסבב הנוכחי; אחרת עובר לשבוע של היום */
 function normWeek(){
   const t = weekNumOf(today()), def = isActiveWeek(t) ? t : 1;
@@ -23571,26 +23733,6 @@ function normWeek(){
   if(!isActiveWeek(MN.calcWeek)) MN.calcWeek = def;
 }
 function setMnView(v){ MN.view = v; pref('mnview', v); renderMenu(); }
-function renderMenu(){
-  normWeek();
-  const intro = {week:'התפריט הקבוע. לכל ארוחה מספר סועדים ומנות. השבועות מתחלפים לפי הסבב, ושבת נספרת לפי מספר השבתות הפעילות.',
-    dishes:`לכל מנה רושמים פעם אחת כמה מקבל סועד אחד מכל מוצר, ביחידות של המחירון.${isCook()?'':' המחיר למנה מחושב לבד.'} הלב מסמן מנה שהסועדים אוהבים.`,
-    calc:'מהתפריט ומספר הסועדים מחושבת כמות לכל מוצר, בקיזוז מה שיש במלאי.'}[MN.view];
-  $('#sp-view').innerHTML = `
-  <div class="sp-card">
-    <div class="row between">
-      <div class="seg grow" role="group" aria-label="תצוגת תפריט">
-        <button aria-pressed="${MN.view==='week'}" onclick="with(SP){setMnView('week')}">תפריט</button>
-        <button aria-pressed="${MN.view==='dishes'}" onclick="with(SP){setMnView('dishes')}">מנות וכמויות</button>
-        <button aria-pressed="${MN.view==='calc'}" onclick="with(SP){setMnView('calc')}">חישוב הזמנה</button>
-      </div>
-      <button class="sb sb-soft sm" onclick="with(SP){openMenuExport()}">${ic('download','sm')}PDF / אקסל</button>
-    </div>
-    <p class="muted">${intro}</p>
-  </div>
-  ${MN.view==='week'?menuWeek():MN.view==='dishes'?menuDishes():menuCalc()}`;
-  if(MN.view==='dishes') renderIngRes();
-}
 const mealOrder = n => [...MEALS_WEEK,...MEALS_SHABBAT].indexOf(n);
 const sortMenu = () => S.menu.sort((a,b)=>(a.week||1)-(b.week||1) || a.day-b.day || mealOrder(a.meal)-mealOrder(b.meal));
 function favChip(d, mealId){
@@ -23647,48 +23789,6 @@ function cycleCard(){
     </div>
     <div class="cyc-weeks">${rows}</div>
   </div>`;
-}
-function menuWeek(){
-  const d = MN.day, w = MN.week, multi = multiWeek(), cook = isCook();
-  const meals = mealsOf(w, d); const pm = cook ? null : productMap();
-  const avail = (d===6 ? MEALS_SHABBAT : MEALS_WEEK).filter(n=>!meals.some(m=>m.meal===n));
-  const inWeek = new Set(S.menu.filter(m=>(m.week||1)===w).flatMap(m=>m.dishes));
-  const favOut = S.dishes.filter(x=>x.fav && !inWeek.has(x.id));
-  const curW = weekNumOf(today());
-  const weekMeals = S.menu.filter(m=>(m.week||1)===w).length;
-  const prev = (S.menuPrev||[]).filter(p=>p.week===w).slice(-1)[0];
-  return `${cycleCard()}
-  <div class="sp-card">
-    ${multi ? `<div class="row between"><h2>${WEEK_LBL(w)}</h2>
-      <button class="sb sb-soft sm" onclick="with(SP){openCopyWeek()}">${ic('copy','sm')}העתקת שבוע</button></div>
-    <div class="chips" role="group" aria-label="בחירת שבוע בסבב">${activeWeeks().map(x=>{ const n = S.menu.filter(m=>(m.week||1)===x).length; return `<button class="chip" aria-pressed="${x===w}" onclick="with(SP){MN.week=${x};renderMenu()}">${WEEK_LBL(x)}${n?` · <span class="sp-num">${n}</span>`:''}</button>`; }).join('')}</div>
-    <span class="muted">השבוע הנוכחי (${rng(sundayOf(today()), addDays(sundayOf(today()),6))}): <b>${WEEK_LBL(curW)}</b></span>
-    ${!weekMeals ? `<div class="note"><b>${WEEK_LBL(w)} עדיין ריק</b><span class="muted">אפשר לבנות אותו מאפס, או להעתיק אליו שבוע קיים ולשנות רק מה שצריך.</span><div class="row"><button class="sb sm" onclick="with(SP){openCopyWeek()}">${ic('copy','sm')}העתקת שבוע לכאן</button></div></div>`:''}`:''}
-    ${prev ? `<div class="row between"><span class="muted">התפריט הקודם של ${WEEK_LBL(w)} נשמר ב-${dm(prev.date)} לפני העתקה</span><button class="sb sb-ghost sm" onclick="with(SP){askRestoreWeek('${prev.id}')}">${ic('repeat','sm')}שחזור</button></div>`:''}
-    <div class="chips">${DAYS_S.map((n,i)=>{ const c = mealsOf(w,i).length; return `<button class="chip" aria-pressed="${i===d}" onclick="with(SP){MN.day=${i};renderMenu()}">${n}${c?` · <span class="sp-num">${c}</span>`:''}</button>`; }).join('')}</div>
-    <div class="row between"><h2>${d===6?'שבת קודש':'יום '+DAYS[d]}${multi?` · ${WEEK_LBL(w)}`:''}</h2>
-      ${d>0 && d<6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>`:''}</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-    ${meals.length ? meals.map(m=>`<div class="meal">
-      <div class="row between">
-        <div><h3>${esc(m.meal)}</h3>${(()=>{ if(cook) return ''; const c1 = m.dishes.reduce((s,id)=>s+dishCost1(S.dishes.find(x=>x.id===id), pm),0); return c1 ? `<span class="muted sp-num">כ-${money(c1)} לסועד</span>` : ''; })()}</div>
-        <div class="row"><span class="muted">סועדים</span>
-          <div class="stepper"><button aria-label="פחות סועדים" onclick="with(SP){mealDiners('${m.id}',-10)}">−</button><input class="sp-num" type="number" min="0" inputmode="numeric" value="${m.diners}" aria-label="מספר סועדים" onchange="with(SP){mealDiners('${m.id}',0,this.value)}"><button aria-label="יותר סועדים" onclick="with(SP){mealDiners('${m.id}',10)}">+</button></div>
-          ${!cook && m.dishes.length >= 2 ? `<button class="sb icon sb-ghost" aria-label="שמירה כארוחה שלמה" title="שמירה כארוחה שלמה – להכניס אותה בלחיצה אחת בפעם הבאה" onclick="with(SP){saveAsSet('${m.id}')}">${ic('star','sm')}</button>` : ''}
-          <button class="sb icon sb-ghost danger" aria-label="הסרת הארוחה" onclick="with(SP){askDelMeal('${m.id}')}">${ic('trash','sm')}</button></div>
-      </div>
-      ${!m.dishes.length && mealSets().length ? `<div class="mset-row"><span class="muted">להכניס ארוחה שלמה:</span>${setsFor(m.meal).slice(0,6).map(x=>`<button class="mset-btn" onclick="with(SP){applySet('${m.id}','${x.id}')}">${ic('star','sm')}${esc(x.name)} <span class="sp-num muted">(${x.dishes.length})</span></button>`).join('')}</div>` : ''}
-      <div class="row">${mealGroups(m).map(g => dishGroupHtml(m, g)).join('')}
-        ${mealAddSelect(m)}
-      </div>
-    </div>`).join('') : `<div class="sp-empty">אין ארוחות ביום הזה.</div>`}
-    </div>
-    ${avail.length ? `<div class="row">${avail.map(n=>`<button class="sb sb-ghost sm" onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}</button>`).join('')}</div>`:''}
-  </div>
-  ${favOut.length ? `<div class="sp-card">
-    <div class="row between"><h3>מנות מועדפות שלא מופיעות ${multi?'ב'+WEEK_LBL(w):'השבוע'}</h3><span class="muted">אפשר להוסיף אותן מהרשימה בכל ארוחה</span></div>
-    <div class="row">${favOut.map(x=>favChip(x)).join('')}</div>
-  </div>`:''}`;
 }
 /* ---- הגדרות הסבב ---- */
 function setCycle(k, v){
@@ -23818,7 +23918,7 @@ function drawSidePick(){
   const m = S.menu.find(x=>x.id===SPK.mid), d = S.dishes.find(x=>x.id===SPK.did); if(!m || !d){ closeModal(); return; }
   const others = mealGroups(m).filter(g=>g.main!==d.id).map(g=>g.main);
   const pool = S.dishes.filter(x => x.id!==d.id && !others.includes(x.id));
-  const sides = pool.filter(x=>x.side), rest = pool.filter(x=>!x.side);
+  const sides = pool.filter(x=>x.side).sort(byName), rest = pool.filter(x=>!x.side).sort(byName);
   const btn = x => `<button aria-pressed="${SPK.sel.includes(x.id)}" onclick="with(SP){spkToggle('${x.id}')}">${esc(x.name)}</button>`;
   modal(`<div class="mhead"><h2>תוספות ל${esc(d.name)}</h2>${closeBtn()}</div>
     <p class="muted">${esc(m.meal)} · ${m.day===6?'שבת':DAYS[m.day]}. מסמנים את התוספות שמוגשות עם המנה.</p>
@@ -23828,9 +23928,10 @@ function drawSidePick(){
     <label class="check"><input type="checkbox" ${SPK.always?'checked':''} onchange="with(SP){SPK.always=this.checked}"> תמיד עם ${esc(d.name)} – בפעם הבאה שהמנה תיכנס לתפריט, התוספות ייכנסו איתה${(d.sides||[]).length?` <span class="muted">(כרגע קבוע: ${d.sides.map(id=>S.dishes.find(x=>x.id===id)?.name).filter(Boolean).map(esc).join(', ')})</span>`:''}</label>
     <div class="row"><button class="sb" onclick="with(SP){spkSave()}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
 }
-function spkToggle(id){ SPK.sel = SPK.sel.includes(id) ? SPK.sel.filter(x=>x!==id) : [...SPK.sel, id]; drawSidePick(); }
+function spkToggle(id){ markDirty(); SPK.sel = SPK.sel.includes(id) ? SPK.sel.filter(x=>x!==id) : [...SPK.sel, id]; drawSidePick(); }
 function spkNew(){
   const n = ($('#sp-spkNew')?.value||'').trim(); if(!n){ $('#sp-spkNew')?.focus(); return; }
+  markDirty();
   let x = S.dishes.find(y => norm(y.name)===norm(n));
   if(!x){ x = {id:uid(), name:n, ings:[], side:true}; S.dishes.push(x); toast(`${n} נוספה. את הכמויות שלה מגדירים ב"מנות וכמויות"`); }
   if(!SPK.sel.includes(x.id)) SPK.sel.push(x.id);
@@ -23851,17 +23952,7 @@ function spkSave(){
 function mealSets(){ const a = S.meta && Array.isArray(S.meta.mealSets) ? S.meta.mealSets : []; return a.filter(x => x && x.id && Array.isArray(x.dishes)); }
 function setMealSets(a){ if(!S.meta || typeof S.meta !== 'object' || Array.isArray(S.meta)) S.meta = {}; S.meta.mealSets = a; }
 const setsFor = meal => { const a = mealSets(); return [...a.filter(x=>x.meal===meal), ...a.filter(x=>x.meal!==meal)]; };
-function mealAddSelect(m){
-  const left = S.dishes.filter(x=>!m.dishes.includes(x.id));
-  const mains = left.filter(x=>!x.side).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)), sides = left.filter(x=>x.side);
-  const sets = setsFor(m.meal);
-  const opt = x => `<option value="${x.id}">${x.fav?'♥ ':''}${esc(x.name)}${Array.isArray(x.sides)&&x.sides.length?' + תוספות':''}</option>`;
-  return `<select style="width:auto;padding:4px 8px;font-size:13px" aria-label="הוספת מנה, תוספת או ארוחה שלמה" onchange="with(SP){mealPick('${m.id}',this.value)}"><option value="">+ מנה / תוספת</option>
-    ${sets.length ? `<optgroup label="ארוחה שלמה">${sets.map(x=>`<option value="set:${x.id}">★ ${esc(x.name)} (${x.dishes.length})</option>`).join('')}</optgroup>` : ''}
-    ${mains.length ? `<optgroup label="מנות">${mains.map(opt).join('')}</optgroup>` : ''}
-    ${sides.length ? `<optgroup label="תוספות">${sides.map(opt).join('')}</optgroup>` : ''}
-    <optgroup label="חדש"><option value="__new">מנה חדשה…</option><option value="__newside">תוספת חדשה…</option></optgroup></select>`;
-}
+function mealAddSelect(m){ return `<button class="mc-add" onclick="with(SP){openDishPick('${m.id}')}">+ מנה, תוספת או ארוחה שלמה</button>`; }
 function mealPick(mid, v){
   if(!v) return;
   if(v==='__new') return newDish(mid);
@@ -23901,14 +23992,14 @@ function openSet(id){
   drawSet();
 }
 function drawSet(){
-  const left = S.dishes.filter(x=>!MSE.dishes.includes(x.id));
+  const left = S.dishes.filter(x=>!MSE.dishes.includes(x.id)).sort(byName);
   modal(`<div class="mhead"><h2>${MSE.id?'עריכת ארוחה שלמה':'ארוחה שלמה חדשה'}</h2>${closeBtn()}</div>
     <div class="fgrid">
       <label class="f">שם<input id="sp-mseName" value="${esc(MSE.name)}" placeholder="למשל: ארוחת בוקר רגילה" oninput="with(SP){MSE.name=this.value}"></label>
       <label class="f">בדרך כלל ל<select onchange="with(SP){MSE.meal=this.value}">${[...MEALS_WEEK,...MEALS_SHABBAT].map(n=>`<option ${MSE.meal===n?'selected':''}>${n}</option>`).join('')}</select></label>
     </div>
-    <div class="row">${MSE.dishes.map((id,i)=>{ const d = S.dishes.find(x=>x.id===id); return d ? `<span class="dish-chip${d.side?' side':''}">${esc(d.name)}<button aria-label="הסרה" onclick="with(SP){MSE.dishes.splice(${i},1);drawSet()}">${ic('x','sm')}</button></span>` : ''; }).join('') || '<span class="muted">עוד אין מנות</span>'}
-      <select style="width:auto;padding:4px 8px;font-size:13px" aria-label="הוספת מנה" onchange="with(SP){if(this.value){MSE.dishes.push(this.value);drawSet()}}"><option value="">+ מנה / תוספת</option>${left.map(x=>`<option value="${x.id}">${x.side?'(תוספת) ':''}${esc(x.name)}</option>`).join('')}</select></div>
+    <div class="row">${MSE.dishes.map((id,i)=>{ const d = S.dishes.find(x=>x.id===id); return d ? `<span class="dish-chip${d.side?' side':''}">${esc(d.name)}<button aria-label="הסרה" onclick="with(SP){MSE.dishes.splice(${i},1);markDirty();drawSet()}">${ic('x','sm')}</button></span>` : ''; }).join('') || '<span class="muted">עוד אין מנות</span>'}
+      <select style="width:auto;padding:4px 8px;font-size:13px" aria-label="הוספת מנה" onchange="with(SP){if(this.value){MSE.dishes.push(this.value);markDirty();drawSet()}}"><option value="">+ מנה / תוספת</option>${left.map(x=>`<option value="${x.id}">${x.side?'(תוספת) ':''}${esc(x.name)}</option>`).join('')}</select></div>
     <div class="row"><button class="sb" onclick="with(SP){saveSet()}">${ic('check','sm')}שמירה</button>${MSE.id?`<button class="sb sb-ghost danger" onclick="with(SP){askDelSet('${MSE.id}')}">${ic('trash','sm')}מחיקה</button>`:''}</div>
     <p class="muted">מחיקת ארוחה שלמה לא מוחקת מנות ולא משנה את התפריט.</p>`);
 }
@@ -23935,74 +24026,617 @@ function copyDay(d){
   const go = () => { S.menu = S.menu.filter(m=>!((m.week||1)===w && m.day===d)); mealsOf(w, d-1).forEach(m=>S.menu.push({...m, id:uid(), week:w, day:d, dishes:[...m.dishes]})); sortMenu(); save(); renderMenu(); toast('התפריט הועתק'); };
   mealsOf(w, d).length ? confirmBox(`להחליף את התפריט של יום ${DAYS[d]} בתפריט של יום ${DAYS[d-1]}?`, go) : go();
 }
-function newDish(mealId, sideFor, asSide){
-  const main = sideFor ? S.dishes.find(x=>x.id===sideFor) : null;
-  modal(`<div class="mhead"><h2>${asSide?'תוספת חדשה':'מנה חדשה'}${main?` ל${esc(main.name)}`:''}</h2>${closeBtn()}</div>
-    <label class="f">${asSide?'שם התוספת':'שם המנה'}<input id="sp-dishName" placeholder="${asSide?'למשל: אורז, צ׳יפס, סלט ירקות':'למשל: שקשוקה'}"></label>
-    <label class="check"><input type="checkbox" id="sp-dishSide" ${asSide?'checked':''}> זו תוספת (מוגשת ליד מנה עיקרית)</label>
-    <label class="check"><input type="checkbox" id="sp-dishFav"> מועדפת על הסועדים</label>
-    <div class="row"><button class="sb" onclick="with(SP){createDish('${mealId||''}','${sideFor||''}')}">${ic('check','sm')}יצירה והגדרת כמויות</button></div>`);
-  setTimeout(()=>$('#sp-dishName')?.focus(), 30);
+function newDish(mealId, sideFor, asSide){ openDish(null, {mealId: mealId || '', sideFor: sideFor || '', side: !!asSide}); }
+function createDish(){ }
+/* =====================================================================
+   תפריט, מנות ותוספות – עיצוב חדש (נובמבר 2026, גרסה 20261148)
+   - מנות ותוספות בלשוניות נפרדות, חיפוש, סינון, סידור א׳–ב׳ וקפיצה לאות
+   - עריכת מנה בחלון צד (טיוטה: נשמרת רק ב"שמירה"), תוספות מרובות בלי סגירה
+   - "+ מנה" בארוחה: רשימה מסודרת לפי א׳–ב׳ עם חיפוש, נשארת פתוחה
+   - גרירת מנה בין ארוחות וימים, העברה/העתקה גם מהטלפון
+   - העתקת מנה, סימון "נגמר מהר / נשאר הרבה" והצעה לתיקון כמויות
+   - סוכן עלויות ארוחה
+   נתונים חדשים (לא משנים נתונים קיימים): d.cat, d.fb, S.meta.cost.target
+   ===================================================================== */
+const DCATS = [
+  {id:'meat', l:'בשרי', bg:'#ffe1d0', fg:'#a35a1f'},
+  {id:'chicken', l:'עוף', bg:'#ffe6d2', fg:'#b04f17'},
+  {id:'fish', l:'דגים', bg:'#e1ecfb', fg:'#2563c4'},
+  {id:'dairy', l:'חלבי', bg:'#f1e7fb', fg:'#7a3fc0'},
+  {id:'veg', l:'צמחוני', bg:'#ddf3e5', fg:'#18864c'},
+  {id:'carb', l:'פחמימה', bg:'#fff0d4', fg:'#94570a'},
+  {id:'other', l:'אחר', bg:'#eee7db', fg:'#645c50'}
+];
+const SIDE_CAT = {id:'side', l:'תוספת', bg:'#ddf3e5', fg:'#18864c'};
+function guessCat(n){
+  const s = String(n||'');
+  if(/עוף|שניצל|שוקי|כרעי|פרגי|חזה|הודו|כנפי|נאגטס/.test(s)) return 'chicken';
+  if(/בשר|גולאש|קציצ|המבורגר|צלי|אסאדו|כבד|טחון|שווארמ|בקר|נקניק|קבב/.test(s)) return 'meat';
+  if(/דג|אמנון|סלמון|טונה|נסיכ|מושט|הרינג|לברק|בורי/.test(s)) return 'fish';
+  if(/גבינ|חבית|יוגורט|חלב|מעדנ|לבנה|שמנת|פשטיד|ביצ|בלינצ/.test(s)) return 'dairy';
+  if(/פסטה|אורז|פתית|קוסקוס|מקרונ|ספגטי|לחם|תפו|פירה|צ׳יפס|ציפס|בורגול|קוגל|לזניה|פיצה|בורקס/.test(s)) return 'carb';
+  if(/סלט|ירק|מרק|שקשוק|עדש|חומוס|שעועית|פלאפל|טופו|חציל|כרוב/.test(s)) return 'veg';
+  return 'other';
 }
-function createDish(mealId, sideFor){
-  const n = $('#sp-dishName').value.trim(); if(!n){ toast('צריך שם למנה'); return; }
-  const d = {id:uid(), name:n, ings:[], fav:$('#sp-dishFav').checked}; if($('#sp-dishSide')?.checked) d.side = true; S.dishes.push(d);
-  if(mealId){ const m = S.menu.find(x=>x.id===mealId); if(m) m.dishes.push(d.id); }
-  if(sideFor){ const md = S.dishes.find(x=>x.id===sideFor); if(md) md.sides = [...(Array.isArray(md.sides)?md.sides:[]), d.id]; }
-  save(); closeModal(); MN.view='dishes'; MN.openDish=d.id; MN.ingQ=''; renderMenu();
+const dCat = d => d && d.side ? SIDE_CAT : (DCATS.find(c => c.id === (d && d.cat)) || DCATS.find(c => c.id === guessCat(d && d.name)));
+const heCmp = (a, b) => String(a||'').localeCompare(String(b||''), 'he');
+const byName = (a, b) => heCmp(a.name, b.name);
+const firstLetter = n => { const ch = String(n||'').trim().charAt(0); return /[א-ת]/.test(ch) ? ({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[ch] || ch) : '#'; };
+const ABC = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+const PLATE = (c, cls='') => `<span class="plate ${cls}" style="background:${c.bg};color:${c.fg}" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span>`;
+const LEAF = '<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zM5 19l7-7"/></svg>';
+const SPARK = '<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>';
+const MEAL_LOOK = [
+  {tint:'#fff0d4', ac:'#b86e00', svg:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7v3M5.6 11.6l1.6 1.2M18.4 11.6l-1.6 1.2"/>'},
+  {tint:'#ffe1d0', ac:'#a35a1f', svg:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'},
+  {tint:'#e1ecfb', ac:'#2563c4', svg:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'}
+];
+const mealIdx = n => { const a = MEALS_WEEK.indexOf(n); return a >= 0 ? a : Math.max(0, MEALS_SHABBAT.indexOf(n)); };
+const mealCost1 = (m, pm) => m.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0);
+const dishUsed = id => S.menu.filter(m => m.dishes.includes(id) && isActiveWeek(m.week||1)).length;
+function dishNoQty(d, pm){ if(!d.ings.length) return true; return d.ings.some(g => !(+g.per100 > 0) || (pm && !pm.has(resolve(g.key)))); }
+function foodSpent(ym){ const skip = new Set(costCfg().skip); return r2(S.orders.filter(o => String(o.date||'').startsWith(ym) && !skip.has(o.catId)).reduce((s, o) => s + (+o.total || 0), 0)); }
+
+/* ---- סימון "נגמר מהר / נשאר הרבה" ---- */
+function fbList(d){ return Array.isArray(d && d.fb) ? d.fb : []; }
+function fbSince(d){ const a = fbList(d); let i = a.length - 1; while(i >= 0 && a[i].v !== 'adj') i--; return a.slice(i + 1).filter(x => x.date && dayDiff(x.date, today()) <= 90); }
+function fbSuggest(d){ const a = fbSince(d).slice(-5), o = a.filter(x => x.v === 'out').length, l = a.filter(x => x.v === 'left').length;
+  if(o >= 2 && o > l) return {dir:1, n:o}; if(l >= 2 && l > o) return {dir:-1, n:l}; return null; }
+function fbBadges(d){ const a = fbSince(d), o = a.filter(x => x.v === 'out').length, l = a.filter(x => x.v === 'left').length;
+  return (o ? `<span class="fbb out">נגמר מהר ×${o}</span>` : '') + (l ? `<span class="fbb left">נשאר הרבה ×${l}</span>` : ''); }
+function markFb(mid, did, v){
+  const d = S.dishes.find(x => x.id === did), m = S.menu.find(x => x.id === mid); if(!d) return;
+  d.fb = [...fbList(d), {date:today(), v, meal: m ? m.meal : ''}].slice(-30); save(); renderMenu();
+  const sg = fbSuggest(d);
+  toast(`${d.name}: ${v === 'out' ? 'נגמר מהר' : 'נשאר הרבה'}${sg ? ' · כדאי לעדכן כמויות בעריכת המנה' : ''}`, () => { d.fb = fbList(d).slice(0, -1); if(!d.fb.length) delete d.fb; save(); renderMenu(); });
 }
-function menuDishes(){
-  const pm = productMap();
-  const used = id => S.menu.filter(m=>m.dishes.includes(id) && isActiveWeek(m.week||1)).length;
-  const list = S.dishes.filter(d=>MN.dishFilter!=='fav' || d.fav).slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));
-  const nFav = S.dishes.filter(d=>d.fav).length;
-  return `<div class="row between">
-    <div class="chips"><button class="chip" aria-pressed="${MN.dishFilter==='all'}" onclick="with(SP){MN.dishFilter='all';renderMenu()}">כל המנות · <span class="sp-num">${S.dishes.length}</span></button><button class="chip" aria-pressed="${MN.dishFilter==='fav'}" onclick="with(SP){MN.dishFilter='fav';renderMenu()}">♥ מועדפות · <span class="sp-num">${nFav}</span></button></div>
-    <div class="row"><button class="sb sb-soft sm" onclick="with(SP){newDish('','',true)}">${ic('plus','sm')}תוספת</button><button class="sb sm" onclick="with(SP){newDish()}">${ic('plus','sm')}מנה חדשה</button></div></div>
-  ${isCook() ? '' : `<div class="sp-card">
-    <div class="row between"><div><h3>ארוחות שלמות</h3><span class="muted">כמה מנות יחד (למשל ארוחת בוקר) שנכנסות לתפריט בלחיצה אחת</span></div><button class="sb sb-soft sm" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה</button></div>
-    ${mealSets().length ? `<div class="mset-row">${mealSets().map(x=>`<button class="mset-btn" onclick="with(SP){openSet('${x.id}')}">${ic('star','sm')}${esc(x.name)} <span class="sp-num muted">· ${esc(x.meal)} · ${x.dishes.length} מנות</span></button>`).join('')}</div>` : `<span class="muted">עוד אין. אפשר ליצור כאן, או ללחוץ על הכוכב ליד ארוחה בתפריט כדי לשמור אותה.</span>`}
-  </div>`}
-  ${list.length ? '' : `<div class="sp-card sp-empty">עוד לא סימנת מנות מועדפות. לחץ על הלב ליד מנה.</div>`}
-  ${list.map(d=>{ const open = MN.openDish===d.id;
-    const cost = dishCost1(d, pm);
-    const missing = d.ings.filter(g=>!pm.has(resolve(g.key))).length;
-    const noQty = d.ings.filter(g=>!(+g.per100 > 0)).length;
-    return `<article class="sp-card">
-      <div class="row between">
-        <div class="row grow" style="flex-wrap:nowrap;align-items:flex-start">
-          <button class="heart" style="margin-top:2px" aria-pressed="${!!d.fav}" aria-label="${d.fav?'הסרת סימון מועדפת':'סימון כמנה מועדפת'}" onclick="with(SP){toggleFav('${d.id}')}">${ic('heart', d.fav?'filled':'')}</button>
-          <div class="grow"><h3>${esc(d.name)}${d.side?' <span class="tag">תוספת</span>':''}${d.fav?' <span class="tag r">מועדפת</span>':''}</h3>${Array.isArray(d.sides)&&d.sides.length?`<div class="muted">עם ${d.sides.map(sid=>S.dishes.find(x=>x.id===sid)?.name).filter(Boolean).map(esc).join(', ')}</div>`:''}<span class="muted">${d.ings.length} מוצרים · ב-${used(d.id)} ארוחות${!isCook()&&cost?` · <b class="sp-num">מחיר למנה כ-${money(cost)}</b>`:''}</span>
-          ${d.note?`<div class="muted">״${esc(d.note)}״</div>`:''}
-          ${missing||noQty?`<div class="row">${missing?`<span class="tag a">${ic('alert','sm')}${missing} מוצרים לא נמצאו במחירונים</span>`:''}${noQty?`<span class="tag a">${ic('alert','sm')}${noQty} בלי כמות לסועד</span>`:''}</div>`:''}</div>
-        </div>
-        <button class="sb sb-ghost sm" onclick="with(SP){MN.openDish=MN.openDish==='${d.id}'?null:'${d.id}';MN.ingQ='';renderMenu()}">${open?'סגירה':'עריכה'}</button>
-      </div>
-      ${open ? `<div class="detail">
-        <label class="f">מה הסועדים אומרים על המנה<input value="${esc(d.note||'')}" placeholder="למשל: אוהבים עם הרבה רוטב, נגמר מהר" onchange="with(SP){setDishNote('${d.id}',this.value)}"></label>
-        <div class="ing muted" style="font-size:12px;border-bottom:0"><span>מוצר</span><span>כמות לסועד אחד</span><span></span></div>
-        ${d.ings.map((g,i)=>{ const p = pm.get(resolve(g.key)), per = perDiner(g), u = p ? uLbl(p.unit) : '';
-          return `<div class="ing">
-          <div class="grow"><div>${esc(p?.name||g.name)}</div><span class="muted">${p?`${esc(p.unit)}${!isCook()?` · ${money(p.offers[0].price)} ל${esc(u||'יחידה')}`:''}`:'<span class="tag a">לא נמצא במחירונים</span>'}</span></div>
-          <div class="stepper"><button aria-label="פחות" onclick="with(SP){stepIng('${d.id}',${i},-1)}">−</button><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${per}" aria-label="כמות לסועד אחד${u?' ב'+esc(u):''}" onchange="with(SP){setIng('${d.id}',${i},this.value)}"><button aria-label="יותר" onclick="with(SP){stepIng('${d.id}',${i},1)}">+</button></div>
-          <button class="sb icon sb-ghost danger" aria-label="הסרת מוצר" onclick="with(SP){delIng('${d.id}',${i})}">${ic('x','sm')}</button>
-          <div class="sub">${per>0?`<span class="sp-num">${qn(per)} ${esc(u)} לסועד · ${qn(+g.per100)} ל-100 סועדים</span>${p&&!isCook()?`<span class="sp-num">${money(p.offers[0].price*per)} לסועד</span>`:''}`:'<span class="tag a">חסרה כמות לסועד</span>'}</div>
-        </div>`; }).join('') || '<div class="muted">עוד אין מוצרים במנה.</div>'}
-        <div class="search">${ic('search','sm')}<input id="sp-ingQ" placeholder="הוספת מוצר מהמחירונים" value="${esc(MN.ingQ)}" oninput="with(SP){MN.ingQ=this.value;renderIngRes()}" autocomplete="off"></div>
-        <div class="results" id="sp-ingRes"></div>
-        ${d.side ? '' : `<div class="f">תוספות קבועות (נכנסות תמיד עם המנה)
-          <div class="row">${(Array.isArray(d.sides)?d.sides:[]).map(sid=>{ const x = S.dishes.find(y=>y.id===sid); return x ? `<span class="dish-chip side">${esc(x.name)}<button aria-label="הסרת התוספת ${esc(x.name)}" onclick="with(SP){delSide('${d.id}','${sid}')}">${ic('x','sm')}</button></span>` : ''; }).join('')}
-            <select style="width:auto;padding:4px 8px;font-size:13px" aria-label="הוספת תוספת למנה" onchange="with(SP){if(this.value)addSide('${d.id}',this.value)}"><option value="">+ תוספת</option>${S.dishes.filter(x=>x.id!==d.id && !(d.sides||[]).includes(x.id)).sort((a,b)=>(b.side?1:0)-(a.side?1:0)).map(x=>`<option value="${x.id}">${esc(x.name)}${x.side?'':' (מנה)'}</option>`).join('')}<option value="__new">תוספת חדשה…</option></select></div>
-          <span class="muted">כשהמנה נכנסת לארוחה, התוספות נכנסות איתה. בתפריט עצמו אפשר לשנות תוספות לארוחה מסוימת דרך "+ תוספת" שבתוך המנה.</span></div>`}
-        <label class="check"><input type="checkbox" ${d.side?'checked':''} onchange="with(SP){setSideFlag('${d.id}',this.checked)}"> זו תוספת (אורז, צ׳יפס, סלט…)</label>
-        <p class="muted">דוגמה: שניצל וחצי לסועד כותבים 1.5. אורז שנמכר בק״ג כותבים בק״ג, למשל 0.08 (80 גרם). הכמות להזמנה מחושבת לפי מספר הסועדים בכל ארוחה.</p>
-        <div class="row">
-          <button class="sb sb-ghost sm" onclick="with(SP){renameDish('${d.id}')}">${ic('edit','sm')}שינוי שם</button>
-          ${!S.menu.some(m=>m.dishes.includes(d.id))?`<button class="sb sb-ghost sm danger" onclick="with(SP){askDelDish('${d.id}')}">${ic('trash','sm')}מחיקת מנה</button>`:''}
-        </div>
-      </div>`:''}
-    </article>`; }).join('')}`;
+
+/* ---- סרגל עליון של התפריט ---- */
+function renderMenu(){
+  normWeek();
+  const cook = isCook();
+  const nD = S.dishes.filter(d => !d.side).length, nS = S.dishes.filter(d => d.side).length;
+  const views = [['week','תפריט',''], ['dishes','מנות',nD], ['sides','תוספות',nS], ...(cook ? [] : [['sets','ארוחות שלמות',mealSets().length]]), ['calc','חישוב הזמנה','']];
+  if(!views.some(v => v[0] === MN.view)) MN.view = MN.view === 'dishes' ? 'dishes' : 'week';
+  if(!views.some(v => v[0] === MN.view)) MN.view = 'week';
+  const body = MN.view === 'week' ? menuWeek() : MN.view === 'dishes' ? menuDishes('dishes') : MN.view === 'sides' ? menuDishes('sides') : MN.view === 'sets' ? menuSets() : menuCalc();
+  $('#sp-view').innerHTML = `
+  <div class="mn-bar">
+    <div class="mn-seg" role="group" aria-label="תצוגת תפריט">${views.map(v => `<button aria-pressed="${MN.view===v[0]}" onclick="with(SP){setMnView('${v[0]}')}">${v[1]}${v[2] !== '' ? ` <span class="n">${v[2]}</span>` : ''}</button>`).join('')}</div>
+    <div class="row"><button class="sb sb-soft sm" onclick="with(SP){openMenuExport()}">${ic('download','sm')}PDF / אקסל</button>${cook ? '' : `<button class="sb sm mn-agent" onclick="with(SP){openAgent()}">${SPARK}סוכן עלויות</button>`}</div>
+  </div>
+  ${MN.view === 'calc' ? `<p class="muted" style="margin:0">מהתפריט ומספר הסועדים מחושבת כמות לכל מוצר, בקיזוז מה שיש במלאי.</p>` : ''}
+  ${body}`;
 }
+
+/* ---- התפריט: מספרים, ימים וכרטיסי ארוחה ---- */
+function menuKpis(w, d, pm){
+  const cfg = costCfg(), ms = mealsOf(w, d);
+  const perD = ms.reduce((s, m) => s + mealCost1(m, pm), 0);
+  const tot = ms.reduce((s, m) => s + mealCost1(m, pm) * (+m.diners || 0), 0);
+  const maxDin = ms.reduce((s, m) => Math.max(s, +m.diners || 0), 0);
+  const tg = +cfg.target || 0;
+  const ym = today().slice(0, 7), bud = +cfg.budget || 0, sp = foodSpent(ym);
+  const [y, mo] = ym.split('-').map(Number), dim = new Date(y, mo, 0).getDate(), dayPct = Math.round(new Date().getDate() / dim * 100);
+  const bp = bud ? Math.round(sp / bud * 100) : 0;
+  const inWeek = new Set(S.menu.filter(m => (m.week||1) === w).flatMap(m => m.dishes));
+  const noQ = S.dishes.filter(x => inWeek.has(x.id) && dishNoQty(x, pm)).length;
+  const bar = (p, cls) => `<div class="bar"><i class="${cls}" style="width:${Math.max(3, Math.min(100, p))}%"></i></div>`;
+  return `<div class="mn-kpis">
+    <button class="mk" onclick="with(SP){openCostSet()}" title="הגדרת יעד ותקציב"><span class="k">עלות ${d===6?'השבת':'היום'} לסועד</span><span class="v">${perD ? money(perD) : '—'}</span>
+      ${tg ? bar(perD / tg * 100, perD > tg ? 'r' : 'g') + `<span class="s">יעד ${money(tg)} · ${perD > tg ? `מעל ב-${money(perD - tg)}` : `מתחת ב-${money(tg - perD)}`}</span>` : `<span class="s">אפשר לקבוע יעד לסועד ליום</span>`}</button>
+    <div class="mk"><span class="k">עלות ${d===6?'השבת':'היום'}</span><span class="v">${tot ? money(Math.round(tot)) : '—'}</span>${bar(tg && maxDin ? tot / (tg * maxDin) * 100 : 60, '')}<span class="s">${maxDin} סועדים · ${ms.length} ארוחות</span></div>
+    <button class="mk" onclick="with(SP){openCostSet()}" title="תקציב מזון"><span class="k">תקציב מזון בחודש</span><span class="v">${bud ? bp + '%' : '—'}</span>
+      ${bud ? bar(bp, bp > 100 ? 'r' : bp > dayPct + 10 ? 'a' : 'g') + `<span class="s">${money(sp)} מתוך ${money(bud)} · עברו ${dayPct}% מהחודש</span>` : `<span class="s">${money(sp)} החודש · לקביעת תקציב</span>`}</button>
+    <button class="mk" onclick="with(SP){MN.dFil='noqty';setMnView('dishes')}"><span class="k">מנות בלי כמויות</span><span class="v">${noQ}</span>${bar(noQ ? 30 : 100, noQ ? 'a' : 'g')}<span class="s">${noQ ? 'לא נכנסות נכון לחישוב ההזמנה' : 'כל המנות בשבוע מוכנות'}</span></button>
+  </div>`;
+}
+function dayStrip(w, pm){
+  const cook = isCook();
+  const per = DAYS_S.map((n, i) => mealsOf(w, i).map(m => cook ? m.dishes.length : mealCost1(m, pm)));
+  const mx = Math.max(1e-9, ...per.flat());
+  const cols = ['#f2b544', '#e07a4f', '#5f7fd0'];
+  return `<div class="dstrip" role="group" aria-label="בחירת יום">${DAYS_S.map((n, i) => {
+    const v = per[i], tot = v.reduce((s, x) => s + x, 0);
+    return `<button class="dday" aria-pressed="${i===MN.day}" onclick="with(SP){MN.day=${i};renderMenu()}" ondragover="with(SP){dndOver(event)}" ondragleave="with(SP){dndLeave(event)}" ondrop="with(SP){dndDropDay(event,${i})}">
+      <b>${i===6 ? 'שבת' : DAYS[i]}</b>
+      <span class="bars" aria-hidden="true">${v.length ? v.map((x, j) => `<i style="height:${Math.max(12, Math.round(x / mx * 100))}%;background:${cols[j % 3]}"></i>`).join('') : '<i style="height:12%;background:var(--sp-chip)"></i>'}</span>
+      <span class="c">${!v.length ? 'אין ארוחות' : cook ? `${v.length} ארוחות` : `${money(tot)} לסועד`}</span></button>`; }).join('')}</div>`;
+}
+function dishRowHtml(m, g, pm){
+  const d = S.dishes.find(x => x.id === g.main); if(!d) return '';
+  const cook = isCook(), c = dCat(d);
+  const sides = g.sides.map(id => S.dishes.find(x => x.id === id)).filter(Boolean);
+  const cost = cook ? 0 : [d, ...sides].reduce((s, x) => s + dishCost1(x, pm), 0);
+  const menu = typeof umMenu === 'function' ? umMenu([
+    {label:'עריכת המנה', icon:'edit', attrs:`onclick="with(SP){openDish('${d.id}')}"`},
+    {label:'נגמר מהר', icon:'flag', attrs:`onclick="with(SP){markFb('${m.id}','${d.id}','out')}"`},
+    {label:'נשאר הרבה', icon:'archive', attrs:`onclick="with(SP){markFb('${m.id}','${d.id}','left')}"`},
+    {label:'העברה או העתקה ליום אחר', icon:'move', attrs:`onclick="with(SP){openMove('${m.id}','${d.id}')}"`},
+    {label:'הסרה מהארוחה', icon:'trash', danger:true, attrs:`onclick="with(SP){mealDish('${m.id}','${d.id}',false)}"`}
+  ], {label:`פעולות על ${d.name}`}) : '';
+  return `<div class="mdish" draggable="true" ondragstart="with(SP){dndStart(event,'${m.id}','${d.id}')}" ondragend="with(SP){dndEnd(event)}" title="אפשר לגרור לארוחה או ליום אחר">
+    ${PLATE(c)}
+    <div class="grow" style="min-width:0">
+      <div class="md-top"><button class="md-name" onclick="with(SP){openDish('${d.id}')}">${esc(d.name)}</button>
+        <button class="heart" aria-pressed="${!!d.fav}" aria-label="${d.fav ? 'הסרת סימון מועדפת' : 'סימון כמנה מועדפת'}" onclick="with(SP){toggleFav('${d.id}')}">${ic('heart', 'sm' + (d.fav ? ' filled' : ''))}</button>
+        ${cost ? `<span class="md-cost">${money(cost)}</span>` : ''}</div>
+      <div class="md-sides">${sides.map(x => `<span class="spill">${esc(x.name)}<button aria-label="הסרת התוספת ${esc(x.name)}" onclick="with(SP){mealDish('${m.id}','${x.id}',false)}">${ic('x','sm')}</button></span>`).join('')}
+        <button class="md-add" onclick="with(SP){openSidePick('${m.id}','${d.id}')}">+ תוספת</button>${fbBadges(d)}</div>
+    </div>
+    ${menu}
+  </div>`;
+}
+function mealCardHtml(m, pm){
+  const cook = isCook(), L = MEAL_LOOK[mealIdx(m.meal) % 3];
+  const c1 = cook ? 0 : mealCost1(m, pm);
+  return `<article class="mcard" ondragover="with(SP){dndOver(event)}" ondragleave="with(SP){dndLeave(event)}" ondrop="with(SP){dndDropMeal(event,'${m.id}')}">
+    <header class="mc-h" style="background:${L.tint}">
+      <span class="mc-ic" style="color:${L.ac}"><svg viewBox="0 0 24 24" aria-hidden="true">${L.svg}</svg></span>
+      <div class="grow" style="min-width:0"><h3>${esc(m.meal)}</h3><span class="mc-sub">${m.diners} סועדים${c1 ? ` · ${money(c1)} לסועד` : ''}</span></div>
+      <div class="stepper"><button aria-label="פחות סועדים" onclick="with(SP){mealDiners('${m.id}',-10)}">−</button><input class="sp-num" type="number" min="0" inputmode="numeric" value="${m.diners}" aria-label="מספר סועדים" onchange="with(SP){mealDiners('${m.id}',0,this.value)}"><button aria-label="יותר סועדים" onclick="with(SP){mealDiners('${m.id}',10)}">+</button></div>
+    </header>
+    <div class="mc-b">
+      ${!m.dishes.length && mealSets().length ? `<div class="mset-row"><span class="muted">להכניס ארוחה שלמה:</span>${setsFor(m.meal).slice(0, 6).map(x => `<button class="mset-btn" onclick="with(SP){applySet('${m.id}','${x.id}')}">${ic('star','sm')}${esc(x.name)}</button>`).join('')}</div>` : ''}
+      ${mealGroups(m).map(g => dishRowHtml(m, g, pm)).join('')}
+      <button class="mc-add" onclick="with(SP){openDishPick('${m.id}')}">+ מנה, תוספת או ארוחה שלמה</button>
+    </div>
+    <footer class="mc-f">
+      ${!cook && m.dishes.length >= 2 ? `<button class="sb sb-ghost sm" title="שמירה כארוחה שלמה – להכניס אותה בלחיצה אחת בפעם הבאה" onclick="with(SP){saveAsSet('${m.id}')}">${ic('star','sm')}שמירה כארוחה שלמה</button>` : ''}
+      <button class="sb icon sb-ghost danger" aria-label="הסרת הארוחה" onclick="with(SP){askDelMeal('${m.id}')}">${ic('trash','sm')}</button>
+    </footer>
+  </article>`;
+}
+function menuWeek(){
+  const d = MN.day, w = MN.week, multi = multiWeek(), cook = isCook();
+  const meals = mealsOf(w, d); const pm = cook ? null : productMap();
+  const avail = (d === 6 ? MEALS_SHABBAT : MEALS_WEEK).filter(n => !meals.some(m => m.meal === n));
+  const inWeek = new Set(S.menu.filter(m => (m.week||1) === w).flatMap(m => m.dishes));
+  const favOut = S.dishes.filter(x => x.fav && !x.side && !inWeek.has(x.id)).sort(byName);
+  const curW = weekNumOf(today());
+  const weekMeals = S.menu.filter(m => (m.week||1) === w).length;
+  const prev = (S.menuPrev||[]).filter(p => p.week === w).slice(-1)[0];
+  let weekCost = 0;
+  if(!cook) S.menu.filter(m => (m.week||1) === w).forEach(m => { weekCost += mealCost1(m, pm) * (+m.diners || 0); });
+  return `${cook ? '' : menuKpis(w, d, pm)}
+  <div class="sp-card">
+    <div class="row between">
+      ${multi ? `<div class="chips" role="group" aria-label="בחירת שבוע בסבב">${activeWeeks().map(x => { const n = S.menu.filter(m => (m.week||1) === x).length; return `<button class="chip" aria-pressed="${x===w}" onclick="with(SP){MN.week=${x};renderMenu()}">${WEEK_LBL(x)}${n ? ` · <span class="sp-num">${n}</span>` : ''}</button>`; }).join('')}</div>` : '<h2>התפריט השבועי</h2>'}
+      <div class="row">${!cook && weekCost ? `<span class="muted">עלות ה${multi ? WEEK_LBL(w) : 'שבוע'} <b class="sp-num" style="color:var(--sp-ink)">${money(Math.round(weekCost))}</b></span>` : ''}${multi ? `<button class="sb sb-soft sm" onclick="with(SP){openCopyWeek()}">${ic('copy','sm')}העתקת שבוע</button>` : ''}</div>
+    </div>
+    ${multi ? `<span class="muted">השבוע הנוכחי (${rng(sundayOf(today()), addDays(sundayOf(today()), 6))}): <b>${WEEK_LBL(curW)}</b></span>` : ''}
+    ${multi && !weekMeals ? `<div class="note"><b>${WEEK_LBL(w)} עדיין ריק</b><span class="muted">אפשר לבנות אותו מאפס, או להעתיק אליו שבוע קיים ולשנות רק מה שצריך.</span><div class="row"><button class="sb sm" onclick="with(SP){openCopyWeek()}">${ic('copy','sm')}העתקת שבוע לכאן</button></div></div>` : ''}
+    ${prev ? `<div class="row between"><span class="muted">התפריט הקודם של ${WEEK_LBL(w)} נשמר ב-${dm(prev.date)} לפני העתקה</span><button class="sb sb-ghost sm" onclick="with(SP){askRestoreWeek('${prev.id}')}">${ic('repeat','sm')}שחזור</button></div>` : ''}
+    ${dayStrip(w, pm)}
+    <span class="muted mn-dndhint">אפשר לגרור מנה לארוחה אחרת או ליום בפס הימים. עם Ctrl – העתקה במקום העברה. בטלפון: ⋮ ליד המנה.</span>
+  </div>
+  <div class="row between"><h2 style="margin:0">${d === 6 ? 'שבת קודש' : 'יום ' + DAYS[d]}${multi ? ` · ${WEEK_LBL(w)}` : ''}</h2>
+    <div class="row">${d > 0 && d < 6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>` : ''}${avail.map(n => `<button class="sb sb-soft sm" onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}</button>`).join('')}</div></div>
+  ${meals.length ? `<div class="mgrid">${meals.map(m => mealCardHtml(m, pm)).join('')}</div>` : `<div class="sp-card sp-empty">אין ארוחות ביום הזה. אפשר להוסיף ארוחה בכפתורים למעלה.</div>`}
+  ${favOut.length ? `<div class="sp-card">
+    <div class="row between"><h3>מנות מועדפות שלא מופיעות ${multi ? 'ב' + WEEK_LBL(w) : 'השבוע'}</h3><span class="muted">אפשר להוסיף אותן מ"+ מנה" בכל ארוחה</span></div>
+    <div class="row">${favOut.map(x => favChip(x)).join('')}</div>
+  </div>` : ''}
+  ${cycleCard()}`;
+}
+
+/* ---- "+ מנה" בארוחה: רשימה לפי א׳–ב׳ עם חיפוש, נשארת פתוחה ---- */
+let DPK = null;
+function openDishPick(mid){ DPK = {mid, q:''}; drawPick(); setTimeout(() => { const e = $('#sp-pkQ'); if(e && window.matchMedia && matchMedia('(pointer:fine)').matches) e.focus(); }, 40); }
+function drawPick(){
+  const m = S.menu.find(x => x.id === DPK.mid); if(!m){ closeModal(); return; }
+  modal(`<div class="mhead"><h2>הוספה ל${esc(m.meal)} · ${m.day === 6 ? 'שבת' : 'יום ' + DAYS[m.day]}</h2>${closeBtn()}</div>
+    <div class="search">${ic('search','sm')}<input id="sp-pkQ" placeholder="חיפוש מנה, תוספת או ארוחה שלמה" value="${esc(DPK.q)}" oninput="with(SP){DPK.q=this.value;pickList()}" autocomplete="off" enterkeyhint="search"></div>
+    <div id="sp-pkL" class="pk-list">${pickListHtml()}</div>
+    <div class="row"><button class="sb sb-soft sm" onclick="with(SP){openDish(null,{mealId:'${m.id}'})}">${ic('plus','sm')}מנה חדשה</button><button class="sb sb-ghost sm" onclick="with(SP){openDish(null,{mealId:'${m.id}',side:true})}">${ic('plus','sm')}תוספת חדשה</button><span class="grow"></span><button class="sb" onclick="with(SP){closeModal()}">${ic('check','sm')}סיום</button></div>`);
+}
+function pickList(){ const b = $('#sp-pkL'); if(b) b.innerHTML = pickListHtml(); }
+function pickListHtml(){
+  const m = DPK && S.menu.find(x => x.id === DPK.mid); if(!m) return '';
+  const cook = isCook(), pm = cook ? null : productMap();
+  const toks = String(DPK.q||'').trim().split(/\s+/).filter(Boolean);
+  const hit = n => toks.every(t => String(n).includes(t));
+  const it = x => { const inM = m.dishes.includes(x.id), c = dCat(x), cost = cook ? 0 : dishCost1(x, pm);
+    return `<button class="pk-it" ${inM ? 'disabled' : ''} onclick="with(SP){pickAdd('${x.id}')}">${PLATE(c)}<span class="grow">${x.fav ? '♥ ' : ''}${esc(x.name)}${Array.isArray(x.sides) && x.sides.length ? ` <span class="muted">+ ${x.sides.map(id => S.dishes.find(y => y.id === id)?.name).filter(Boolean).map(esc).join(', ')}</span>` : ''}</span>${inM ? '<span class="st">✓ בארוחה</span>' : cost ? `<span class="muted sp-num">${money(cost)}</span>` : ''}</button>`; };
+  const sets = setsFor(m.meal).filter(x => hit(x.name)).sort(byName);
+  const mains = S.dishes.filter(x => !x.side && hit(x.name)).sort(byName);
+  const sides = S.dishes.filter(x => x.side && hit(x.name)).sort(byName);
+  const out = [];
+  if(sets.length) out.push(`<div class="pk-g" style="color:#94570a">★ ארוחות שלמות</div>` + sets.map(x => `<button class="pk-it" onclick="with(SP){pickSet('${x.id}')}"><span class="plate" style="background:#fff0d4;color:#94570a">${ic('star','sm')}</span><span class="grow">${esc(x.name)} <span class="muted">· ${esc(x.meal)} · ${x.dishes.length} מנות</span></span></button>`).join(''));
+  if(mains.length) out.push(`<div class="pk-g" style="color:#a35a1f">מנות</div>` + mains.map(it).join(''));
+  if(sides.length) out.push(`<div class="pk-g" style="color:#18864c">תוספות</div>` + sides.map(it).join(''));
+  return out.join('') || `<div class="muted" style="padding:10px">לא נמצא. אפשר ליצור מנה או תוספת חדשה למטה.</div>`;
+}
+function pickAdd(id){ if(!DPK) return; mealDish(DPK.mid, id, true); pickList(); }
+function pickSet(sid){ if(!DPK) return; applySet(DPK.mid, sid); pickList(); }
+
+/* ---- מנות / תוספות / ארוחות שלמות ---- */
+function dishFilterList(kind, pm){
+  const toks = String(MN.dq||'').trim().split(/\s+/).filter(Boolean);
+  let list = S.dishes.filter(d => kind === 'sides' ? !!d.side : !d.side).filter(d => toks.every(t => String(d.name).includes(t)));
+  const f = MN.dFil || 'all';
+  if(kind === 'dishes'){
+    if(f === 'fav') list = list.filter(d => d.fav);
+    else if(f === 'noqty') list = list.filter(d => dishNoQty(d, pm));
+    else if(f === 'unused') list = list.filter(d => !dishUsed(d.id));
+    else if(f === 'fb') list = list.filter(d => fbSuggest(d));
+    else if(f.startsWith('cat:')) list = list.filter(d => dCat(d).id === f.slice(4));
+  } else if(f === 'noqty') list = list.filter(d => dishNoQty(d, pm));
+  const s = MN.dSort || 'az', cost = new Map(list.map(d => [d.id, pm ? dishCost1(d, pm) : 0]));
+  const order = new Map(S.dishes.map((d, i) => [d.id, i]));
+  if(s === 'cost') list.sort((a, b) => cost.get(b.id) - cost.get(a.id) || byName(a, b));
+  else if(s === 'used') list.sort((a, b) => dishUsed(b.id) - dishUsed(a.id) || byName(a, b));
+  else if(s === 'new') list.sort((a, b) => order.get(b.id) - order.get(a.id));
+  else list.sort(byName);
+  return list;
+}
+function dishCardHtml(d, pm){
+  const cook = isCook(), c = dCat(d), cost = pm ? dishCost1(d, pm) : 0, used = dishUsed(d.id);
+  const missing = pm ? d.ings.filter(g => !pm.has(resolve(g.key))).length : 0, noQty = d.ings.filter(g => !(+g.per100 > 0)).length;
+  const sides = (Array.isArray(d.sides) ? d.sides : []).map(id => S.dishes.find(x => x.id === id)).filter(Boolean);
+  const sg = fbSuggest(d);
+  const menu = typeof umMenu === 'function' ? umMenu([
+    {label:'עריכה', icon:'edit', attrs:`onclick="with(SP){openDish('${d.id}')}"`},
+    {label:'העתקת המנה', icon:'copy', attrs:`onclick="with(SP){openDish(null,{from:'${d.id}'})}"`},
+    !S.menu.some(m => m.dishes.includes(d.id)) ? {label:'מחיקת המנה', icon:'trash', danger:true, attrs:`onclick="with(SP){askDelDish('${d.id}')}"`} : null
+  ], {label:`פעולות על ${d.name}`}) : '';
+  return `<article class="dcard">
+    <div class="dc-h" style="background:${c.bg}">${PLATE(c, 'lg')}
+      <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${c.fg}">${c.l}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openDish('${d.id}')}">${esc(d.name)}</button></h3></div>
+      <button class="heart dc-heart" aria-pressed="${!!d.fav}" aria-label="${d.fav ? 'הסרת סימון מועדפת' : 'סימון כמנה מועדפת'}" onclick="with(SP){toggleFav('${d.id}')}">${ic('heart', d.fav ? 'filled' : '')}</button>${menu}
+    </div>
+    <div class="dc-b">
+      <div class="dc-stats">${cook ? '' : `<div><span>לסועד</span><b>${cost ? money(cost) : '—'}</b></div>`}<div><span>מוצרים</span><b>${d.ings.length}</b></div><div><span>בתפריט</span><b>${used ? used + ' ארוחות' : '—'}</b></div></div>
+      ${sides.length ? `<div class="md-sides"><span class="muted" style="font-size:12.5px">תוספות קבועות:</span>${sides.map(x => `<span class="spill" style="padding-left:9px">${esc(x.name)}</span>`).join('')}</div>` : ''}
+      ${d.note ? `<span class="muted" style="font-size:13px">״${esc(d.note)}״</span>` : ''}
+      ${missing || noQty || !d.ings.length || sg ? `<div class="row">${!d.ings.length ? `<span class="tag a">${ic('alert','sm')}עוד אין מוצרים</span>` : ''}${missing ? `<span class="tag a">${ic('alert','sm')}${missing} לא במחירונים</span>` : ''}${noQty ? `<span class="tag a">${ic('alert','sm')}${noQty} בלי כמות לסועד</span>` : ''}${sg ? `<span class="tag ${sg.dir > 0 ? 'r' : ''}">${sg.dir > 0 ? 'נגמר מהר' : 'נשאר הרבה'} ×${sg.n} – לעדכן כמויות?</span>` : ''}</div>` : fbBadges(d) ? `<div class="row">${fbBadges(d)}</div>` : ''}
+      <button class="sb sb-soft dc-edit" onclick="with(SP){openDish('${d.id}')}">${ic('edit','sm')}עריכה</button>
+    </div>
+  </article>`;
+}
+function sideCardHtml(d, pm){
+  const cost = pm ? dishCost1(d, pm) : 0, n = S.dishes.filter(x => (x.sides||[]).includes(d.id)).length, bad = pm ? dishNoQty(d, pm) : !d.ings.length;
+  return `<button class="scard" onclick="with(SP){openDish('${d.id}')}"><span class="lf">${LEAF}</span><span class="grow" style="min-width:0"><b>${esc(d.name)}</b><span class="muted">${cost ? money(cost) + ' לסועד · ' : ''}${n ? `קבועה ב-${n} מנות` : 'לא קבועה באף מנה'}${dishUsed(d.id) ? ` · ב-${dishUsed(d.id)} ארוחות` : ''}</span></span>${bad ? `<span class="tag a" title="חסרים מוצרים או כמויות">${ic('alert','sm')}</span>` : ''}</button>`;
+}
+function menuDishes(kind){
+  kind = kind === 'sides' ? 'sides' : 'dishes';
+  const cook = isCook(), pm = productMap(), sides = kind === 'sides';
+  if(sides && !['all','noqty'].includes(MN.dFil)) MN.dFil = 'all';
+  const all = S.dishes.filter(d => sides ? d.side : !d.side);
+  const list = dishFilterList(kind, pm);
+  const az = (MN.dSort || 'az') === 'az';
+  const cnt = fn => all.filter(fn).length;
+  const chips = sides ? [['all', `הכל · ${all.length}`], ['noqty', `חסרות כמויות · ${cnt(d => dishNoQty(d, pm))}`]]
+    : [['all', `הכל · ${all.length}`], ['fav', `♥ מועדפות · ${cnt(d => d.fav)}`], ['noqty', `חסרות כמויות · ${cnt(d => dishNoQty(d, pm))}`], ['unused', `לא בתפריט · ${cnt(d => !dishUsed(d.id))}`],
+       ...(all.some(d => fbSuggest(d)) ? [['fb', `לעדכן כמויות · ${cnt(d => fbSuggest(d))}`]] : []),
+       ...DCATS.filter(c => all.some(d => dCat(d).id === c.id)).map(c => ['cat:' + c.id, c.l])];
+  const letters = new Set(list.map(d => firstLetter(d.name)));
+  let body = '';
+  if(!list.length) body = `<div class="sp-card sp-empty">${all.length ? 'לא נמצא. נסה חיפוש אחר או "הכל".' : sides ? 'עוד אין תוספות. לחץ "+ תוספת חדשה".' : 'עוד אין מנות. לחץ "+ מנה חדשה".'}</div>`;
+  else if(az){
+    /* רשת אחת רציפה. הכרטיס הראשון של כל אות מסומן באות, ושורת האותיות קופצת אליו */
+    let last = '';
+    body = `<div class="${sides ? 'sgrid' : 'dgrid'}">${list.map(d => { const l = firstLetter(d.name), first = l !== last; last = l;
+      const h = sides ? sideCardHtml(d, cook ? null : pm) : dishCardHtml(d, cook ? null : pm);
+      return first ? `<div class="dl-cell" id="dl-${kind}-${l}"><span class="dl-l" aria-hidden="true">${l}</span>${h}</div>` : h; }).join('')}</div>`;
+  } else body = `<div class="${sides ? 'sgrid' : 'dgrid'}">${list.map(d => sides ? sideCardHtml(d, cook ? null : pm) : dishCardHtml(d, cook ? null : pm)).join('')}</div>`;
+  return `<div class="sp-card dtool">
+    <div class="row1">
+      <div class="search">${ic('search','sm')}<input id="sp-dQ" placeholder="${sides ? 'חיפוש תוספת' : 'חיפוש מנה'}" value="${esc(MN.dq||'')}" oninput="with(SP){dSearch(this.value)}" autocomplete="off" enterkeyhint="search"></div>
+      <label class="row" style="gap:6px;flex-wrap:nowrap"><span class="muted">סידור</span><select aria-label="סידור" style="width:auto" onchange="with(SP){MN.dSort=this.value;renderMenu()}">${[['az','א׳–ב׳'], ...(cook ? [] : [['cost','עלות לסועד']]), ['used','הכי בשימוש'], ['new','נוספו לאחרונה']].map(o => `<option value="${o[0]}" ${(MN.dSort||'az') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+      <button class="sb sm" onclick="with(SP){openDish(null${sides ? ',{side:true}' : ''})}">${ic('plus','sm')}${sides ? 'תוספת חדשה' : 'מנה חדשה'}</button>
+    </div>
+    <div class="chips">${chips.map(c => `<button class="chip" aria-pressed="${(MN.dFil||'all') === c[0]}" onclick="with(SP){MN.dFil='${c[0]}';renderMenu()}">${c[1]}</button>`).join('')}</div>
+    ${az && list.length > 8 ? `<div class="abc" aria-label="קפיצה לאות">${ABC.map(l => `<button ${letters.has(l) ? '' : 'disabled'} onclick="with(SP){jumpLetter('${kind}','${l}')}">${l}</button>`).join('')}</div>` : ''}
+  </div>
+  <div id="sp-dList" class="dlist">${body}</div>`;
+}
+function jumpLetter(kind, l){ const e = document.getElementById(`dl-${kind}-${l}`); if(!e) return; e.scrollIntoView({block:'start', behavior:'smooth'}); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1200); }
+let dQT = null;
+function dSearch(v){ MN.dq = v; clearTimeout(dQT); dQT = setTimeout(() => { renderMenu(); const e = $('#sp-dQ'); if(e){ e.focus(); const n = e.value.length; try{ e.setSelectionRange(n, n); }catch(_){} } }, 180); }
+function menuSets(){
+  const a = mealSets().slice().sort(byName);
+  return `<div class="sp-card">
+    <div class="row between"><div><h3>ארוחות שלמות</h3><span class="muted">כמה מנות יחד (למשל ארוחת בוקר) שנכנסות לארוחה בלחיצה אחת. אפשר גם ללחוץ על הכוכב בכרטיס ארוחה בתפריט.</span></div><button class="sb sm" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה</button></div>
+  </div>
+  ${a.length ? `<div class="dgrid">${a.map(x => `<article class="dcard"><div class="dc-h" style="background:#fff0d4"><span class="plate lg" style="color:#94570a">${ic('star')}</span><div class="grow"><span class="dc-cat" style="color:#94570a">${esc(x.meal)}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div></div>
+    <div class="dc-b"><div class="md-sides">${x.dishes.map(id => S.dishes.find(y => y.id === id)).filter(Boolean).map(y => `<span class="${y.side ? 'spill' : 'dish-chip'}" style="padding-left:9px">${esc(y.name)}</span>`).join('')}</div>
+    <button class="sb sb-soft dc-edit" onclick="with(SP){openSet('${x.id}')}">${ic('edit','sm')}עריכה</button></div></article>`).join('')}</div>`
+    : `<div class="sp-card sp-empty">עוד אין ארוחות שלמות.</div>`}`;
+}
+
+/* ---- עריכת מנה בחלון צד. הכל בטיוטה עד "שמירה" ---- */
+let DR = null;
+function openDish(id, o){
+  o = o || {};
+  const src = id ? S.dishes.find(x => x.id === id) : o.from ? S.dishes.find(x => x.id === o.from) : null;
+  if(id && !src) return;
+  const cp = g => ({...g});
+  DR = {
+    id: id || uid(), isNew: !id, from: o.from || '', mealId: o.mealId || '', sideFor: o.sideFor || '',
+    name: src ? (id ? src.name : src.name + ' (עותק)') : '', cat: src ? (src.cat || '') : '',
+    fav: id && src ? !!src.fav : false, side: src ? !!src.side : !!o.side, note: id && src ? (src.note || '') : '',
+    ings: src ? src.ings.map(cp) : [], sides: src && Array.isArray(src.sides) ? [...src.sides] : [], newSides: [],
+    q: '', sq: '', adj: 0, dirty: !!o.from
+  };
+  MDIRTY = false;
+  drawDish();
+  if(!id) setTimeout(() => { const e = $('#sp-drName'); if(e){ e.focus(); if(o.from) e.select(); } }, 60);
+}
+function drDirty(){ if(!DR) return; DR.dirty = true; const s = $('#sp-drSt'); if(s){ s.className = 'dr-st w'; s.textContent = '● יש שינויים שלא נשמרו'; } }
+function drSet(k, v){ if(!DR) return; DR[k] = v; drDirty(); drawDish(); }
+function drawDish(){
+  if(!DR) return;
+  const cook = isCook(), pm = productMap();
+  const fake = {name:DR.name, cat:DR.cat, side:DR.side}; const c = dCat(fake);
+  const src = DR.isNew ? null : S.dishes.find(x => x.id === DR.id);
+  const meal = DR.mealId ? S.menu.find(x => x.id === DR.mealId) : null;
+  const kind = DR.side ? 'תוספת' : 'מנה';
+  const kick = (DR.isNew ? (DR.from ? `עותק של ${S.dishes.find(x => x.id === DR.from)?.name || ''}` : DR.side ? 'תוספת חדשה' : 'מנה חדשה') : kind) + (DR.side ? '' : ' · ' + c.l) + (meal ? ` · ייכנס ל${meal.meal}, ${meal.day === 6 ? 'שבת' : 'יום ' + DAYS[meal.day]}` : '');
+  const sg = src ? fbSuggest(src) : null;
+  const ingRows = DR.ings.map((g, i) => { const p = pm.get(resolve(g.key)), per = perDiner(g), u = p ? uLbl(p.unit) : '';
+    return `<div class="dr-ing">
+      <div class="grow" style="min-width:0"><b>${esc(p?.name || g.name)}</b><div class="muted" style="font-size:12px">${p ? `${esc(p.unit)}${!cook ? ` · ${money(p.offers[0].price)} ל${esc(u || 'יחידה')}` : ''}` : '<span class="tag a">לא נמצא במחירונים</span>'}${per > 0 && p && !cook ? ` · <b class="sp-num">${money(p.offers[0].price * per)}</b> לסועד` : per > 0 ? '' : ' · <span style="color:#b86e00">חסרה כמות</span>'}</div></div>
+      <div class="stepper"><button aria-label="פחות" onclick="with(SP){drStep(${i},-1)}">−</button><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${per}" aria-label="כמות לסועד אחד${u ? ' ב' + esc(u) : ''}" onchange="with(SP){drQty(${i},this.value)}"><button aria-label="יותר" onclick="with(SP){drStep(${i},1)}">+</button></div>
+      <button class="sb icon sb-ghost danger" aria-label="הסרת ${esc(p?.name || g.name)}" onclick="with(SP){drDelIng(${i})}">${ic('x','sm')}</button>
+    </div>`; }).join('');
+  const chosen = DR.sides.map(id => drSideName(id) ? `<span class="dr-chip">${esc(drSideName(id))}<button aria-label="הסרת ${esc(drSideName(id))}" onclick="with(SP){drSide('${id}')}">${ic('x','sm')}</button></span>` : '').join('');
+  const cost1 = cook ? 0 : DR.ings.reduce((s, g) => { const p = pm.get(resolve(g.key)); return s + (p ? p.offers[0].price * (+g.per100||0) / 100 : 0); }, 0);
+  modal(`<div class="dr-head" style="background:${c.bg}">
+      ${PLATE(c, 'lg')}
+      <div class="grow" style="min-width:0"><span class="dr-kick" style="color:${c.fg}">${esc(kick)}</span>
+        <input id="sp-drName" class="dr-name" value="${esc(DR.name)}" placeholder="${DR.side ? 'למשל: אורז' : 'למשל: שניצל'}" aria-label="שם ה${kind}" oninput="with(SP){DR.name=this.value;drDirty()}" onkeydown="if(event.key==='Enter'){this.blur()}"></div>
+      ${DR.side ? '' : `<button class="heart dr-fav" aria-pressed="${DR.fav}" aria-label="${DR.fav ? 'הסרת סימון מועדפת' : 'סימון כמנה מועדפת'}" onclick="with(SP){drSet('fav',${!DR.fav})}">${ic('heart', DR.fav ? 'filled' : '')}</button>`}
+      <button class="dr-x" aria-label="סגירה" onclick="with(SP){tryClose()}">${ic('x')}</button>
+    </div>
+    <div class="dr-body">
+      ${DR.side ? '' : `<div class="chips" role="group" aria-label="סוג המנה">${DCATS.map(x => `<button class="chip" aria-pressed="${c.id === x.id}" onclick="with(SP){drSet('cat','${x.id}')}">${x.l}</button>`).join('')}</div>`}
+      <section class="dr-sec">
+        <div class="row between"><h3>מוצרים · כמות לסועד אחד</h3>${cost1 ? `<span class="muted">סה״כ <b class="sp-num" style="color:var(--sp-ink)">${money(cost1)}</b> לסועד</span>` : ''}</div>
+        ${ingRows || '<span class="muted">עוד אין מוצרים. מחפשים למטה ומוסיפים.</span>'}
+        <div class="search">${ic('search','sm')}<input id="sp-drQ" placeholder="הוספת מוצר מהמחירונים" value="${esc(DR.q)}" oninput="with(SP){DR.q=this.value;drIngRes()}" autocomplete="off" enterkeyhint="search"></div>
+        <div class="results" id="sp-drRes">${drIngResHtml()}</div>
+        <span class="muted" style="font-size:12.5px">דוגמה: שניצל וחצי לסועד כותבים 1.5. אורז שנמכר בק״ג כותבים בק״ג, למשל 0.08 (80 גרם).</span>
+      </section>
+      ${DR.side ? '' : `<section class="dr-sec dr-sides">
+        <div class="row between"><h3>תוספות קבועות</h3><span class="muted" style="font-size:12.5px">לוחצים על כמה שרוצים – החלון נשאר פתוח</span></div>
+        <div class="dr-chosen">${chosen || '<span class="muted">עוד לא נבחרו תוספות</span>'}</div>
+        <div class="search">${ic('search','sm')}<input id="sp-drSQ" placeholder="חיפוש, או שם לתוספת חדשה" value="${esc(DR.sq)}" oninput="with(SP){DR.sq=this.value;drSideRes()}" onkeydown="if(event.key==='Enter'){with(SP){drNewSide()}}" autocomplete="off"></div>
+        <div class="dr-sl" id="sp-drSL">${drSideListHtml()}</div>
+        <span class="muted" style="font-size:12.5px">כשהמנה נכנסת לארוחה, התוספות נכנסות איתה. לארוחה מסוימת אפשר לשנות דרך "+ תוספת" בתפריט.</span>
+      </section>`}
+      ${sg ? `<div class="dr-fb"><b>${sg.dir > 0 ? `סומן ${sg.n} פעמים "נגמר מהר"` : `סומן ${sg.n} פעמים "נשאר הרבה"`}</b><span class="muted">אפשר לעדכן את כל הכמויות במנה בבת אחת. השינוי נכנס רק בלחיצה על שמירה.</span>
+        <div class="row">${DR.adj ? `<span class="tag g">${DR.adj > 0 ? 'הוגדל' : 'הוקטן'} ב-${Math.abs(DR.adj)}%</span><button class="sb sb-ghost sm" onclick="with(SP){drScale(0)}">ביטול</button>` : [10, 20].map(p => `<button class="sb sb-soft sm" onclick="with(SP){drScale(${sg.dir * p})}">${sg.dir > 0 ? 'להגדיל' : 'להקטין'} ב-${p}%</button>`).join('')}</div></div>`
+        : src && fbList(src).length ? `<div class="row">${fbBadges(src) || '<span class="muted">אין סימונים חדשים מאז עדכון הכמויות</span>'}</div>` : ''}
+      <label class="f">מה הסועדים אומרים<input value="${esc(DR.note)}" placeholder="למשל: אוהבים עם הרבה רוטב, נגמר מהר" oninput="with(SP){DR.note=this.value;drDirty()}"></label>
+      <label class="check"><input type="checkbox" ${DR.side ? 'checked' : ''} onchange="with(SP){drSet('side',this.checked)}"> זו תוספת (אורז, צ׳יפס, סלט…)</label>
+      ${DR.isNew ? '' : `<div class="row">
+        <button class="sb sb-ghost sm" onclick="with(SP){drCopy()}">${ic('copy','sm')}העתקת ה${kind}</button>
+        ${!S.menu.some(m => m.dishes.includes(DR.id)) ? `<button class="sb sb-ghost sm danger" onclick="with(SP){askDelDish('${DR.id}')}">${ic('trash','sm')}מחיקה</button>` : `<span class="muted" style="font-size:12.5px">מופיעה ב-${S.menu.filter(m => m.dishes.includes(DR.id)).length} ארוחות בתפריט</span>`}
+      </div>`}
+    </div>
+    <div class="dr-foot">
+      <span id="sp-drSt" class="dr-st ${DR.dirty ? 'w' : ''}">${DR.dirty ? '● יש שינויים שלא נשמרו' : DR.isNew ? 'עוד לא נשמר' : '✓ שמור בענן'}</span>
+      <button class="sb sb-ghost" onclick="with(SP){drSave(true)}">שמירה ו${kind} נוספת</button>
+      <button class="sb" data-save onclick="with(SP){drSave()}">${ic('check','sm')}שמירה וסגירה</button>
+    </div>`, 'drawer');
+}
+function drSideName(id){ const x = S.dishes.find(y => y.id === id) || DR.newSides.find(y => y.id === id); return x ? x.name : ''; }
+function drIngResHtml(){
+  const q = norm(DR.q); if(!q) return '';
+  const have = new Set(DR.ings.map(g => resolve(g.key)));
+  const res = products().filter(p => !have.has(p.key) && norm([p.name, ...p.aliases].join(' ')).includes(q)).sort(byName).slice(0, 8);
+  return res.map(p => `<button class="res" onclick="with(SP){drAddIng('${p.key}')}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(p.unit)}</span></button>`).join('') || '<div class="muted">לא נמצא במחירונים</div>';
+}
+function drIngRes(){ const b = $('#sp-drRes'); if(b) b.innerHTML = drIngResHtml(); }
+function drAddIng(key){ const p = productMap().get(key); if(!p || !DR) return; DR.ings.push({key, name:p.name, per100:0}); DR.q = ''; drDirty(); drawDish();
+  setTimeout(() => { const ins = document.querySelectorAll('#sp-modalRoot .dr-ing input'); const e = ins[ins.length - 1]; if(e){ e.focus(); e.select && e.select(); } }, 40); }
+function drQty(i, v){ const g = DR && DR.ings[i]; if(!g) return; const n = num(v); g.per100 = round4(Math.max(0, n >= 0 ? n : 0) * 100); drDirty(); drawDish(); }
+function drStep(i, dir){ const g = DR && DR.ings[i]; if(!g) return; const p = productMap().get(resolve(g.key)); const st = qtyStep(p ? p.unit : ''); const cur = perDiner(g);
+  const n = dir > 0 ? Math.floor(round4(cur / st)) * st + st : Math.ceil(round4(cur / st)) * st - st; g.per100 = round4(Math.max(0, n) * 100); drDirty(); drawDish(); }
+function drDelIng(i){ if(!DR) return; DR.ings.splice(i, 1); drDirty(); drawDish(); }
+function drScale(p){ if(!DR) return; const f = (100 + p) / (100 + (DR.adj || 0)); DR.ings.forEach(g => { g.per100 = round4((+g.per100 || 0) * f); }); DR.adj = p; drDirty(); drawDish(); }
+function drSideListHtml(){
+  const toks = String(DR.sq||'').trim().split(/\s+/).filter(Boolean), hit = n => toks.every(t => String(n).includes(t));
+  const pool = [...S.dishes.filter(x => x.side && x.id !== DR.id), ...DR.newSides].filter(x => hit(x.name)).sort(byName);
+  const others = toks.length ? S.dishes.filter(x => !x.side && x.id !== DR.id && hit(x.name)).sort(byName) : [];
+  const opt = x => { const on = DR.sides.includes(x.id); return `<button class="dr-opt" aria-pressed="${on}" onclick="with(SP){drSide('${x.id}')}"><span class="dr-box">${on ? ic('check','sm') : ''}</span><span class="grow">${esc(x.name)}</span>${x.ings ? '' : '<span class="muted">חדשה</span>'}</button>`; };
+  let html = '', last = '';
+  pool.forEach(x => { const l = firstLetter(x.name); if(l !== last){ html += `<div class="dr-lt">${l}</div>`; last = l; } html += opt(x); });
+  if(others.length) html += `<div class="dr-lt" style="color:#a35a1f">מנה אחרת כתוספת</div>` + others.map(opt).join('');
+  const q = String(DR.sq||'').trim();
+  if(q && ![...S.dishes, ...DR.newSides].some(x => x.name.trim() === q)) html += `<button class="dr-new" onclick="with(SP){drNewSide()}">+ ליצור תוספת חדשה: “${esc(q)}”</button>`;
+  return html || '<div class="muted" style="padding:8px">עוד אין תוספות. כותבים שם למעלה ויוצרים.</div>';
+}
+function drSideRes(){ const b = $('#sp-drSL'); if(b) b.innerHTML = drSideListHtml(); }
+function drSide(id){ if(!DR) return; const on = DR.sides.includes(id); DR.sides = on ? DR.sides.filter(x => x !== id) : [...DR.sides, id]; drDirty(); drawDish(); }
+function drNewSide(){
+  if(!DR) return; const q = String(DR.sq||'').trim(); if(!q) return;
+  const ex = [...S.dishes, ...DR.newSides].find(x => x.name.trim() === q && x.id !== DR.id);
+  if(ex){ if(!DR.sides.includes(ex.id)) DR.sides.push(ex.id); }
+  else { const x = {id:uid(), name:q}; DR.newSides.push(x); DR.sides.push(x.id); }
+  DR.sq = ''; drDirty(); drawDish(); toast(`${q} נוספה. אפשר להמשיך לבחור`);
+  setTimeout(() => { const e = $('#sp-drSQ'); if(e) e.focus(); }, 40);
+}
+function drCopy(){
+  if(!DR) return; const go = () => openDish(null, {from: DR.id});
+  if(DR.dirty){ toast('קודם שמור את השינויים, ואז העתק'); return; }
+  go();
+}
+function drSave(again){
+  if(!DR) return;
+  const name = String(DR.name||'').trim();
+  if(!name){ toast('צריך שם'); const e = $('#sp-drName'); if(e) e.focus(); return; }
+  const dup = S.dishes.find(x => x.id !== DR.id && x.name.trim() === name);
+  if(dup && DR.isNew && !DR.confirmDup){ DR.confirmDup = true; toast(`כבר יש ${dup.side ? 'תוספת' : 'מנה'} בשם "${name}". לחץ שוב על שמירה כדי ליצור בכל זאת`); return; }
+  DR.newSides.forEach(x => { if(DR.sides.includes(x.id) && !S.dishes.some(y => y.id === x.id)) S.dishes.push({id:x.id, name:x.name, ings:[], side:true}); });
+  let d = S.dishes.find(x => x.id === DR.id);
+  const isNew = !d;
+  if(!d){ d = {id:DR.id, name, ings:[]}; S.dishes.push(d); }
+  d.name = name; d.ings = DR.ings.map(g => ({...g}));
+  if(DR.fav) d.fav = true; else if(d.fav) d.fav = false;
+  if(DR.cat) d.cat = DR.cat;
+  if(DR.side) d.side = true; else delete d.side;
+  const note = String(DR.note||'').trim(); if(note) d.note = note; else delete d.note;
+  if(!DR.side){ const s = DR.sides.filter(id => id !== d.id && S.dishes.some(x => x.id === id)); if(s.length) d.sides = s; else delete d.sides; }
+  if(DR.adj) d.fb = [...fbList(d), {date:today(), v:'adj', f:DR.adj}].slice(-30);
+  const mealId = DR.mealId, sideFor = DR.sideFor, side = DR.side, newN = DR.newSides.filter(x => DR.sides.includes(x.id)).length;
+  if(isNew && sideFor){ const md = S.dishes.find(x => x.id === sideFor); if(md && md.id !== d.id) md.sides = [...(Array.isArray(md.sides) ? md.sides.filter(x => x !== d.id) : []), d.id]; }
+  DR.dirty = false; MDIRTY = false;
+  if(isNew && mealId && S.menu.some(x => x.id === mealId)) mealDish(mealId, d.id, true); else { save(); renderMenu(); }
+  toast(`${isNew ? (side ? 'התוספת נוצרה' : 'המנה נוצרה') : 'נשמר'}${isNew && mealId ? ' ונכנסה לארוחה' : ''}${newN ? ` · ${newN} תוספות חדשות` : ''}`);
+  if(again) openDish(null, {mealId, side}); else closeModal();
+}
+
+/* ---- גרירה, העברה והעתקה של מנה ---- */
+let DND = null;
+function dndStart(e, mid, did){ DND = {mid, did}; try{ e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('text/plain', did); }catch(_){} const t = e.currentTarget; if(t && t.classList) t.classList.add('dragging'); }
+function dndEnd(){ document.querySelectorAll('.spx .dragging,.spx .drop-on').forEach(x => x.classList.remove('dragging', 'drop-on')); }
+function dndOver(e){ if(!DND) return; e.preventDefault(); try{ e.dataTransfer.dropEffect = (e.ctrlKey || e.altKey) ? 'copy' : 'move'; }catch(_){} e.currentTarget.classList.add('drop-on'); }
+function dndLeave(e){ if(e.currentTarget.contains(e.relatedTarget)) return; e.currentTarget.classList.remove('drop-on'); }
+function dndDropMeal(e, toMid){
+  e.preventDefault(); const k = DND; DND = null; dndEnd(); if(!k || k.mid === toMid) return;
+  const to = S.menu.find(x => x.id === toMid); if(to) moveDish(k.mid, k.did, to, e.ctrlKey || e.altKey);
+}
+function dndDropDay(e, day){
+  e.preventDefault(); const k = DND; DND = null; dndEnd(); if(!k) return;
+  const from = S.menu.find(x => x.id === k.mid); if(!from) return;
+  if(day === from.day && (from.week||1) === MN.week){ return; }
+  const t = mealTarget(MN.week, day, from); moveDish(k.mid, k.did, t.m, e.ctrlKey || e.altKey, t.created);
+}
+function mealTarget(w, day, from, mealName){
+  const list = day === 6 ? MEALS_SHABBAT : MEALS_WEEK;
+  const name = mealName || (list.includes(from.meal) ? from.meal : list[mealIdx(from.meal) % 3]);
+  const ex = mealsOf(w, day).find(m => m.meal === name);
+  if(ex) return {m: ex, created: false};
+  return {m: {id:uid(), week:w, day, meal:name, diners: from.diners || 100, dishes:[]}, created: true};
+}
+function moveDish(fromMid, did, to, copy, created){
+  const from = S.menu.find(x => x.id === fromMid); if(!from || !to || from === to) return;
+  const g = mealGroups(from).find(x => x.main === did) || {main:did, sides:[]};
+  const ids = [g.main, ...g.sides];
+  const snap = [from, to].map(m => ({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null}));
+  if(created){ S.menu.push(to); sortMenu(); }
+  if(!copy){ from.dishes = from.dishes.filter(x => !ids.includes(x)); if(from.sideOf) ids.forEach(x => { delete from.sideOf[x]; }); }
+  ids.forEach(x => { if(!to.dishes.includes(x)) to.dishes.push(x); });
+  if(g.sides.length){ if(!to.sideOf || typeof to.sideOf !== 'object') to.sideOf = {}; g.sides.forEach(x => { to.sideOf[x] = g.main; }); }
+  save(); renderMenu();
+  const d = S.dishes.find(x => x.id === did);
+  toast(`${d ? d.name : 'המנה'} ${copy ? 'הועתקה' : 'הועברה'} ל${to.meal}, ${to.day === 6 ? 'שבת' : 'יום ' + DAYS[to.day]}`, () => {
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
+    if(created) S.menu = S.menu.filter(x => x.id !== to.id);
+    save(); renderMenu();
+  });
+}
+let MV = null;
+function openMove(mid, did){ const m = S.menu.find(x => x.id === mid); if(!m) return; MV = {mid, did, week: m.week || 1, day: m.day, meal: ''}; drawMove(); }
+function drawMove(){
+  const m = S.menu.find(x => x.id === MV.mid), d = S.dishes.find(x => x.id === MV.did); if(!m || !d){ closeModal(); return; }
+  const list = MV.day === 6 ? MEALS_SHABBAT : MEALS_WEEK;
+  if(!list.includes(MV.meal)) MV.meal = list.includes(m.meal) ? m.meal : list[mealIdx(m.meal) % 3];
+  const has = n => mealsOf(MV.week, MV.day).some(x => x.meal === n);
+  const same = MV.week === (m.week||1) && MV.day === m.day && MV.meal === m.meal;
+  modal(`<div class="mhead"><h2>העברה או העתקה – ${esc(d.name)}</h2>${closeBtn()}</div>
+    <span class="muted">עכשיו ב${esc(m.meal)}, ${m.day === 6 ? 'שבת' : 'יום ' + DAYS[m.day]}${multiWeek() ? ' · ' + WEEK_LBL(m.week||1) : ''}. התוספות שלה עוברות איתה.</span>
+    ${multiWeek() ? `<div class="chips" role="group" aria-label="שבוע">${activeWeeks().map(w => `<button class="chip" aria-pressed="${w===MV.week}" onclick="with(SP){MV.week=${w};drawMove()}">${WEEK_LBL(w)}</button>`).join('')}</div>` : ''}
+    <div class="chips" role="group" aria-label="יום">${DAYS_S.map((n, i) => `<button class="chip" aria-pressed="${i===MV.day}" onclick="with(SP){MV.day=${i};drawMove()}">${n}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="ארוחה">${list.map(n => `<button class="chip" aria-pressed="${n===MV.meal}" onclick="with(SP){MV.meal='${n}';drawMove()}">${n}${has(n) ? '' : ' (חדשה)'}</button>`).join('')}</div>
+    <div class="row"><button class="sb" ${same ? 'disabled' : ''} onclick="with(SP){doMove(false)}">${ic('check','sm')}העברה</button><button class="sb sb-soft" ${same ? 'disabled' : ''} onclick="with(SP){doMove(true)}">${ic('copy','sm')}העתקה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+}
+function doMove(copy){ const m = S.menu.find(x => x.id === MV.mid); if(!m) return; const t = mealTarget(MV.week, MV.day, m, MV.meal); const k = {...MV}; closeModal(); moveDish(k.mid, k.did, t.m, copy, t.created); }
+
+/* ---- סוכן עלויות ארוחה ---- */
+let AG = {msgs:[], busy:false};
+const AG_PROMPTS = ['מה המנות הכי יקרות לסועד?', 'איפה אפשר לחסוך השבוע בלי לגעת במנות המועדפות?', 'בנה לי הצעה לשבוע ביעד העלות שלי', 'מה יקרה אם העוף יתייקר ב-10%?', 'איזה ספק זול יותר למוצרים של התפריט?', 'יש כמויות שנראות חריגות?', 'כמה עולה שבת לסועד?'];
+function agentAlerts(){
+  const pm = productMap(), cfg = costCfg(), out = [], w = weekNumOf(today()) || MN.week || 1;
+  const days = [0,1,2,3,4,5,6].map(d => ({d, c: mealsOf(w, d).reduce((s, m) => s + mealCost1(m, pm), 0)})).filter(x => x.c > 0);
+  if(days.length > 1){ const avg = days.reduce((s, x) => s + x.c, 0) / days.length, mx = days.reduce((a, b) => b.c > a.c ? b : a);
+    if(mx.c > avg * 1.15) out.push({c:'#d99100', t:`${mx.d === 6 ? 'השבת' : 'יום ' + DAYS[mx.d]} הכי יקר ב${WEEK_LBL(w)}: ${money(mx.c)} לסועד, ${Math.round((mx.c / avg - 1) * 100)}% מעל הממוצע`}); }
+  if(+cfg.target > 0){ const over = days.filter(x => x.d !== 6 && x.c > +cfg.target).length; if(over) out.push({c:'#e0492f', t:`${over} ימים ב${WEEK_LBL(w)} מעל היעד של ${money(+cfg.target)} לסועד`}); }
+  const ym = today().slice(0, 7), bud = +cfg.budget || 0;
+  if(bud){ const sp = foodSpent(ym), [y, mo] = ym.split('-').map(Number), dim = new Date(y, mo, 0).getDate(), dd = new Date().getDate(); const fc = dd > 3 ? sp / dd * dim : 0;
+    out.push({c: fc > bud ? '#e0492f' : '#18864c', t: fc ? `צפי רכש מזון לסוף החודש: ${money(Math.round(fc))} מתוך ${money(bud)}${fc > bud ? ` – חריגה של ${Math.round((fc / bud - 1) * 100)}%` : ''}` : `תקציב מזון החודש: ${money(sp)} מתוך ${money(bud)}`}); }
+  const inMenu = new Set(S.menu.filter(m => isActiveWeek(m.week||1)).flatMap(m => m.dishes));
+  const nq = S.dishes.filter(d => inMenu.has(d.id) && dishNoQty(d, pm)); if(nq.length) out.push({c:'#d99100', t:`${nq.length} מנות בתפריט בלי כמות או מוצר מהמחירונים: ${nq.slice(0, 4).map(d => d.name).join(', ')}${nq.length > 4 ? '…' : ''}`});
+  const fs = S.dishes.filter(d => fbSuggest(d)); if(fs.length) out.push({c:'#2563c4', t:`לפי הסימונים במטבח כדאי לעדכן כמויות ב: ${fs.slice(0, 4).map(d => d.name).join(', ')}`});
+  return out;
+}
+function agentContext(){
+  const pm = productMap(), cfg = costCfg(), name = id => S.dishes.find(x => x.id === id)?.name || '';
+  const dishes = S.dishes.map(d => ({name:d.name, type: d.side ? 'תוספת' : dCat(d).l, favorite: !!d.fav, cost_per_diner: r2(dishCost1(d, pm)),
+    fixed_sides: (d.sides||[]).map(name).filter(Boolean), kitchen_feedback: (() => { const a = fbSince(d); return {ran_out: a.filter(x => x.v === 'out').length, leftovers: a.filter(x => x.v === 'left').length}; })(),
+    note: d.note || undefined,
+    ingredients: d.ings.map(g => { const p = pm.get(resolve(g.key)); return {product: p ? p.name : g.name, qty_per_diner: perDiner(g), unit: p ? p.unit : '', cheapest: p ? {supplier: p.offers[0].supplier, price: p.offers[0].price} : 'לא נמצא במחירונים', other_offers: p ? p.offers.slice(1, 3).map(o => ({supplier:o.supplier, price:o.price})) : []}; })}));
+  const menu = activeWeeks().map(w => ({week: WEEK_LBL(w), days: [0,1,2,3,4,5,6].map(d => ({day: d === 6 ? 'שבת' : DAYS[d], meals: mealsOf(w, d).map(m => ({meal: m.meal, diners: +m.diners || 0, cost_per_diner: r2(mealCost1(m, pm)), dishes: mealGroups(m).map(g => [g.main, ...g.sides].map(name).filter(Boolean).join(' + '))}))})).filter(x => x.meals.length)}));
+  const ym = today().slice(0, 7);
+  let shab = 0; try{ const cnt = countsForDates(`${ym}-01`, new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate()); cnt.forEach((wk, i) => { if(wk[6] && mealsOf(i + 1, 6).length) shab += wk[6]; }); }catch(_){}
+  return {today: today(), current_week: WEEK_LBL(weekNumOf(today()) || 1), currency: 'ILS',
+    budget: {monthly_food_budget: +cfg.budget || null, target_cost_per_diner_per_day: +cfg.target || null, food_purchases_this_month: foodSpent(ym), active_shabbatot_this_month: shab},
+    price_lists: S.lists.map(l => ({supplier: l.supplier, title: l.title || '', updated: l.date || '', vat_added_in_app: !!l.vatAdded})),
+    dishes, menu};
+}
+function openAgent(q){ if(isCook()) return; drawAgent(); if(q) agentAsk(q); else setTimeout(() => { const e = $('#sp-agQ'); if(e && window.matchMedia && matchMedia('(pointer:fine)').matches) e.focus(); }, 60); }
+function agMsgHtml(x, i){
+  if(x.role === 'u') return `<div class="ag-u">${esc(x.text)}</div>`;
+  if(x.err) return `<div class="ag-a" style="border-color:#f3b4ae"><span>${esc(x.err)}</span></div>`;
+  const tips = Array.isArray(x.tips) ? x.tips : [];
+  return `<div class="ag-a"><div style="white-space:pre-line">${esc(x.text)}</div>
+    ${tips.length ? `<div class="ag-tips">${tips.map(t => { const d = t.dish ? S.dishes.find(y => y.name.trim() === String(t.dish).trim()) : null;
+      return `<div class="ag-tip"><b>${esc(t.title)}</b><span style="font-size:13px;line-height:1.5">${esc(t.detail)}</span>${+t.saving_per_week > 0 ? `<span class="sv">חיסכון משוער ${money(Math.round(+t.saving_per_week))} בשבוע</span>` : ''}${d ? `<button class="sb sm" onclick="with(SP){openDish('${d.id}')}">${ic('edit','sm')}פתיחת ${esc(d.name)}</button>` : ''}</div>`; }).join('')}</div>` : ''}
+  </div>`;
+}
+function drawAgent(){
+  const al = agentAlerts();
+  modal(`<div class="mhead ag-h"><div class="row" style="flex-wrap:nowrap"><span class="ag-logo">${SPARK}</span><div><h2>סוכן עלויות ארוחה</h2><span class="muted" style="font-size:12.5px">רואה את התפריט, המנות, המחירונים והתקציב · לא משנה כלום בלי אישור שלך</span></div></div>${closeBtn()}</div>
+    ${al.length ? `<div class="ag-alerts">${al.map(a => `<div class="ag-al"><i style="background:${a.c}"></i><span>${esc(a.t)}</span></div>`).join('')}</div>` : ''}
+    <div class="ag-chat" id="sp-agChat">${AG.msgs.map(agMsgHtml).join('')}${AG.busy ? `<div class="ag-busy"><span class="sp-spin"></span>הסוכן מחשב…</div>` : ''}</div>
+    <div class="chips">${AG_PROMPTS.map(p => `<button class="chip" ${AG.busy ? 'disabled' : ''} onclick="with(SP){agentAsk(${esc(JSON.stringify(p))})}">${esc(p)}</button>`).join('')}</div>
+    <div class="ag-in"><input id="sp-agQ" data-nodirty placeholder="שאל על עלויות, תקציב או החלפת מנה…" ${AG.busy ? 'disabled' : ''} onkeydown="if(event.key==='Enter'){with(SP){agentAsk(this.value)}}"><button class="sb" ${AG.busy ? 'disabled' : ''} onclick="with(SP){agentAsk(document.getElementById('sp-agQ').value)}">שליחה</button>${AG.msgs.length ? `<button class="sb sb-ghost sm" onclick="with(SP){AG.msgs=[];drawAgent()}">שיחה חדשה</button>` : ''}</div>`, 'wide');
+  const ch = $('#sp-agChat'); if(ch && ch.lastElementChild) ch.lastElementChild.scrollIntoView({block:'nearest'});
+}
+async function agentAsk(q){
+  q = String(q||'').trim(); if(!q || AG.busy) return;
+  if(typeof window.aiCall !== 'function'){ toast('הסוכן לא זמין כרגע. נסה לרענן את הדף'); return; }
+  AG.msgs.push({role:'u', text:q}); AG.busy = true; drawAgent();
+  let r;
+  try{
+    const ctx = agentContext();
+    const hist = AG.msgs.slice(-7, -1).map(x => (x.role === 'u' ? 'שאלה: ' : 'תשובה: ') + (x.text || x.err || '')).join('\n');
+    let txt = JSON.stringify(ctx); if(txt.length > 180000) txt = txt.slice(0, 180000);
+    r = await window.aiCall('menucost', [{type:'text', text: 'נתוני המטבח (JSON):\n' + txt + (hist ? '\n\nהשיחה עד עכשיו:\n' + hist : '')}], q);
+  }catch(e){ r = {ok:false, error:'אין חיבור לסוכן כרגע'}; }
+  AG.busy = false;
+  if(r && r.ok && r.data) AG.msgs.push({role:'a', text: String(r.data.answer || ''), tips: Array.isArray(r.data.tips) ? r.data.tips.slice(0, 4) : []});
+  else AG.msgs.push({role:'a', err: (r && r.error) || 'הסוכן לא ענה. נסה שוב'});
+  if($('#sp-agChat')) drawAgent();
+}
+
+/* ---- שמירה מפני סגירה באמצע עבודה ---- */
+let MDIRTY = false, MTITLE = '';
+function markDirty(){ MDIRTY = true; }
+function modalDirty(){ return MDIRTY || !!(DR && DR.dirty); }
+function layer(html){ let r = document.getElementById('sp-layerRoot'); if(!r){ r = document.createElement('div'); r.id = 'sp-layerRoot'; r.className = 'spx'; document.body.appendChild(r); } r.innerHTML = html; }
+function closeLayer(){ const r = document.getElementById('sp-layerRoot'); if(r) r.innerHTML = ''; }
+function findSaveBtn(){
+  const r = $('#sp-modalRoot'); if(!r || !r.firstChild) return null;
+  return r.querySelector('[data-save]') || [...r.querySelectorAll('.modal button.sb')].find(b => !b.disabled && /^שמירה$|^שמירה ו?סגירה$|^שמירת /.test(b.textContent.trim())) || null;
+}
+function tryClose(){
+  const r = $('#sp-modalRoot'); if(!r || !r.firstChild) return;
+  if(!modalDirty()){ closeModal(); return; }
+  const sb = findSaveBtn();
+  layer(`<div class="ov ov-top" onclick="with(SP){if(event.target===this)closeLayer()}"><div class="modal guard" role="alertdialog" aria-modal="true" aria-labelledby="sp-gT">
+    <span class="g-ic">${ic('alert')}</span><h2 id="sp-gT">יש שינויים שלא נשמרו</h2>
+    <p class="muted" style="margin:0">אם תסגור עכשיו, מה ששינית בחלון הזה לא יישמר.</p>
+    ${sb ? `<button class="sb" onclick="with(SP){guardSave()}">${ic('check','sm')}לשמור ולסגור</button>` : ''}
+    <button class="sb sb-soft" onclick="with(SP){closeLayer()}">להמשיך לערוך</button>
+    <button class="sb sb-ghost danger" onclick="with(SP){closeLayer();closeModal()}">לסגור בלי לשמור</button></div></div>`);
+}
+function guardSave(){ const b = findSaveBtn(); closeLayer(); if(b) b.click(); }
+document.addEventListener('input', e => { const t = e.target; if(t && t.closest && t.closest('#sp-modalRoot') && !t.closest('.search') && !t.closest('[data-nodirty]')) MDIRTY = true; }, true);
+document.addEventListener('change', e => { const t = e.target; if(t && t.closest && t.closest('#sp-modalRoot') && !t.closest('.search') && !t.closest('[data-nodirty]')) MDIRTY = true; }, true);
+
 function setDishNote(id, v){ S.dishes.find(x=>x.id===id).note = v.trim(); save(); renderMenu(); }
 function askDelDish(id){ const d = S.dishes.find(x=>x.id===id); confirmBox(`למחוק את המנה ${esc(d.name)}?`, ()=>{ S.dishes = S.dishes.filter(x=>x.id!==id);
   S.dishes.forEach(x => { if(Array.isArray(x.sides) && x.sides.includes(id)) x.sides = x.sides.filter(y=>y!==id); });
@@ -24787,7 +25421,7 @@ function bkMigrateDraft(){
    1 המוצרים שלי (BK.view 'all' / 'short') · 2 העגלה (BK.view 'order') · 3 שליחה לספקים (BK.view 'send').
    פס עגלה קבוע בתחתית מראה כמה מוצרים בעגלה וכמה זה עולה, ולחיצה עליו ממשיכה לצעד הבא. החישובים עצמם לא השתנו */
 const bkStepNo = () => BK.view === 'order' ? 2 : BK.view === 'send' ? 3 : 1;
-function bkGoStep(n){ BK.view = n === 2 ? 'order' : n === 3 ? 'send' : 'all'; BK.add = false; bkSave(); renderBasket(); const r = document.getElementById('supplyApp'); if(r && r.getBoundingClientRect().top < 0) r.scrollIntoView({block:'start'}); }
+function bkGoStep(n){ BK.view = n === 2 ? 'order' : n === 3 ? 'send' : 'all'; if(!String(BK.q||'').trim()) BK.add = false; bkSave(); renderBasket(); const r = document.getElementById('supplyApp'); if(r && r.getBoundingClientRect().top < 0) r.scrollIntoView({block:'start'}); }
 function renderBasket(){
   if(!Array.isArray(S.fams)) S.fams = [];
   cartFromDevice();
@@ -25966,6 +26600,7 @@ function openCostSet(){
   const cfg = costCfg();
   modal(`<div class="mhead"><h2>עלות לסועד ותקציב</h2>${closeBtn()}</div>
     <label class="f">תקציב מזון לחודש (₪)<input id="sp-costBud" class="sp-num" type="number" min="0" step="1" inputmode="numeric" value="${+cfg.budget || ''}" placeholder="בלי תקציב"></label>
+    <label class="f">יעד עלות ליום לסועד (₪)<input id="sp-costTg" class="sp-num" type="number" min="0" step="0.5" inputmode="decimal" value="${+cfg.target || ''}" placeholder="בלי יעד"><span class="muted" style="font-size:12.5px">מופיע בראש התפריט ומשמש את סוכן העלויות</span></label>
     <b>אילו קטגוריות נחשבות מזון?</b>
     <div style="display:flex;flex-direction:column;gap:4px">${S.cats.map(c => `<label class="check"><input type="checkbox" data-cc="${c.id}" ${cfg.skip.includes(c.id) ? '' : 'checked'}> ${esc(c.name)}</label>`).join('')}</div>
     <div class="row"><button class="sb" onclick="with(SP){saveCostSet()}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
@@ -25973,8 +26608,9 @@ function openCostSet(){
 function saveCostSet(){
   const cfg = costCfg(), b = num(($('#sp-costBud') || {}).value);
   if(b > 0) cfg.budget = Math.round(b); else delete cfg.budget;
+  const tg = num(($('#sp-costTg') || {}).value); if(tg > 0) cfg.target = r2(tg); else delete cfg.target;
   cfg.skip = [...document.querySelectorAll('#sp-modalRoot input[data-cc]')].filter(e => !e.checked).map(e => e.dataset.cc);
-  save(); closeModal(); renderReport(); toast('נשמר');
+  save(); closeModal(); if(tab === 'menu') renderMenu(); else renderReport(); toast('נשמר');
 }
 function renderReport(){
   const months = [...new Set([today().slice(0,7), ...S.orders.map(o=>o.date.slice(0,7))])].sort().reverse();
@@ -26861,18 +27497,29 @@ function saveGen(withDoc){
 }
 
 /* ============ מודאלים ============ */
-const closeBtn = () => `<button class="sb icon sb-ghost" aria-label="סגירה" onclick="with(SP){closeModal()}">${ic('x')}</button>`;
-function modal(html){
-  const root = $('#sp-modalRoot'); if(!root) return; const had = !!root.firstChild; const scroll = had ? root.querySelector('.modal').scrollTop : 0;
-  root.innerHTML = `<div class="ov" onclick="with(SP){if(event.target===this)closeModal()}"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
-  if(had) root.querySelector('.modal').scrollTop = scroll;
+const closeBtn = () => `<button class="sb icon sb-ghost" aria-label="סגירה" onclick="with(SP){tryClose()}">${ic('x')}</button>`;
+/* נובמבר 2026: לחיצה מחוץ לחלון, Esc או איקס לא סוגרים באמצע עבודה – אם שינית משהו, נשאל קודם.
+   kind: 'drawer' = חלון צד, 'wide' = חלון רחב */
+function modal(html, kind){
+  const root = $('#sp-modalRoot'); if(!root) return; const had = !!root.firstChild; const md0 = had ? root.querySelector('.modal') : null; const scroll = md0 ? md0.scrollTop : 0;
+  const t = (String(html).match(/<h2[^>]*>([\s\S]*?)<\/h2>/) || [])[1] || (kind || '');
+  if(!had || t !== MTITLE) MDIRTY = false; MTITLE = t;
+  const k = kind === 'drawer' ? ' drawer' + (had ? '' : ' dr-in') : kind === 'wide' ? ' wide' : '';
+  root.innerHTML = `<div class="ov${kind === 'drawer' ? ' ov-dr' : ''}" onclick="with(SP){if(event.target===this)tryClose()}"><div class="modal${k}" role="dialog" aria-modal="true">${html}</div></div>`;
+  if(had){ const md = root.querySelector('.modal'); if(md) md.scrollTop = scroll; }
 }
-function closeModal(){ const r = $('#sp-modalRoot'); if(r) r.innerHTML=''; }
+function closeModal(){ const r = $('#sp-modalRoot'); if(r) r.innerHTML=''; MDIRTY = false; MTITLE = ''; DR = null; closeLayer(); }
 let confirmFn = null;
+/* האישור נפתח מעל החלון הפתוח. "ביטול" מחזיר לחלון, "כן" ממשיך כמו קודם */
 function confirmBox(msg, fn){ confirmFn = fn;
-  modal(`<h2>לאשר?</h2><p>${msg}</p><div class="row"><button class="sb" onclick="with(SP){runConfirm()}">כן, להמשיך</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`); }
-function runConfirm(){ const f = confirmFn; confirmFn = null; closeModal(); f && f(); }
-document.addEventListener('keydown', e => { if(e.key==='Escape' && $('#sp-modalRoot') && $('#sp-modalRoot').firstChild) closeModal(); });
+  layer(`<div class="ov ov-top" onclick="with(SP){if(event.target===this){confirmFn=null;closeLayer()}}"><div class="modal guard" role="alertdialog" aria-modal="true"><h2>לאשר?</h2><p style="margin:0">${msg}</p><div class="row"><button class="sb" onclick="with(SP){runConfirm()}">כן, להמשיך</button><button class="sb sb-ghost" onclick="with(SP){confirmFn=null;closeLayer()}">ביטול</button></div></div></div>`); }
+function runConfirm(){ const f = confirmFn; confirmFn = null; closeLayer(); closeModal(); f && f(); }
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  const l = document.getElementById('sp-layerRoot');
+  if(l && l.firstChild){ confirmFn = null; closeLayer(); return; }
+  if($('#sp-modalRoot') && $('#sp-modalRoot').firstChild) tryClose();
+});
 
 
 const SPX = {};
@@ -27220,6 +27867,54 @@ Object.defineProperties(SPX, {
 "confirmBox":{get(){return confirmBox},enumerable:true},
 "runConfirm":{get(){return runConfirm},enumerable:true}
 });
+/* תפריט, מנות ותוספות – נובמבר 2026 */
+Object.defineProperties(SPX, {
+"openDishPick":{get(){return openDishPick},enumerable:true},
+"jumpLetter":{get(){return jumpLetter},enumerable:true},
+"drawPick":{get(){return drawPick},enumerable:true},
+"pickList":{get(){return pickList},enumerable:true},
+"pickAdd":{get(){return pickAdd},enumerable:true},
+"pickSet":{get(){return pickSet},enumerable:true},
+"menuSets":{get(){return menuSets},enumerable:true},
+"dSearch":{get(){return dSearch},enumerable:true},
+"openDish":{get(){return openDish},enumerable:true},
+"drDirty":{get(){return drDirty},enumerable:true},
+"drSet":{get(){return drSet},enumerable:true},
+"drawDish":{get(){return drawDish},enumerable:true},
+"drIngRes":{get(){return drIngRes},enumerable:true},
+"drAddIng":{get(){return drAddIng},enumerable:true},
+"drQty":{get(){return drQty},enumerable:true},
+"drStep":{get(){return drStep},enumerable:true},
+"drDelIng":{get(){return drDelIng},enumerable:true},
+"drScale":{get(){return drScale},enumerable:true},
+"drSideRes":{get(){return drSideRes},enumerable:true},
+"drSide":{get(){return drSide},enumerable:true},
+"drNewSide":{get(){return drNewSide},enumerable:true},
+"drCopy":{get(){return drCopy},enumerable:true},
+"drSave":{get(){return drSave},enumerable:true},
+"dndStart":{get(){return dndStart},enumerable:true},
+"dndEnd":{get(){return dndEnd},enumerable:true},
+"dndOver":{get(){return dndOver},enumerable:true},
+"dndLeave":{get(){return dndLeave},enumerable:true},
+"dndDropMeal":{get(){return dndDropMeal},enumerable:true},
+"dndDropDay":{get(){return dndDropDay},enumerable:true},
+"openMove":{get(){return openMove},enumerable:true},
+"drawMove":{get(){return drawMove},enumerable:true},
+"doMove":{get(){return doMove},enumerable:true},
+"markFb":{get(){return markFb},enumerable:true},
+"openAgent":{get(){return openAgent},enumerable:true},
+"agentAsk":{get(){return agentAsk},enumerable:true},
+"drawAgent":{get(){return drawAgent},enumerable:true},
+"tryClose":{get(){return tryClose},enumerable:true},
+"closeLayer":{get(){return closeLayer},enumerable:true},
+"guardSave":{get(){return guardSave},enumerable:true},
+"markDirty":{get(){return markDirty},enumerable:true},
+"layer":{get(){return layer},enumerable:true},
+"DPK":{get(){return DPK},set(v){DPK=v},enumerable:true},
+"DR":{get(){return DR},set(v){DR=v},enumerable:true},
+"MV":{get(){return MV},set(v){MV=v},enumerable:true},
+"AG":{get(){return AG},set(v){AG=v},enumerable:true}
+});
 /* עדכון רכש: דף הזמנה, קרטונים במלאי, מלאי חודשי, רכש כללי */
 Object.defineProperties(SPX, {
 "QGROUPS":{get(){return QGROUPS},set(x){QGROUPS=x},enumerable:true},
@@ -27453,13 +28148,13 @@ return SPX;
 </script>
 <script src="theme.js"></script>
 <script src="shell.js"></script>
-<script src="ai.js?v=20261147"></script>
+<script src="ai.js?v=20261148"></script>
 <script src="users.js"></script>
-<script src="history.js?v=20261147"></script>
+<script src="history.js?v=20261148"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js"></script>
-<script src="projects.js?v=20261147"></script>
-<script src="waiting.js?v=20261147"></script>
+<script src="projects.js?v=20261148"></script>
+<script src="waiting.js?v=20261148"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

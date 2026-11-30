@@ -7,7 +7,8 @@
    - השרת רק קורא ומחזיר הצעה. הוא לא כותב, לא מוחק ולא משנה שום נתון.
      השמירה נעשית באפליקציה, ורק אחרי אישור של המשתמש.
    כתובת: /api/ai   (POST)
-   גוף הבקשה: { task: "pricelist" | "document" | "delivery" | "invoice" | "voice" | "quotes", parts: [...], hint?: "..." }
+   גוף הבקשה: { task: "pricelist" | "document" | "delivery" | "invoice" | "voice" | "quotes" | "menucost", parts: [...], hint?: "..." }
+     menucost = סוכן עלויות ארוחה: נתוני המטבח כטקסט JSON, השאלה ב-hint
      quotes = השוואת הצעות מחיר של פרויקט (טקסט JSON בלבד, בלי קבצים)
      parts: { type:"text", text } | { type:"image", mediaType, data } | { type:"pdf", data }
      (data = base64, בלי הקידומת data:...)
@@ -184,6 +185,23 @@ const TOOLS = {
       },
       required: ["kind", "title"]
     }
+  },
+  menucost: {
+    name: "answer_menu_cost",
+    description: "Answer the kitchen manager's question about meal costs, budget and savings, with up to 4 concrete suggestions.",
+    input_schema: {
+      type: "object",
+      properties: {
+        answer: { type: "string", description: "Clear, short answer in simple Hebrew (up to ~10 lines). Use the numbers from the data and show how they were computed when helpful." },
+        tips: { type: "array", maxItems: 4, description: "Concrete suggestions the manager can approve himself. Empty if none fit.", items: { type: "object", properties: {
+          title: { type: "string", description: "Short Hebrew title" },
+          detail: { type: "string", description: "1-2 Hebrew sentences: what to change and why" },
+          saving_per_week: { type: "number", description: "Estimated saving in ILS per week, 0 if unknown" },
+          dish: { type: "string", description: "Exact name of the dish (as in the data) this tip is about, or empty" }
+        }, required: ["title", "detail"] } }
+      },
+      required: ["answer"]
+    }
   }
 };
 
@@ -217,7 +235,13 @@ const PROMPTS = {
   voice:
     "זו הקלטה קולית (מתומללת) של מנהל בניין / מוסד בישראל, שאומר בקצרה משהו שצריך לעשות. " +
     "הבן מה הוא רוצה והחזר פריט אחד בעזרת הכלי save_voice_note. תאריכים יחסיים (מחר, ביום ראשון) חשב לפי התאריך של היום שמופיע במידע הנוסף. " +
-    "אם הוא מזכיר איש מקצוע – בחר את השם המדויק מרשימת אנשי הקשר שבמידע הנוסף, ואם אין התאמה ברורה השאר ריק. אל תמציא פרטים שלא נאמרו."
+    "אם הוא מזכיר איש מקצוע – בחר את השם המדויק מרשימת אנשי הקשר שבמידע הנוסף, ואם אין התאמה ברורה השאר ריק. אל תמציא פרטים שלא נאמרו.",
+  menucost:
+    "אתה יועץ עלויות למטבח של מוסד בישראל (פנימייה). מצורפים נתוני המטבח כ-JSON: מנות ותוספות עם מוצרים, כמות לסועד ומחיר מהמחירונים (הזול ועוד הצעות), התפריט לפי שבועות/ימים/ארוחות עם מספר סועדים ועלות לסועד, תקציב מזון ויעד עלות לסועד ליום, וסימוני המטבח (נגמר מהר / נשאר הרבה). " +
+    "ענה על השאלה במידע הנוסף בעברית פשוטה וקצרה, עם מספרים מתוך הנתונים בלבד. עלות ארוחה = cost_per_diner כפול diners. עלות שבוע = סכום כל הארוחות בשבוע. " +
+    "אל תמציא מחירים, מוצרים או ספקים שלא מופיעים. אם מוצר 'לא נמצא במחירונים' או שהכמות 0 – אמור שהעלות של המנה חסרה. " +
+    "בהצעות לחיסכון: העדף לא לפגוע במנות שמסומנות favorite, שים לב לסימוני המטבח (ran_out = לא להקטין), והצע החלפת ספק רק כשיש other_offers זול יותר. " +
+    "אתה לא משנה שום דבר בעצמך – המנהל מאשר כל שינוי. החזר רק דרך הכלי answer_menu_cost."
 };
 
 /* ---------- בדיקת המשתמש מול Firebase ---------- */
@@ -274,10 +298,10 @@ export default async (req) => {
   const blocks = toBlocks(body.parts);
   if (!blocks.length) return json({ ok: false, error: "לא נשלח תוכן לקריאה" }, 400);
 
-  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : (task === "delivery" || task === "invoice") ? 6000 : 500) : "";
+  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : task === "menucost" ? 1000 : (task === "delivery" || task === "invoice") ? 6000 : 500) : "";
   const payload = {
     model: env("AI_MODEL", "claude-sonnet-5-5"),
-    max_tokens: task === "pricelist" ? 16000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,
+    max_tokens: task === "pricelist" ? 16000 : task === "menucost" ? 3000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,
     tools: [TOOLS[task]],
     tool_choice: { type: "auto" },
     messages: [{ role: "user", content: [...blocks, { type: "text", text: PROMPTS[task] + hint + "\n\nחובה להחזיר את התשובה רק דרך קריאה לכלי " + TOOLS[task].name + ", בלי טקסט נוסף." }] }]
