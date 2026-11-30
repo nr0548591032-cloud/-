@@ -3725,7 +3725,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261149; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261150; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21303,6 +21303,44 @@ async function autoBackupIfDue(){
 .spx .detail{border-top:1px dashed var(--sp-line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .spx .note{background:var(--sp-bg);border-radius:var(--sp-r-sm);padding:8px 10px;font-size:14px;display:flex;flex-direction:column;gap:2px}
 .spx .sugg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--sp-line)}
+/* השוואת ספקים + התאמת מוצרים (דצמבר 2026) */
+.spx .cmp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.spx .cmp-pick select{flex:1 1 150px;width:auto;font-weight:500}
+.spx .cmp-pick > .sb:last-child{flex:0 0 auto}
+.spx .cmp-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.spx .cmp-hero{grid-column:span 2;background:var(--sp-brand-dark);color:var(--sp-brand-ink);border-radius:var(--sp-r);padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sp-shadow-up);min-width:0}
+@media (max-width:600px){.spx .cmp-hero{grid-column:auto}}
+.spx .cmp-hero .k{font-size:13px;opacity:.8}
+.spx .cmp-hero .v{font-family:var(--sp-f-head);font-size:28px;line-height:1.2}
+.spx .cmp-hero .s{font-size:14px;opacity:.85;line-height:1.6}
+.spx .cmp-month{display:flex;flex-direction:column;gap:4px;border-top:3px solid var(--sp-brand)}
+.spx .cmp-month .tv{font-family:var(--sp-f-head);font-size:24px;color:var(--sp-brand)}
+.spx .cmp-body{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.spx .cmp-list{flex:999 1 520px;min-width:0;gap:4px}
+.spx .cmp-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.spx .cmp-row{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;width:100%;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--sp-line);border-radius:10px;padding:9px 8px;font:14px var(--sp-f-body);color:inherit;cursor:pointer}
+.spx button.cmp-row:hover{background:var(--sp-tint-a)}
+.spx .cmp-h{font-size:12px;color:var(--sp-soft);cursor:default;border-bottom:0;padding-block:2px}
+.spx .cmp-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+.spx .cmp-n .muted{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spx .cmp-row small{display:block;font-size:11px;color:var(--sp-soft)}
+.spx .cmp-w{font-weight:700;color:var(--sp-green)}
+.spx .cmp-d{font-size:13px;font-weight:500}
+.spx .cmp-d.a{color:var(--sp-green)}.spx .cmp-d.b{color:var(--sp-amber)}.spx .cmp-d.eq{color:var(--sp-soft)}
+.spx .cmp-opt{display:flex;flex-direction:column;gap:3px;width:100%;text-align:right;border:0;border-radius:var(--sp-r-sm);padding:10px 12px;background:var(--sp-chip);font:14px var(--sp-f-body);color:inherit;cursor:pointer}
+.spx .cmp-opt.g{background:var(--sp-tint-b)}.spx .cmp-opt.a{background:var(--sp-tint-a)}
+.spx .cmp-chk{display:block;width:100%;text-align:right;border:0;background:transparent;border-bottom:1px solid var(--sp-line);padding:7px 2px;font:14px var(--sp-f-body);color:inherit;line-height:1.5;cursor:pointer}
+.spx .cmp-chk b{color:var(--sp-red)}
+@media (max-width:520px){.spx .cmp-row{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:5px;font-size:13px}}
+.spx .mt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.spx .mt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.spx .mt-card{display:flex;flex-direction:column;gap:8px;background:var(--sp-card);border:1px solid var(--sp-line);border-radius:var(--sp-r);padding:12px}
+.spx .mt-card.ok{border-color:var(--sp-green-bg)}
+.spx .mt-name{font-family:var(--sp-f-head);font-weight:400;font-size:17px}
+.spx .mt-it{display:flex;gap:8px;align-items:flex-start;background:var(--sp-bg);border-radius:var(--sp-r-sm);padding:7px 9px;font-size:14px}
+.spx .mt-it > .muted{flex:0 0 64px;font-size:12px;padding-top:2px;overflow:hidden;text-overflow:ellipsis}
+.spx .mt-sz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;background:var(--sp-amber-bg);border-radius:var(--sp-r-sm);padding:7px 9px}
+.spx .mt-sz input{width:90px;flex:0 0 auto}
 .spx .sugg:last-child{border-bottom:0}
 .spx /* הזמנה */
 .results{display:flex;flex-direction:column;gap:4px}
@@ -21892,7 +21930,7 @@ const SUPPLY_KEYS = {
   'supply-data': ['cats','lists','links','linkDismiss','suppliers','meta'],
   'supplyOrders-data': ['orders','shortages','notes'],
   'supplyKitchen-data': ['dishes','menu','par','stock','requests','rotation','rotationStart','cycle','weekOver','menuPrev'],
-  'supplyBasket-data': ['fams','famSkip'],
+  'supplyBasket-data': ['fams','famSkip','matchSkip'],
   'supplyCart-data': ['cart','ordPrefs']
 };
 /* הסל שלי במסמך נפרד: גרסה ישנה של האפליקציה שפתוחה במכשיר אחר לא מכירה אותו ולכן לא תדרוס אותו.
@@ -21908,7 +21946,7 @@ const DEFAULT_CATS = [
   {id:'cat-disp', name:'חד-פעמי וניקיון', cycleDays:30}
 ];
 function emptyState(){
-  return {cats: DEFAULT_CATS.map(c=>({...c})), lists:[], links:{}, linkDismiss:[], suppliers:{}, meta:{}, fams:[], famSkip:{}, cart:{qty:{}, man:{}, mode:'smart'}, ordPrefs:{},
+  return {cats: DEFAULT_CATS.map(c=>({...c})), lists:[], links:{}, linkDismiss:[], suppliers:{}, meta:{}, fams:[], famSkip:{}, matchSkip:{}, cart:{qty:{}, man:{}, mode:'smart'}, ordPrefs:{},
     orders:[], shortages:[], notes:[], dishes:[], menu:[], par:{}, stock:[], requests:[], rotation:1, rotationStart:'', cycle:null, weekOver:{}, menuPrev:[]};
 }
 let S = emptyState();
@@ -22229,7 +22267,7 @@ const ROLE_KEY = () => isCook() ? 'cook' : 'admin';
 const hasLegacyFood = () => typeof data !== 'undefined' && ((data.foodPriceList||[]).length || (data.foodOrders||[]).length);
 const TABS_ADMIN = [
   {id:'lists', label:'מחירונים', icon:'tag'},
-  {id:'analyze', label:'השוואת מחירים', icon:'chart'},
+  {id:'compare', label:'השוואת ספקים', icon:'chart'},
   {id:'menu', label:'תפריט', icon:'menu'},
   {id:'basket', label:'הזמנה', icon:'cart'},
   {id:'orders', label:'הזמנות וחשבוניות', icon:'truck'},
@@ -22247,6 +22285,7 @@ const tabs = () => isCook() ? TABS_COOK : (hasLegacyFood() ? [...TABS_ADMIN, {id
 let tab = 'lists';
 function setTab(t){
   if(t === 'order') t = 'basket';   /* חלון ההזמנה הקודם אוחד לתוך "הזמנה" */
+  if(t === 'analyze') t = 'compare'; /* דצמבר 2026: "השוואת מחירים" הוחלף ב"השוואת ספקים" */
   if(!tabs().some(x=>x.id===t)) t = tabs()[0].id;
   tab = t; pref('tab-'+ROLE_KEY(), t); render();
   const ap = document.querySelector('#sp-pills [aria-selected="true"]'); if(ap && ap.scrollIntoView) ap.scrollIntoView({block:'nearest', inline:'center'});
@@ -22267,6 +22306,7 @@ function init(){
   openCats = new Set(S.cats[0] ? [S.cats[0].id] : []);
   tab = pref('tab-'+ROLE_KEY()) || tabs()[0].id;
   if(tab === 'order') tab = 'basket';
+  if(tab === 'analyze') tab = 'compare';
   if(!tabs().some(t=>t.id===tab)) tab = tabs()[0].id;
   render();
 }
@@ -22281,7 +22321,7 @@ function renderTop(){
   const all = tabs(), has = id => all.some(t => t.id === id), byId = id => all.find(t => t.id === id);
   const GROUPS = isCook() ? null : [
     {label:'הזמנה', icon:'cart', views:['basket','orders','general']},
-    {label:'מחירונים', icon:'tag', views:['lists','analyze','legacy']},
+    {label:'מחירונים', icon:'tag', views:['lists','compare','legacy']},
     {label:'מלאי', icon:'box', views:['stock']},
     {label:'תפריט ודוח', icon:'menu', views:['menu','report']}
   ].map(g => ({...g, views: g.views.filter(has)})).filter(g => g.views.length);
@@ -22346,7 +22386,7 @@ function render(){
   $('#sp-view').className = 'wrap' + (isCook()?' cook':'');
   if(tab === 'general' || tab === 'legacy'){ showLegacy(tab); if(tab === 'general') renderGeneral(); return; }
   showLegacy(null);
-  ({lists:renderLists, analyze:renderAnalyze, menu:renderMenu, basket:renderBasket, order:renderOrder, orders:renderOrders, stock:renderStock, report:renderReport, requests:renderRequests})[tab]();
+  ({lists:renderLists, compare:renderCompare, analyze:renderAnalyze, menu:renderMenu, basket:renderBasket, order:renderOrder, orders:renderOrders, stock:renderStock, report:renderReport, requests:renderRequests})[tab]();
 }
 
 /* ============ 1. מחירונים ============ */
@@ -22482,7 +22522,7 @@ function drawPack(){
     </div>
     <label class="radio"><input type="checkbox" ${PK.packOnly?'checked':''} ${PK.pack>1?'':'disabled'} onchange="with(SP){PK.packOnly=this.checked}"><span><b>הספק מוכר רק בקרטון שלם</b><br><span class="muted">בהזמנה הכמות תעוגל למעלה לקרטונים שלמים. בלי הסימון אפשר להזמין גם יחידות בודדות.</span></span></label>
     <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="sp-pkCalc">${pkCalcHTML()}</div>
-    <p class="muted">מנתח המחירים משווה תמיד לפי מחיר ליחידה. מחיר ישן נשמר בהיסטוריה.</p>
+    <p class="muted">השוואת הספקים משווה תמיד לפי מחיר לק״ג / ליטר / יחידה. מחיר ישן נשמר בהיסטוריה.</p>
     <div class="row"><button class="sb" onclick="with(SP){savePack()}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){pkCancel()}">ביטול</button></div>`);
 }
 function pkKeepAmt(){ const v = $('#sp-pkAmt'); if(v) PK.amount = v.value; const z = $('#sp-pkSz'); if(z) PK.size = z.value; const o = $('#sp-pkSuO'); if(o) PK.suOther = o.value; }
@@ -26047,6 +26087,294 @@ function qmMove(fromId, i, toId){
 function qmDetach(fromId, i){ const a = famById(fromId), ref = RGA[i]; if(!a || !ref) return; const snap = qmSnap(); qmPull(a, ref); QMS.delete(ref); QMV.moving = null; qmDone(snap, 'נותק וחזר לשיוך'); }
 function qmOk(fromId, i){ const a = famById(fromId), ref = RGA[i]; if(!a || !ref) return; const snap = qmSnap(); if(!a.meta || typeof a.meta !== 'object') a.meta = {}; a.meta[ref] = {...(a.meta[ref]||{}), ok:1}; qmDone(snap, 'סומן כתקין'); }
 
+/* ============ השוואת ספקים (דצמבר 2026) ============
+   מחליף את "השוואת מחירים". משווה שני ספקים לפי המוצרים שלי (S.fams, "הסל שלי"):
+   לכל מוצר שיש לו פריט אצל שני הספקים – מחיר לק״ג / ליטר / יחידה (famRows, אחרי מע״מ כמו כל המחירונים).
+   סכום חודשי לפי "מלאי חודשי" (S.par[k].monthly), מעוגל לקרטונים כמו בהזמנה (famCost).
+   התאמות חדשות נעשות במסך "התאמת מוצרים": הצעות מקומיות + הצעות הסוכן, והכל נשמר רק אחרי אישור.
+   כלום כאן לא מוחק ולא משנה מחירונים. אישור התאמה רק מוסיף פריטים למוצר שלי (וגודל אריזה אם מולא). */
+IC.swap = IC.swap || '<path d="M7 7h13l-4-4M17 17H4l4 4"/>';
+let CMP = {a:'', b:'', f:'all'};
+try{ const d = JSON.parse(pref('cmp')); if(d && typeof d === 'object'){ CMP.a = d.a||''; CMP.b = d.b||''; } }catch(e){}
+const cmpSave = () => pref('cmp', JSON.stringify({a:CMP.a, b:CMP.b}));
+function cmpFamOf(){ const m = new Map(); (S.fams||[]).forEach(f => (f.items||[]).forEach(r => { if(!m.has(r)) m.set(r, f); })); return m; }
+/* שני ספקים ברירת מחדל: מה שנבחר קודם, אחרת שני הספקים עם הכי הרבה פריטים */
+function cmpPick(){
+  const all = suppliers();
+  if(!all.includes(CMP.a)) CMP.a = '';
+  if(!all.includes(CMP.b) || CMP.b === CMP.a) CMP.b = '';
+  if(!CMP.a || !CMP.b){
+    const cnt = s => S.lists.filter(l => l.supplier === s).reduce((n, l) => n + (l.items||[]).length, 0);
+    const by = all.slice().sort((x, y) => cnt(y) - cnt(x));
+    if(!CMP.a) CMP.a = by.find(s => s !== CMP.b) || '';
+    if(!CMP.b) CMP.b = by.find(s => s !== CMP.a) || '';
+  }
+  return all;
+}
+/* הפריט של ספק במוצר: הסוג המועדף אם נבחר, אחרת הזול לק״ג מבין אלה שהגודל שלהם ידוע */
+function cmpRowFor(f, rows, sup){
+  const rs = rows.filter(x => x.sup === sup); if(!rs.length) return null;
+  const pr = f.pref ? rs.filter(x => x.type === f.pref) : [];
+  return (pr.length ? pr : rs).slice().sort((x, y) => (y.known - x.known) || x.ppu - y.ppu)[0];
+}
+/* כמה צריך בחודש, ביחידת ההשוואה של המוצר. 0 = לא מולא מלאי חודשי */
+function cmpMonthly(rows){
+  const seen = new Set(); let q = 0, u = 0;
+  rows.forEach(x => { const k = resolve(norm(x.it.name)); if(seen.has(k)) return; seen.add(k); const p = S.par[k]; if(p && +p.monthly > 0){ q += +p.monthly * (x.size || 1); u += +p.monthly; } });
+  return {q: r2(q), u: r2(u)};
+}
+function cmpData(){
+  const idx = itemIndex(), A = CMP.a, B = CMP.b, rows = [], fo = cmpFamOf();
+  (S.fams||[]).forEach(f => {
+    const rs = famRows(f, idx), a = cmpRowFor(f, rs, A), b = cmpRowFor(f, rs, B);
+    if(!a || !b) return;
+    /* גודל ידוע בשני הצדדים: לפי ק״ג / ליטר / יחידה. אחרת: לפי יחידת המכירה, בהנחה שהאריזה זהה (מסומן ב־?) */
+    const sure = a.known && b.known, pa = sure ? a.ppu : a.it.price, pb = sure ? b.ppu : b.it.price;
+    const k = Math.abs(pa - pb) < 0.005 ? 'eq' : pa < pb ? 'a' : 'b';
+    const hi = Math.max(pa, pb), lo = Math.min(pa, pb), pct = hi > 0 ? (hi - lo) / hi * 100 : 0;
+    const m = cmpMonthly(rs);
+    rows.push({f, a, b, k, pct, pa, pb, sure, odd: lo > 0 && hi / lo > 1.8, mq: m.q, mu: m.u});
+  });
+  const shared = new Set(rows.map(r => r.f.id));
+  const only = sup => [...idx.values()].filter(x => x.sup === sup && !shared.has((fo.get(x.ref)||{}).id));
+  return {rows, onlyA: only(A), onlyB: only(B), idx};
+}
+function cmpTotals(rows){
+  let a = 0, b = 0, split = 0, n = 0;
+  rows.forEach(r => { if(!(r.mq > 0)) return; n++;
+    const ca = r.sure ? famCost(r.a, r.mq).cost : r2(r.mu * r.a.it.price), cb = r.sure ? famCost(r.b, r.mq).cost : r2(r.mu * r.b.it.price);
+    a += ca; b += cb; split += Math.min(ca, cb); });
+  return {a: r2(a), b: r2(b), split: r2(split), n};
+}
+function renderCompare(){
+  const all = cmpPick(), A = CMP.a, B = CMP.b;
+  if(all.length < 2){
+    $('#sp-view').innerHTML = `<div class="sp-card sp-empty">כדי להשוות צריך מחירונים משני ספקים לפחות.<div style="margin-top:10px"><button class="sb sm" onclick="with(SP){setTab('lists')}">${ic('upload','sm')}למחירונים</button></div></div>`;
+    return;
+  }
+  const d = cmpData(), R = d.rows, mt = mtCands().length;
+  const wa = R.filter(r => r.k === 'a').length, wb = R.filter(r => r.k === 'b').length, eq = R.filter(r => r.k === 'eq').length, unsure = R.filter(r => !r.sure).length;
+  /* השורה התחתונה בלי מוצרים עם פער חריג (כמעט תמיד אריזה בגודל אחר), כדי שלא יעוותו את הממוצע */
+  const RN = R.filter(r => !r.odd), nOdd = R.length - RN.length;
+  const avg = RN.length ? RN.reduce((s, r) => s + (r.k === 'a' ? r.pct : r.k === 'b' ? -r.pct : 0), 0) / RN.length : 0;
+  const na = RN.filter(r => r.k === 'a').length, nb = RN.filter(r => r.k === 'b').length, ne = RN.length - na - nb;
+  const win = Math.abs(avg) < 0.5 ? '' : avg > 0 ? A : B;
+  const T = cmpTotals(R);
+  const opt = s => all.map(x => `<option value="${rg(x)}" ${x === s ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const lists = S.lists.filter(l => l.supplier === A || l.supplier === B);
+  const old = lists.filter(l => l.updated && dayDiff(l.updated, today()) > 60);
+  const vatMix = [A, B].map(s => S.lists.filter(l => l.supplier === s).some(l => l.vatAdded || supNoVat(s)));
+  const pl = plAll().filter(x => x.l.supplier === A || x.l.supplier === B).length;
+  const odd = R.filter(r => r.odd);
+  const shown = R.filter(r => CMP.f === 'all' || (CMP.f === 'q' ? (!r.sure || r.odd) : r.k === CMP.f))
+    .sort((x, y) => (x.k === 'b' ? -x.pct : x.pct) - (y.k === 'b' ? -y.pct : y.pct) || x.f.name.localeCompare(y.f.name, 'he'));
+  const chip = (id, l) => `<button class="chip" aria-pressed="${CMP.f === id}" onclick="with(SP){CMP.f='${id}';renderCompare()}">${l}</button>`;
+  $('#sp-view').innerHTML = `
+  <div class="sp-card">
+    <div class="cmp-pick">
+      <select aria-label="ספק ראשון" onchange="with(SP){cmpSet('a',this.value)}">${opt(A)}</select>
+      <button class="sb icon sb-ghost" aria-label="החלפת הצדדים" title="החלפת הצדדים" onclick="with(SP){cmpSwap()}">${ic('swap','sm')}</button>
+      <select aria-label="ספק שני" onchange="with(SP){cmpSet('b',this.value)}">${opt(B)}</select>
+      <button class="sb sm${mt ? '' : ' sb-ghost'}" onclick="with(SP){openMatch()}">${ic('link','sm')}התאמת מוצרים${mt ? ` <span class="tag a sp-num">${mt} הצעות</span>` : ''}</button>
+    </div>
+    <div class="chips">
+      <span class="tag g">${ic('check','sm')}מחירים כולל מע״מ בשני הצדדים${vatMix[0] !== vatMix[1] ? ' (לאחד מהם נוסף מע״מ בייבוא)' : ''}</span>
+      <span class="tag g">${ic('check','sm')}השוואה לפי ק״ג / ליטר / יחידה</span>
+      ${old.map(l => `<span class="tag a">מחירון ${esc(l.supplier)} מ־${heDate(l.updated)}, כדאי לבקש עדכון</span>`).join('')}
+    </div>
+  </div>
+  ${!R.length ? `<div class="sp-card sp-empty">עוד אין מוצרים שמחוברים לשני הספקים.<div style="margin-top:10px"><button class="sb sm" onclick="with(SP){openMatch()}">${ic('link','sm')}להתאמת מוצרים${mt ? ` (${mt} הצעות)` : ''}</button></div></div>` : `
+  <div class="cmp-top">
+    <div class="cmp-hero">
+      <span class="k">השורה התחתונה</span>
+      <span class="v">${win ? `${esc(win)} זול יותר בממוצע ב־<span class="sp-num">${Math.abs(avg).toFixed(1)}%</span>` : 'המחירים כמעט זהים'}</span>
+      <span class="s sp-num">מתוך ${RN.length} מוצרים משותפים: ${esc(A)} זול ב־${na}, ${esc(B)} זול ב־${nb}${ne ? `, ${ne} באותו מחיר` : ''}.${nOdd ? ` ${nOdd} מוצרים עם פער חריג לא נכללו בממוצע (ראה "לברר").` : ''}${unsure ? ` ב־${unsure} חסר גודל אריזה, ולכן הם מושווים לפי מחיר ליחידה כאילו האריזה זהה (מסומנים ב־?).` : ''}</span>
+    </div>
+    <div class="sp-card cmp-month">
+      <span class="muted">הזמנה לפי מלאי חודשי</span>
+      ${T.n ? `<span class="tv sp-num">${T.a === T.b ? 'אותו סכום' : `חיסכון ${money(Math.abs(T.a - T.b))}`}</span>
+        <span class="muted sp-num">${esc(A)} ${money(T.a)} · ${esc(B)} ${money(T.b)}<br>${T.n} מוצרים עם מלאי חודשי${T.n < R.length ? `, ${R.length - T.n} בלי` : ''}</span>`
+      : `<span class="muted">כדי לראות סכום בשקלים, מלא "מלאי חודשי" למוצרים במסך המלאי.</span><button class="sb sb-ghost sm" style="align-self:flex-start" onclick="with(SP){setTab('stock')}">${ic('box','sm')}למסך המלאי</button>`}
+    </div>
+  </div>
+  <div class="cmp-body">
+    <div class="sp-card cmp-list">
+      <div class="row between"><h2>מוצר מול מוצר</h2>
+        <div class="chips">${chip('all', `הכל (${R.length})`)}${chip('a', `${esc(A)} זול (${wa})`)}${chip('b', `${esc(B)} זול (${wb})`)}${unsure || odd.length ? chip('q', `לבדוק (${R.filter(r => !r.sure || r.odd).length})`) : ''}</div></div>
+      <div class="cmp-row cmp-h"><span>מוצר</span><span>${esc(A)}</span><span>${esc(B)}</span><span>הפרש</span></div>
+      ${shown.map(r => { const u = r.f.unit === 'יח׳' ? 'יח׳' : r.f.unit;
+        return `<button class="cmp-row" onclick="with(SP){openFam('${r.f.id}')}" title="פתיחת המוצר: גודל אריזה, סוג מועדף, היסטוריה והערות">
+        <span class="cmp-n"><b>${esc(r.f.name)}${r.sure ? '' : ' <span class="tag a">?</span>'}${r.odd ? ' <span class="tag r">פער חריג</span>' : ''}</b><span class="muted">${esc(r.a.it.name)} · ${esc(r.b.it.name)}</span></span>
+        <span class="sp-num ${r.k === 'a' ? 'cmp-w' : ''}">${money(r.pa)}<small>${r.sure ? 'ל' + esc(u) : 'ל' + esc(saleOne(r.a))}</small></span>
+        <span class="sp-num ${r.k === 'b' ? 'cmp-w' : ''}">${money(r.pb)}<small>${r.sure ? 'ל' + esc(u) : 'ל' + esc(saleOne(r.b))}</small></span>
+        <span class="sp-num cmp-d ${r.k}">${r.k === 'eq' ? 'שווה' : `${esc(r.k === 'a' ? A : B)} ${Math.round(r.pct)}%`}</span></button>`; }).join('') || '<div class="sp-empty">אין מוצרים בסינון הזה</div>'}
+      <p class="muted" style="margin:0">לחיצה על מוצר פותחת אותו: שם, גודל אריזה, סוג מועדף, היסטוריית מחירים והערות איכות.${unsure ? ' ? = לאחד הפריטים לא ידוע כמה ק״ג / ליטר יש באריזה, ולכן משווים מחיר ליחידה כאילו האריזה זהה. ממלאים גודל בלחיצה על המוצר.' : ''}</p>
+    </div>
+    <div class="cmp-side">
+      ${T.n ? `<div class="sp-card">
+        <h3>איך להזמין</h3>
+        ${[[A, T.a], [B, T.b]].sort((x, y) => x[1] - y[1]).map(([s, v], i) => `<button class="cmp-opt ${i === 0 ? 'g' : ''}" onclick="with(SP){cmpOrder(${rg(s)})}"><span class="row between"><b>הכל מ${esc(s)}</b><b class="sp-num">${money(v)}</b></span><span class="muted">הזמנה אחת, משלוח אחד</span></button>`).join('')}
+        ${Math.min(T.a, T.b) - T.split > 0.5 ? `<button class="cmp-opt a" onclick="with(SP){cmpOrder(-1)}"><span class="row between"><b>פיצול: כל מוצר מהזול</b><b class="sp-num">${money(T.split)}</b></span><span class="muted sp-num">חוסך עוד ${money(Math.min(T.a, T.b) - T.split)}, בשתי הזמנות</span></button>` : ''}
+        <p class="muted" style="margin:0">הלחיצה פותחת את "הזמנה" עם אופן ההזמנה הזה. הכמויות בעגלה לא משתנות.</p>
+      </div>` : ''}
+      ${unsure || odd.length || pl ? `<div class="sp-card">
+        <h3>לברר לפני הזמנה</h3>
+        ${(() => { const L = R.filter(r => r.odd || !r.sure).sort((x, y) => y.odd - x.odd); return L.slice(0, 8).map(r => `<button class="cmp-chk" onclick="with(SP){openFam('${r.f.id}')}"><b>${esc(r.f.name)}:</b> ${r.odd ? `${money(r.pa)} מול ${money(r.pb)}, פער חריג. אולי אריזה או מוצר שונה${r.sure ? '' : '. '}` : ''}${r.sure ? '' : `חסר גודל אריזה אצל ${[!r.a.known && A, !r.b.known && B].filter(Boolean).map(esc).join(' ואצל ')}`}</button>`).join('') + (L.length > 8 ? `<button class="cmp-chk" onclick="with(SP){CMP.f='q';renderCompare()}">ועוד ${L.length - 8}…</button>` : ''); })()}
+        ${pl ? `<button class="cmp-chk" onclick="with(SP){setTab('lists')}"><b>${pl} פריטים במחירונים לבדיקה</b> (קרטון חסר או מחיר לא הגיוני)</button>` : ''}
+      </div>` : ''}
+      <div class="sp-card">
+        <h3>רק אצל ספק אחד</h3>
+        ${[[A, d.onlyA], [B, d.onlyB]].map(([s, xs]) => `<span class="muted sp-num">רק ב${esc(s)} (${xs.length})</span>
+          <div class="chips">${xs.slice(0, 8).map(x => `<span class="tag">${esc(mtName(x, x))}</span>`).join('')}${xs.length > 8 ? `<span class="tag sp-num">+${xs.length - 8}</span>` : ''}</div>`).join('')}
+        ${mt ? `<button class="sb sb-ghost sm" style="align-self:flex-start" onclick="with(SP){openMatch()}">${ic('link','sm')}אולי חלקם אותו מוצר? ${mt} הצעות</button>` : ''}
+      </div>
+    </div>
+  </div>`}`;
+}
+function cmpSet(side, i){ const s = RGA[+i]; if(!s) return; if(side === 'a'){ if(s === CMP.b) CMP.b = CMP.a; CMP.a = s; } else { if(s === CMP.a) CMP.a = CMP.b; CMP.b = s; } cmpSave(); renderCompare(); }
+function cmpSwap(){ [CMP.a, CMP.b] = [CMP.b, CMP.a]; cmpSave(); renderCompare(); }
+/* פותח את "הזמנה" באופן ההזמנה שנבחר: ספק אחד או פיצול לזול. לא נוגע בכמויות */
+function cmpOrder(i){ BK.mode = i < 0 ? 'smart' : (RGA[i] || 'smart'); BK.view = 'order'; bkSave(); save(); setTab('basket'); }
+
+/* ---------- התאמת מוצרים בין שני ספקים ---------- */
+let MT = {sz:{}, pick:null, pq:'', ai:null, aiBusy:'', alt:{}, done:0};
+const mtKey = (a, b) => a + '||' + b;
+/* מילים בשם הפריט לפי הסדר: בלי מספרים, יחידות וסימנים */
+const MT_STOP = new Set(['קג','ק"ג','גר','גרם','ליטר','ל','מל','יח','יחי','יחידות','קרטון','שק','מארז','פח','x','X','נטו','זוג','בדץ','בד"ץ','עדח','העדח','עד"ח','העד"ח']);
+function mtToks(str){
+  return String(str||'').replace(/[״“”]/g,'"').replace(/[׳`’]/g,"'").split(/[^\p{L}"']+/u)
+    .map(t => t.replace(/^["']+|["']+$/g,'')).filter(t => t.length > 1 && !MT_STOP.has(t) && !MT_STOP.has(t.replace(/["']/g,'')))
+    .map(t => t.replace(/["']/g,'')).map(t => t.length > 3 && /^[הו]/.test(t) && !/^(הדר|ורוד)/.test(t) ? t.slice(1) : t);
+}
+/* שם מוצר מוצע: השם הקצר מבין השניים, בלי משקל, יחידות וכשרות, עד 3 מילים */
+function mtName(a, b){
+  const n = [a.it.name, b.it.name].map(x => String(x||'').replace(/\([^)]*\)|\)[^(]*\(/g,' ').replace(/[\d.,]+\s*(ק"ג|ק״ג|קג|גרם|גר'?|ג'|ג׳|ליטר|ל'|ל׳|מ"ל|מ״ל|יח'?)?/g,' '))
+    .map(x => { const sup = new Set(mtToks(a.sup + ' ' + b.sup)); return mtToks(x).filter(t => !sup.has(t)); }).filter(t => t.length).sort((x, y) => x.length - y.length)[0] || [];
+  return n.slice(0, 3).join(' ') || cleanName(b.it.name);
+}
+/* הצעות: פריטים של ספק א׳ ושל ספק ב׳ שעוד לא באותו מוצר שלי. הצעות הסוכן קודמות, ואחריהן התאמה לפי מילים */
+function mtCands(){
+  const A = CMP.a, B = CMP.b; if(!A || !B || A === B) return [];
+  const idx = itemIndex(), fo = cmpFamOf(), skip = S.matchSkip || {};
+  const famHas = (f, sup) => !!f && (f.items||[]).some(r => (idx.get(r)||{}).sup === sup);
+  const free = sup => [...idx.values()].filter(x => x.sup === sup && !(S.famSkip||{})[x.ref] && !famHas(fo.get(x.ref), sup === A ? B : A));
+  const xa = free(A), xb = free(B);
+  const ok = (a, b) => !skip[mtKey(a.ref, b.ref)] && !(fo.get(a.ref) && fo.get(b.ref) && fo.get(a.ref) !== fo.get(b.ref));
+  const used = new Set(), out = [];
+  const push = (a, b, o) => {
+    if(!a || !b || used.has(a.ref) || used.has(b.ref) || !ok(a, b)) return;
+    used.add(a.ref); used.add(b.ref);
+    const f = fo.get(a.ref) || fo.get(b.ref);
+    const unit = f ? f.unit : (o.unit && FAM_UNITS.includes(o.unit) ? o.unit : famUnitOf([{it:a.it}, {it:b.it}]));
+    const need = [a, b].filter(x => !(+(((f||{}).meta||{})[x.ref]||{}).size > 0) && !(itemSize(x.it, unit) > 0));
+    out.push({a, b, unit, f, name: f ? f.name : (o.name || mtName(a, b)), sure: !!o.sure, need, why: o.why || '', ai: !!o.ai, sa: o.sa, sb: o.sb});
+  };
+  /* 1. הסוכן (אם הופעל לזוג הספקים הזה) */
+  if(MT.ai && MT.ai.A === A && MT.ai.B === B){
+    const ia = new Map(MT.ai.la.map((r, i) => [i, idx.get(r)])), ib = new Map(MT.ai.lb.map((r, i) => [i, idx.get(r)]));
+    (MT.ai.pairs||[]).forEach(p => push(ia.get(+p.a), ib.get(+p.b), {name: p.name, unit: p.unit, sure: p.confidence === 'high', why: p.note || '', ai: true, sa: +p.size_a > 0 ? +p.size_a : 0, sb: +p.size_b > 0 ? +p.size_b : 0}));
+  }
+  /* 2. מילים משותפות בשם, לפי הסדר שבו הספק כתב אותן. מילה שמופיעה בהרבה פריטים (כשרות, שם הספק, מותג) לא נחשבת */
+  const ta = xa.map(x => mtToks(x.it.name)), tb = xb.map(x => mtToks(x.it.name));
+  const freq = new Map(); [...ta, ...tb].forEach(ts => new Set(ts).forEach(t => freq.set(t, (freq.get(t)||0) + 1)));
+  const lim = Math.max(3, (ta.length + tb.length) * 0.08);
+  const keep = ts => ts.filter(t => (freq.get(t)||0) <= lim);
+  const ka = ta.map(keep), kb = tb.map(keep), pairs = [];
+  xa.forEach((a, i) => { const A1 = ka[i]; if(!A1.length) return; xb.forEach((b, j) => {
+    const B1 = kb[j]; if(!B1.length) return;
+    if(!(B1.some(w => qmHit(w, A1[0])) || A1.some(w => qmHit(w, B1[0])))) return;   // המילה הראשונה (סוג המוצר) חייבת להתאים
+    const ha = A1.filter(t => B1.some(w => qmHit(w, t))).length, hb = B1.filter(t => A1.some(w => qmHit(w, t))).length;
+    const ua = famUnitOf([{it:a.it}]), ub = famUnitOf([{it:b.it}]);
+    if(ua !== ub && ua !== 'יח׳' && ub !== 'יח׳') return;      // ק״ג מול ליטר – לא אותו מוצר
+    const short = Math.min(A1.length, B1.length), all = Math.min(ha, hb) >= short;
+    pairs.push({a, b, sc: ha + hb + (qmHit(A1[0], B1[0]) ? 2 : 0) - Math.abs(A1.length - B1.length) * .3, sure: all && qmHit(A1[0], B1[0])});
+  }); });
+  pairs.sort((x, y) => y.sc - x.sc).forEach(p => push(p.a, p.b, {sure: p.sure, name: mtName(p.a, p.b)}));
+  return out;
+}
+function openMatch(){ cmpPick(); MT = {sz:{}, pick:null, pq:'', ai: MT.ai, aiBusy:'', alt:{}, done:0}; drawMatch(); }
+function drawMatch(){
+  const C = mtCands(), A = CMP.a, B = CMP.b, sure = C.filter(c => c.sure), rest = C.filter(c => !c.sure);
+  const card = (c, i) => { const p = MT.pick === i;
+    return `<div class="mt-card ${c.sure ? 'ok' : ''}">
+      <div class="row between" style="flex-wrap:nowrap"><b class="mt-name">${esc(c.name)}</b><span class="tag ${c.sure ? 'g' : 'a'}">${c.sure ? 'אותו מוצר' : 'לבדוק'}${c.ai ? ' · ✦ סוכן' : ''}</span></div>
+      ${[[A, c.a, c.sa], [B, c.b, c.sb]].map(([s, x, aiSz]) => `<div class="mt-it"><span class="muted">${esc(s)}</span><span class="grow">${esc(x.it.name)} <span class="muted sp-num">· ${money(x.it.price)}${packOf(x.it) > 1 ? ` · קרטון ${packOf(x.it)}` : ''}</span></span></div>
+        ${c.need.includes(x) ? `<label class="mt-sz"><span>כמה ${c.unit === 'יח׳' ? 'יחידות' : esc(c.unit)} יש ביחידה אחת אצל ${esc(s)}? <span class="muted">(אפשר גם אחר כך)</span></span><input class="sp-num" type="number" step="any" min="0" inputmode="decimal" value="${MT.sz[x.ref] || aiSz || ''}" placeholder="לא ידוע" onchange="with(SP){MT.sz[RGA[${rg(x.ref)}]]=this.value}">${aiSz && !MT.sz[x.ref] ? '<span class="muted">✦ הסוכן מילא</span>' : ''}</label>` : ''}`).join('')}
+      ${c.why ? `<span class="muted">${esc(c.why)}</span>` : ''}
+      ${p ? `<div class="search">${ic('search','sm')}<input id="sp-mtQ" placeholder="חיפוש פריט אחר אצל ${esc(B)}" value="${esc(MT.pq)}" oninput="with(SP){MT.pq=this.value;mtPickRes(${i})}" autocomplete="off"></div><div class="results" id="sp-mtRes">${mtPickHTML(i, C)}</div>` : ''}
+      <div class="row">
+        <button class="sb sm" onclick="with(SP){mtOk(${i})}">${ic('check','sm')}אשר</button>
+        <button class="sb sb-ghost sm" onclick="with(SP){MT.pick=MT.pick===${i}?null:${i};MT.pq='';drawMatch()}">בחר פריט אחר</button>
+        <button class="sb sb-ghost sm danger" onclick="with(SP){mtNo(${i})}">לא אותו מוצר</button>
+      </div></div>`; };
+  modal(`<div class="mhead"><h2>התאמת מוצרים: ${esc(A)} ⇄ ${esc(B)}</h2>${closeBtn()}</div>
+    <div class="mt-top">
+      <span class="sp-num">${C.length ? `${C.length} הצעות: ${sure.length} ודאיות, ${rest.length} לבדיקה` : 'אין כרגע הצעות חדשות'}${MT.done ? ` · אושרו עכשיו ${MT.done}` : ''}</span>
+      <div class="row">
+        ${typeof window.aiCall === 'function' ? `<button class="sb sb-soft sm" ${MT.aiBusy ? 'disabled' : ''} onclick="with(SP){mtAi()}">${SPARK}${MT.aiBusy ? esc(MT.aiBusy) : MT.ai && MT.ai.A === A && MT.ai.B === B ? 'הסוכן יבדוק שוב' : 'הסוכן ימצא עוד התאמות'}</button>` : ''}
+        ${sure.length ? `<button class="sb sm" onclick="with(SP){mtOkSure()}">${ic('check','sm')}אשר את כל ${sure.length} הוודאיות</button>` : ''}
+      </div>
+    </div>
+    <p class="muted" style="margin:0">גודל אריזה שחסר אפשר למלא עכשיו או אחר כך מתוך המוצר. בלעדיו ההשוואה של אותו מוצר מסומנת ב־?. כל התאמה שמאשרים נשמרת ב"הסל שלי" תחת השם שלך. כשהספק ישלח מחירון מעודכן, המחירים ייכנסו לבד. שום דבר לא נמחק מהמחירונים.</p>
+    ${rest.length ? `<h3>לבדיקה</h3><div class="mt-grid">${C.map((c, i) => c.sure ? '' : card(c, i)).join('')}</div>` : ''}
+    ${sure.length ? `<h3>ודאיות</h3><div class="mt-grid">${C.map((c, i) => c.sure ? card(c, i) : '').join('')}</div>` : ''}
+    <div class="row between"><button class="sb sb-ghost sm" onclick="with(SP){closeModal();openQM('done')}">${ic('link','sm')}שיוכים קיימים, חשודים ותיקון</button><button class="sb" onclick="with(SP){closeModal()}">${ic('check','sm')}סיום</button></div>`, 'wide');
+  MT.C = C;
+}
+function mtPickHTML(i, C){
+  const c = (C || MT.C || [])[i]; if(!c) return '';
+  const q = MT.pq.trim(); if(!q) return '<p class="muted" style="margin:0">כותבים מילה מהשם, למשל "אורז"</p>';
+  const res = itemSearch(q, itemIndex()).filter(x => x.sup === CMP.b && x.ref !== c.b.ref).slice(0, 8);
+  return res.map(x => `<button class="res" onclick="with(SP){mtAlt(${i},${rg(x.ref)})}">${ic('link','sm')}<span class="grow">${esc(x.it.name)}</span><span class="muted sp-num">${money(x.it.price)}</span></button>`).join('') || '<div class="muted">לא נמצא</div>';
+}
+function mtPickRes(i){ const b = $('#sp-mtRes'); if(b) b.innerHTML = mtPickHTML(i); }
+/* מוסיף את שני הפריטים למוצר שלי (קיים או חדש), עם גודל אריזה אם מולא. לא מוציא פריט ממוצר אחר */
+function mtApply(c){
+  if(!Array.isArray(S.fams)) S.fams = [];
+  const fo = cmpFamOf();
+  let f = fo.get(c.a.ref) || fo.get(c.b.ref) || S.fams.find(x => norm(x.name) === norm(c.name));
+  if(!f){ f = {id:uid(), name:c.name, catId:c.a.catId || c.b.catId || (S.cats[0]||{}).id || '', unit:c.unit, items:[], meta:{}, words:[]}; S.fams.push(f); }
+  [[c.a, c.sa], [c.b, c.sb]].forEach(([x, aiSz]) => {
+    const o = fo.get(x.ref); if(o && o !== f) return;
+    f.items = [...new Set([...(f.items||[]), x.ref])];
+    const v = +MT.sz[x.ref] > 0 ? +MT.sz[x.ref] : (c.need.includes(x) && aiSz > 0 ? aiSz : 0);
+    if(v > 0){ if(!f.meta || typeof f.meta !== 'object') f.meta = {}; f.meta[x.ref] = {...(f.meta[x.ref]||{}), size: v}; }
+  });
+  return f;
+}
+const mtSnap = () => JSON.stringify({fams: S.fams||[], skip: S.matchSkip||{}});
+function mtUndo(snap){ return () => { const d = JSON.parse(snap); S.fams = d.fams; S.matchSkip = d.skip; save(); MT.done = 0; if($('#sp-modalRoot') && $('#sp-modalRoot').firstChild) drawMatch(); if(tab === 'compare') renderCompare(); }; }
+function mtAfter(snap, msg){ save(); drawMatch(); if(tab === 'compare') renderCompare(); toast(msg, mtUndo(snap)); }
+function mtOk(i){ const c = (MT.C||[])[i]; if(!c) return; const snap = mtSnap(); const f = mtApply(c); MT.done++; MT.pick = null; mtAfter(snap, `נשמר תחת "${f.name}"`); }
+function mtOkSure(){ const C = (MT.C||[]).filter(c => c.sure); if(!C.length) return; const snap = mtSnap(); C.forEach(mtApply); MT.done += C.length; mtAfter(snap, `אושרו ${C.length} התאמות`); }
+function mtNo(i){ const c = (MT.C||[])[i]; if(!c) return; const snap = mtSnap(); if(!S.matchSkip || typeof S.matchSkip !== 'object') S.matchSkip = {}; S.matchSkip[mtKey(c.a.ref, c.b.ref)] = 1; mtAfter(snap, 'סומן "לא אותו מוצר"'); }
+function mtAlt(i, r){
+  const c = (MT.C||[])[i], ref = RGA[r], x = itemIndex().get(ref); if(!c || !x) return;
+  if(!MT.ai || MT.ai.A !== CMP.a || MT.ai.B !== CMP.b) MT.ai = {A: CMP.a, B: CMP.b, la: [], lb: [], pairs: []};
+  /* ההחלפה נרשמת כמו הצעה ודאית מהמשתמש, כדי שתופיע ראשונה; עדיין צריך ללחוץ "אשר" */
+  MT.ai.la.push(c.a.ref); MT.ai.lb.push(x.ref);
+  MT.ai.pairs.unshift({a: MT.ai.la.length - 1, b: MT.ai.lb.length - 1, name: c.name, confidence: 'low', note: 'בחרת פריט אחר. בדוק ואשר'});
+  MT.pick = null; MT.pq = ''; drawMatch();
+}
+/* הסוכן: שולח את שמות הפריטים שעוד לא הותאמו (בלי שום מידע אישי) ומקבל זוגות. לא שומר כלום עד אישור */
+async function mtAi(){
+  const A = CMP.a, B = CMP.b, idx = itemIndex(), fo = cmpFamOf();
+  const famHas = (f, sup) => !!f && (f.items||[]).some(r => (idx.get(r)||{}).sup === sup);
+  const pick = (sup, other) => [...idx.values()].filter(x => x.sup === sup && !(S.famSkip||{})[x.ref] && !famHas(fo.get(x.ref), other)).slice(0, 300);
+  const la = pick(A, B), lb = pick(B, A);
+  if(!la.length || !lb.length){ toast('אין פריטים חדשים להתאים'); return; }
+  const line = (x, i) => ({i, name: x.it.name, price: x.it.price, unit: uLbl(x.it.unit) || '', pack: packOf(x.it)});
+  const text = JSON.stringify({supplier_a: A, items_a: la.map(line), supplier_b: B, items_b: lb.map(line), my_product_names: (S.fams||[]).map(f => f.name).slice(0, 400)});
+  MT.aiBusy = 'הסוכן משווה את המחירונים…'; drawMatch();
+  let res; try{ res = await window.aiCall('match', [{type:'text', text}], ''); }catch(e){ res = {ok:false, error:'אין חיבור לסוכן כרגע'}; }
+  MT.aiBusy = '';
+  if(!res || !res.ok || !res.data){ drawMatch(); toast((res && res.error) || 'הסוכן לא הצליח הפעם'); return; }
+  MT.ai = {A, B, la: la.map(x => x.ref), lb: lb.map(x => x.ref), pairs: (res.data.pairs||[]).filter(p => p && Number.isInteger(+p.a) && Number.isInteger(+p.b))};
+  if($('#sp-modalRoot') && $('#sp-modalRoot').firstChild) drawMatch();
+  if(tab === 'compare') renderCompare();
+  toast(`הסוכן הציע ${MT.ai.pairs.length} התאמות. שום דבר לא נשמר עד שתאשר`);
+}
+
 /* ---------- עריכת מוצר בסל ---------- */
 let FE = null;
 function openFam(id){ if(!famById(id)) return; FE = {id, q:''}; drawFam(); }
@@ -26095,9 +26423,34 @@ function famStockNotesHTML(f, rows){
         <span class="sp-num ${low ? 'bk-warn' : 'muted'}">במלאי ${qn(parShow(p, p.current))} ${esc(u)}${p.min > 0 ? ` · מינימום ${qn(parShow(p, p.min))}` : ''}${p.monthly > 0 ? ` · חודשי ${qn(parShow(p, p.monthly))}` : ''}</span></div>`; }).join('')
       + `<button class="sb sb-ghost sm" style="align-self:flex-start" onclick="with(SP){closeModal();STK.cat='${f.catId}';STK.focus='${par[0]}';setTab('stock')}">${ic('box','sm')}למסך המלאי</button>`
       : `<p class="muted" style="margin:0">אף פריט במוצר הזה עוד לא במעקב מלאי.${keys[0] && pm.has(keys[0]) ? ` <button class="sb sb-ghost sm" style="display:inline-flex" onclick="with(SP){closeModal();trackPar('${keys[0]}')}">הוספה למעקב</button>` : ''}</p>`}
+    ${famHistHTML(rows)}
     <h3>הערות איכות</h3>
     ${notes.length ? notes.map(n => `<div class="note"><div class="row between"><b>${esc(n.supplier)}</b><span class="tag ${n.rating===1?'r':n.rating===2?'a':'g'}">${['','לא טוב','בינוני','טוב'][n.rating]||''}</span></div><span>${esc(n.text)}</span><span class="muted">${heDate(n.date)}</span></div>`).join('')
-      : `<p class="muted" style="margin:0">אין עדיין הערות. הערות נוספות בקבלת סחורה או במסך השוואת המחירים.</p>`}`;
+      : `<p class="muted" style="margin:0">אין עדיין הערות. אפשר להוסיף כאן או בקבלת סחורה.</p>`}
+    ${famNoteFormHTML(f, rows)}`;
+}
+/* דצמבר 2026: עבר לכאן מ"השוואת מחירים" שהוסר – היסטוריית מחירים לכל פריט במוצר (קריאה בלבד) */
+function famHistHTML(rows){
+  const h = rows.filter(x => x.it.history && x.it.history.length);
+  if(!h.length) return '';
+  return `<h3>היסטוריית מחירים</h3>` + h.map(x => `<div class="muted sp-num">${esc(x.sup)}: ${x.it.history.slice(-4).map(e => `${money(e.price)} (${heDate(e.date)})`).join(' ← ')} ← עכשיו ${money(x.it.price)}</div>`).join('');
+}
+/* הוספת הערת איכות מתוך כרטיס המוצר. נשמרת באותו מקום כמו הערות מקבלת סחורה (S.notes) */
+function famNoteFormHTML(f, rows){
+  const sups = [...new Set(rows.map(x => x.sup))]; if(!sups.length) return '';
+  return `<div class="fgrid">
+      <label class="f">ספק<select id="sp-fnSup">${sups.map(x => `<option value="${rg(x)}">${esc(x)}</option>`).join('')}</select></label>
+      <label class="f">איכות<select id="sp-fnRate"><option value="3">טוב</option><option value="2">בינוני</option><option value="1">לא טוב</option></select></label>
+    </div>
+    <label class="f">הערה<input id="sp-fnText" placeholder="למשל: הגיע ארוז היטב, טרי"></label>
+    <div><button class="sb sb-soft sm" onclick="with(SP){famAddNote('${f.id}')}">${ic('plus','sm')}הוספת הערה</button></div>`;
+}
+function famAddNote(fid){
+  const f = famById(fid), t = $('#sp-fnText'); if(!f || !t) return;
+  const text = t.value.trim(); if(!text){ toast('כתוב הערה קודם'); return; }
+  const sup = RGA[+$('#sp-fnSup').value]; const x = famRows(f).find(r => r.sup === sup); if(!x) return;
+  S.notes.push({id:uid(), key: resolve(norm(x.it.name)), name: x.it.name, supplier: sup, rating: +$('#sp-fnRate').value, text, date: today()});
+  MDIRTY = false; save(); drawFam(); toast('ההערה נשמרה');
 }
 function feResHTML(f, idx){
   if(!FE.q.trim()) return '';
@@ -28239,20 +28592,53 @@ Object.defineProperties(SPX, {
 "PLF":{get(){return PLF},set(v){PLF=v},enumerable:true},
 "plAttach":{get(){return plAttach},enumerable:true},
 "plOpenFile":{get(){return plOpenFile},enumerable:true},
-"plFilesRedraw":{get(){return plFilesRedraw},enumerable:true}
+"plFilesRedraw":{get(){return plFilesRedraw},enumerable:true},
+"CMP":{get(){return CMP},set(v){CMP=v},enumerable:true},
+"MT":{get(){return MT},set(v){MT=v},enumerable:true},
+"cmpSave":{get(){return cmpSave},enumerable:true},
+"cmpFamOf":{get(){return cmpFamOf},enumerable:true},
+"cmpPick":{get(){return cmpPick},enumerable:true},
+"cmpRowFor":{get(){return cmpRowFor},enumerable:true},
+"cmpMonthly":{get(){return cmpMonthly},enumerable:true},
+"cmpData":{get(){return cmpData},enumerable:true},
+"cmpTotals":{get(){return cmpTotals},enumerable:true},
+"renderCompare":{get(){return renderCompare},enumerable:true},
+"cmpSet":{get(){return cmpSet},enumerable:true},
+"cmpSwap":{get(){return cmpSwap},enumerable:true},
+"cmpOrder":{get(){return cmpOrder},enumerable:true},
+"mtKey":{get(){return mtKey},enumerable:true},
+"mtToks":{get(){return mtToks},enumerable:true},
+"mtName":{get(){return mtName},enumerable:true},
+"mtCands":{get(){return mtCands},enumerable:true},
+"openMatch":{get(){return openMatch},enumerable:true},
+"drawMatch":{get(){return drawMatch},enumerable:true},
+"mtPickHTML":{get(){return mtPickHTML},enumerable:true},
+"mtPickRes":{get(){return mtPickRes},enumerable:true},
+"mtApply":{get(){return mtApply},enumerable:true},
+"mtSnap":{get(){return mtSnap},enumerable:true},
+"mtUndo":{get(){return mtUndo},enumerable:true},
+"mtAfter":{get(){return mtAfter},enumerable:true},
+"mtOk":{get(){return mtOk},enumerable:true},
+"mtOkSure":{get(){return mtOkSure},enumerable:true},
+"mtNo":{get(){return mtNo},enumerable:true},
+"mtAlt":{get(){return mtAlt},enumerable:true},
+"mtAi":{get(){return mtAi},enumerable:true},
+"famHistHTML":{get(){return famHistHTML},enumerable:true},
+"famNoteFormHTML":{get(){return famNoteFormHTML},enumerable:true},
+"famAddNote":{get(){return famAddNote},enumerable:true}
 });
 return SPX;
 })();
 </script>
 <script src="theme.js"></script>
 <script src="shell.js"></script>
-<script src="ai.js?v=20261149"></script>
+<script src="ai.js?v=20261150"></script>
 <script src="users.js"></script>
-<script src="history.js?v=20261149"></script>
+<script src="history.js?v=20261150"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js"></script>
-<script src="projects.js?v=20261149"></script>
-<script src="waiting.js?v=20261149"></script>
+<script src="projects.js?v=20261150"></script>
+<script src="waiting.js?v=20261150"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

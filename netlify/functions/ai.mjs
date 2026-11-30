@@ -7,7 +7,7 @@
    - השרת רק קורא ומחזיר הצעה. הוא לא כותב, לא מוחק ולא משנה שום נתון.
      השמירה נעשית באפליקציה, ורק אחרי אישור של המשתמש.
    כתובת: /api/ai   (POST)
-   גוף הבקשה: { task: "pricelist" | "document" | "delivery" | "invoice" | "voice" | "quotes" | "menucost", parts: [...], hint?: "..." }
+   גוף הבקשה: { task: "pricelist" | "document" | "delivery" | "invoice" | "voice" | "quotes" | "menucost" | "match", parts: [...], hint?: "..." }
      menucost = סוכן עלויות ארוחה: נתוני המטבח כטקסט JSON, השאלה ב-hint
      quotes = השוואת הצעות מחיר של פרויקט (טקסט JSON בלבד, בלי קבצים)
      parts: { type:"text", text } | { type:"image", mediaType, data } | { type:"pdf", data }
@@ -188,6 +188,26 @@ const TOOLS = {
       required: ["kind", "title"]
     }
   },
+  match: {
+    name: "save_product_matches",
+    description: "Pairs of items, one from supplier A and one from supplier B, that are the same product and can be price-compared.",
+    input_schema: {
+      type: "object",
+      properties: {
+        pairs: { type: "array", description: "Each item index at most once. Only real matches.", items: { type: "object", properties: {
+          a: { type: "integer", description: "The i of the item in items_a" },
+          b: { type: "integer", description: "The i of the item in items_b" },
+          name: { type: "string", description: "Short generic Hebrew name for the product, as the manager would call it (e.g. 'אורז', 'אטריות לקוגל'). If one of my_product_names fits, use it exactly." },
+          unit: { type: "string", enum: ["ק״ג", "ליטר", "יח׳"], description: "Unit to compare price by" },
+          size_a: { type: ["number", "null"], description: "How many of unit are in ONE priced unit of the A item. Only if written in the name or certain; else null." },
+          size_b: { type: ["number", "null"], description: "Same for the B item" },
+          confidence: { type: "string", enum: ["high", "low"] },
+          note: { type: "string", description: "Only when low: one short Hebrew sentence on what to check (e.g. pack size missing, price looks like a different size)" }
+        }, required: ["a", "b", "name", "confidence"] } }
+      },
+      required: ["pairs"]
+    }
+  },
   menucost: {
     name: "answer_menu_cost",
     description: "Answer the kitchen manager's question about meal costs, budget and savings, with up to 4 concrete suggestions.",
@@ -239,6 +259,12 @@ const PROMPTS = {
     "זו הקלטה קולית (מתומללת) של מנהל בניין / מוסד בישראל, שאומר בקצרה משהו שצריך לעשות. " +
     "הבן מה הוא רוצה והחזר פריט אחד בעזרת הכלי save_voice_note. תאריכים יחסיים (מחר, ביום ראשון) חשב לפי התאריך של היום שמופיע במידע הנוסף. " +
     "אם הוא מזכיר איש מקצוע – בחר את השם המדויק מרשימת אנשי הקשר שבמידע הנוסף, ואם אין התאמה ברורה השאר ריק. אל תמציא פרטים שלא נאמרו.",
+  match:
+    "מצורפים כ-JSON שני מחירונים של ספקי מזון / ציוד למוסד בישראל (items_a ו-items_b), ושמות המוצרים שהמנהל כבר הגדיר (my_product_names). " +
+    "מצא זוגות של פריט מ-A ופריט מ-B שהם אותו מוצר, כדי להשוות מחיר. מותג, כתיב או גודל אריזה שונים – עדיין אותו מוצר (למשל 'אטריות לקיגל' ו'איטריות קוגל 10 ק\"ג'). " +
+    "מוצרים שונים לא מתאימים: שעועית לבנה יבשה ≠ שעועית אפויה בשימורים, שמן קנולה ≠ שמן זית, אבקת מרק עוף ≠ מרק בצל. כל פריט לכל היותר בזוג אחד. אם לספק יש כמה סוגים, התאם את הקרוב ביותר. " +
+    "size_a / size_b רק אם הגודל כתוב בשם או ודאי לגמרי – אל תנחש. confidence=high רק כשזה ברור שאותו מוצר וגודל האריזה ידוע או לא משנה. " +
+    "אם המחיר ליחידה של שני הפריטים רחוק מאוד (יותר מפי 1.8) – confidence=low והסבר ב-note. החזר רק דרך הכלי save_product_matches.",
   menucost:
     "אתה יועץ עלויות למטבח של מוסד בישראל (פנימייה). מצורפים נתוני המטבח כ-JSON: מנות ותוספות עם מוצרים, כמות לסועד ומחיר מהמחירונים (הזול ועוד הצעות), התפריט לפי שבועות/ימים/ארוחות עם מספר סועדים ועלות לסועד, תקציב מזון ויעד עלות לסועד ליום, וסימוני המטבח (נגמר מהר / נשאר הרבה). " +
     "ענה על השאלה במידע הנוסף בעברית פשוטה וקצרה, עם מספרים מתוך הנתונים בלבד. עלות ארוחה = cost_per_diner כפול diners. עלות שבוע = סכום כל הארוחות בשבוע. " +
@@ -304,7 +330,7 @@ export default async (req) => {
   const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : task === "menucost" ? 1000 : (task === "delivery" || task === "invoice") ? 6000 : 500) : "";
   const payload = {
     model: env("AI_MODEL", "claude-sonnet-5-5"),
-    max_tokens: task === "pricelist" ? 16000 : task === "menucost" ? 3000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,
+    max_tokens: task === "pricelist" ? 16000 : task === "match" ? 12000 : task === "menucost" ? 3000 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,
     tools: [TOOLS[task]],
     tool_choice: { type: "auto" },
     messages: [{ role: "user", content: [...blocks, { type: "text", text: PROMPTS[task] + hint + "\n\nחובה להחזיר את התשובה רק דרך קריאה לכלי " + TOOLS[task].name + ", בלי טקסט נוסף." }] }]
