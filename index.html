@@ -3725,7 +3725,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261148; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261149; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21189,6 +21189,13 @@ async function autoBackupIfDue(){
 .spx .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .spx .fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:520px){.spx .fgrid,.spx .fgrid.three{grid-template-columns:1fr}}
+.spx .plf{display:flex;flex-direction:column;gap:6px;border:1px solid var(--sp-line);border-radius:var(--sp-r-sm);padding:8px 10px}
+.spx .plf-h{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.spx .plf-list{display:flex;flex-direction:column;gap:4px}
+.spx .plf-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;text-align:right;background:transparent;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;font:inherit;color:inherit}
+.spx .plf-row:hover{background:var(--sp-chip)}
+.spx .plf-n{flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spx .plf-t{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .spx .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:999px;padding:2px 9px;background:var(--sp-chip);color:var(--sp-ink);white-space:nowrap;font-family:var(--sp-f-body)}
 .spx .tag.g{background:var(--sp-green-bg);color:var(--sp-green)}
 .spx .tag.r{background:var(--sp-red-bg);color:var(--sp-red)}
@@ -22193,7 +22200,7 @@ function cycleInfo(cat){
 /* ============ חשבונית: השוואה מול הזמנה ============ */
 function invoiceCheck(o, inv){
   inv = inv || o.invoice; if(!inv) return null;
-  const flags = []; let over = 0;
+  const flags = [], soft = []; let over = 0;
   o.lines.forEach(l => {
     const il = inv.lines.find(x=>x.key===l.key); if(!il) return;
     const rec = o.receipt?.find(r=>r.key===l.key);
@@ -22203,12 +22210,17 @@ function invoiceCheck(o, inv){
     /* שורה בקרטונים: אם המחיר בחשבונית קרוב יותר למחיר קרטון מאשר למחיר יחידה, ממירים את השורה ליחידות */
     const pk = l.packs ? (+l.pack||0) : (+l.cpack > 1 ? +l.cpack : (+l.pack > 1 ? +l.pack : 0));
     if(pk > 1 && l.price > 0 && ip > 0 && Math.abs(ip/pk - l.price) < Math.abs(ip - l.price)){ ip = ip / pk; iq = iq * pk; }
-    if(ip > l.price + 0.001){ const d = (ip-l.price)*iq; over += d; flags.push({key:l.key, text:`${l.name}: חויב ${money(ip)} ליחידה במקום ${money(l.price)} לפי המחירון`, amount:d}); }
+    if(ip > l.price + 0.001){ const d = (ip-l.price)*iq;
+      /* בדיוק 18% יותר מהמחירון: כמעט תמיד הפרש מע"מ (מחירון ששמור בבסיס אחר מהחשבונית), לא חיוב יתר – מוצג לבדיקה ולא נספר כחריגה */
+      if(l.price > 0 && Math.abs(ip/l.price - (1+VAT_RATE)) < 0.005) soft.push({key:l.key, text:`${l.name}: ${money(ip)} מול ${money(l.price)} במחירון – בדיוק ${VAT_PCT}% יותר, כנראה הפרש מע״מ ולא חיוב יתר`, amount:d});
+      else { over += d; flags.push({key:l.key, text:`${l.name}: חויב ${money(ip)} ליחידה במקום ${money(l.price)} לפי המחירון`, amount:d}); } }
     if(iq > expQty + 0.001){ const d = (iq-expQty)*ip; over += d; flags.push({key:l.key, text:`${l.name}: חויבו ${qn(iq)} אבל ${rec?'התקבלו':'הוזמנו'} ${qn(expQty)}`, amount:d}); }
   });
   (inv.extra||[]).forEach(x => { if(x.qty*x.price>0){ over += x.qty*x.price; flags.push({text:`${x.name}: לא היה בהזמנה`, amount:x.qty*x.price}); } });
-  const total = inv.lines.reduce((s,l)=>s+l.qty*l.price,0) + (inv.extra||[]).reduce((s,l)=>s+l.qty*l.price,0);
-  return {flags, over:r2(over), total:r2(total)};
+  const sub = inv.lines.reduce((s,l)=>s+l.qty*l.price,0) + (inv.extra||[]).reduce((s,l)=>s+l.qty*l.price,0);
+  /* הנחה כללית בתחתית החשבונית (למשל "עיגול/הנחה 3%"), ומחירים לפני מע"מ: המע"מ נוסף רק לסה"כ לתשלום */
+  const disc = +inv.discPct > 0 && +inv.discPct < 100 ? +inv.discPct : 0, total = sub * (1 - disc/100);
+  return {flags, soft, over:r2(over), total:r2(total), sub:r2(sub), disc, discAmt:r2(sub-total), pay:r2(total * (inv.ex ? 1+VAT_RATE : 1))};
 }
 
 /* ============ משתמש ותצוגה ============ */
@@ -22388,6 +22400,7 @@ function listEditor(l){
         <button class="sb sb-ghost sm danger" onclick="with(SP){askDelList('${l.id}')}">${ic('trash','sm')}מחיקה</button>
       </div>
     </div>
+    ${plFilesHTML(l)}
     <div class="row" style="flex-wrap:nowrap">
       <div class="search" style="flex:1 1 auto">${ic('search','sm')}<input id="sp-listSearch" placeholder="חיפוש פריט או מק״ט במחירון" value="${esc(listQ)}" oninput="with(SP){listQ=this.value; renderListItems('${l.id}')}"></div>
       <button class="sb sm" style="flex:0 0 auto" onclick="with(SP){addItem('${l.id}')}">${ic('plus','sm')}פריט חדש</button>
@@ -22810,7 +22823,7 @@ function srcPicker(obj, st, redraw, onWb, onRows, loaded){
     </div>
     ${obj.src==='ai' && aiOk ? `<label class="drop">${ic('file')}<span>${obj.aiBusy ? esc(obj.aiBusy) : (loaded ? 'נקרא ע״י הסוכן · אפשר לבחור קובץ אחר' : `בחר PDF, צילום או סריקה של ${what} – הסוכן יקרא אותו`)}</span><input type="file" accept=".pdf,application/pdf,image/*" ${obj.aiBusy?'disabled':''} onchange="with(SP){${aiFn}(this.files[0])}"></label>
        <span class="muted">${st==='INV' ? 'הסוכן קורא את החשבונית וממלא את הכמויות והמחירים מול ההזמנה. בודקים למטה, ושום דבר לא נשמר עד "שמירת החשבונית".' : 'הסוכן רק קורא. בודקים כאן למטה כל פריט, ושום דבר לא נשמר עד הלחיצה על הייבוא.'} קובץ אקסל עדיף לטעון ב"קובץ אקסל / PDF".</span>`
-    : obj.src==='file' ? `<label class="drop">${ic('file')}<span>${loaded?'הקובץ נטען · אפשר לבחור קובץ אחר':'בחר קובץ אקסל, CSV או PDF'}</span><input type="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf" style="max-width:240px" onchange="with(SP){readTableFile(this.files[0], ${onWb}, ${onRows}, '${st}')}"></label>
+    : obj.src==='file' ? `<label class="drop">${ic('file')}<span>${loaded?'הקובץ נטען · אפשר לבחור קובץ אחר':'בחר קובץ אקסל, CSV או PDF'}</span><input type="file" accept=".xlsx,.xls,.csv,.pdf,application/pdf" style="max-width:240px" onchange="with(SP){${st==='IMP'?'IMP.file=this.files[0];':''}readTableFile(this.files[0], ${onWb}, ${onRows}, '${st}')}"></label>
        ${loaded ? pdfBar(st) : ''}`
     : obj.src==='text' ? `<label class="f">הדבק כאן טקסט מה-PDF (פותחים את הקובץ, מסמנים הכל ומעתיקים) או הקלד שורה לכל פריט: שם הפריט ואחריו המחיר<textarea id="sp-textBox" style="min-height:140px" placeholder="קמח לבן 1 ק&quot;ג 4.90&#10;שמן קנולה ליטר 9.50&#10;סוכר ק&quot;ג 5.20"></textarea></label>
        <label class="radio"><input type="checkbox" id="sp-textRev"><span>העברית הודבקה הפוכה (למשל "בלח" במקום "חלב")</span></label>
@@ -23114,6 +23127,7 @@ function onImpWb(wb){ IMP.wb = wb; IMP.sheets = wb.SheetNames; IMP.sheet = wb.Sh
 /* קריאה חכמה (AI): הסוכן קורא את המחירון ומחזיר טבלה רגילה – משם הכל ממשיך בדיוק כמו בייבוא מקובץ */
 async function impAiFile(f){
   if(!f || !IMP || IMP.aiBusy) return;
+  IMP.file = f;   // הקובץ נשמר בענן בייבוא (קבצי המחירון)
   IMP.aiBusy = 'הסוכן קורא את המחירון…'; IMP.aiNotes = []; drawImport();
   let res;
   try{ res = await window.aiRead({task:'pricelist', file:f, hint: IMP.supplier ? 'הספק: '+IMP.supplier : '', onStep: t => { if(!IMP) return; IMP.aiBusy = t; const el = document.querySelector('#sp-modalRoot .drop span'); if(el) el.textContent = t; }}); }
@@ -23251,6 +23265,7 @@ function commitImport(){
   let catId = IMP.catId;
   if(catId==='__new'){ const n = (IMP.newCat||'').trim(); if(!n){ toast('צריך שם לקטגוריה החדשה'); return; } const c = {id:uid(), name:n, cycleDays:14}; S.cats.push(c); catId = c.id; IMP.catId = catId; }
   const ex = importTarget();
+  const pfile = (IMP.src === 'ai' || IMP.src === 'file') && IMP.file instanceof Blob ? IMP.file : null;
   /* מע"מ: נזכר לספק. מחירון קיים שעוד בלי מע"מ מקבל מע"מ קודם, כדי שכל המחירון יהיה באותו בסיס */
   const addVat = impVat();
   { const sp = S.suppliers[IMP.supplier] = S.suppliers[IMP.supplier] || {}; sp.noVat = addVat; }
@@ -23283,6 +23298,51 @@ function commitImport(){
     S.lists.push(l); markOk(l); openList = l.id; toast(`יובאו ${items.length} פריטים ל${IMP.supplier}`);
   }
   openCats.add(catId); save(); closeModal(); setTab('lists');
+  /* הקובץ המקורי נשמר בענן אחרי שהמחירים כבר נשמרו – כישלון בהעלאה לא נוגע במחירים */
+  if(pfile && openList) plSaveFile(openList, pfile, {vat: addVat ? 'ex' : 'inc', n: items.length, src: 'import'});
+}
+/* ============ קבצי מחירון (נובמבר 2026) ============
+   כל קובץ שמייבאים נשמר בענן ליד המחירון: אפשר לפתוח, להוריד ולשתף אותו, ולבדוק מולו מחיר או שורה שנקראה לא נכון.
+   הקובץ החדש ביותר שיובא = המחירון הפעיל, הקודמים נשארים כארכיון. לכל קובץ נשמר אם המחירים בו היו לפני מע"מ */
+let PLF = {all:null, busy:{}};
+async function plSaveFile(lid, f, meta){
+  if(!f || typeof lcUploadFile !== 'function') return false;
+  PLF.busy[lid] = (PLF.busy[lid]||0) + 1; plFilesRedraw(lid);
+  try{
+    const url = await lcUploadFile(f, 'pricelists');
+    const l = S.lists.find(x=>x.id===lid);
+    if(!l){ toast('המחירון לא נמצא – הקובץ לא צורף'); return false; }
+    if(!Array.isArray(l.files)) l.files = [];
+    const rec = {id:uid(), name:String(f.name||'מחירון'), url, date:today(), src:(meta&&meta.src)||'manual'};
+    if(meta && meta.vat) rec.vat = meta.vat;
+    if(meta && meta.n) rec.n = meta.n;
+    l.files.unshift(rec); save();
+    toast(rec.src==='import' ? 'קובץ המחירון נשמר ליד המחירון' : 'הקובץ צורף למחירון');
+    return true;
+  }catch(e){ toast('המחירים נשמרו, אבל שמירת הקובץ בענן נכשלה' + (e && e.message ? ': ' + e.message : '') + '. אפשר לצרף אותו שוב מ"קבצי המחירון"'); return false; }
+  finally{ PLF.busy[lid] = Math.max(0, (PLF.busy[lid]||1) - 1); plFilesRedraw(lid); }
+}
+function plFilesRedraw(lid){ const el = document.getElementById('sp-plf-' + lid); const l = S.lists.find(x=>x.id===lid); if(el && l) el.outerHTML = plFilesHTML(l); }
+function plAttach(lid, f){ if(!f) return; if(f.size > 25*1024*1024){ toast('הקובץ גדול מדי (עד 25MB)'); return; } plSaveFile(lid, f, {src:'manual'}); }
+function plOpenFile(lid, fid){
+  const l = S.lists.find(x=>x.id===lid), f = l && (l.files||[]).find(x=>x.id===fid); if(!f) return;
+  if(typeof openFileViewer === 'function'){ try{ openFileViewer(f.url, {title: f.name, meta: `מחירון ${l.supplier} · ${heDate(f.date)}`}); return; }catch(e){} }
+  window.open(f.url, '_blank', 'noopener');
+}
+function plFilesHTML(l){
+  const fs = Array.isArray(l.files) ? l.files : [], busy = PLF.busy[l.id] > 0, canUp = typeof lcUploadFile === 'function' && !isCook();
+  const act = fs.find(f => f.src === 'import');
+  const shown = PLF.all === l.id ? fs : fs.slice(0, 3);
+  return `<div class="plf" id="sp-plf-${l.id}">
+    <div class="row between"><b class="plf-h">${ic('file','sm')}קבצי המחירון${fs.length ? ` <span class="sp-num muted">(${fs.length})</span>` : ''}</b>
+      ${busy ? `<span class="muted">שומר קובץ בענן…</span>` : canUp ? `<label class="sb sb-ghost sm" style="cursor:pointer">${ic('plus','sm')}צירוף קובץ<input type="file" accept=".pdf,.xlsx,.xls,.csv,image/*,application/pdf" hidden onchange="with(SP){plAttach('${l.id}',this.files[0]);this.value=''}"></label>` : ''}</div>
+    ${fs.length ? `<div class="plf-list">${shown.map(f => `<button type="button" class="plf-row" onclick="with(SP){plOpenFile('${l.id}','${f.id}')}">
+        ${ic('file','sm')}<span class="plf-n">${esc(f.name)}</span>
+        <span class="plf-t">${f===act ? '<span class="tag g">פעיל</span>' : f.src==='import' ? '<span class="tag">ארכיון</span>' : '<span class="tag">צורף ידנית</span>'}${f.vat==='ex' ? `<span class="tag b">לפני מע״מ · נוסף ${VAT_PCT}%</span>` : f.vat==='inc' ? '<span class="tag">כולל מע״מ</span>' : ''}<span class="muted sp-num">${heDate(f.date)}</span></span>
+      </button>`).join('')}</div>
+      ${fs.length > 3 ? `<div><button type="button" class="sb sb-ghost sm" onclick="with(SP){PLF.all=PLF.all==='${l.id}'?null:'${l.id}';plFilesRedraw('${l.id}')}">${PLF.all===l.id ? 'פחות' : `כל הקבצים (${fs.length})`}</button></div>` : ''}`
+    : `<span class="muted" style="font-size:12px">קובץ שתייבא ב"עדכון מקובץ" יישמר כאן אוטומטית, ואפשר יהיה לפתוח, להוריד ולשתף אותו. מחירון ישן אפשר לצרף ידנית.</span>`}
+  </div>`;
 }
 
 /* ============ בדיקת מחירון ============
@@ -26293,6 +26353,10 @@ function drawInvoice(){
       <label class="f">מספר חשבונית<input id="sp-invNum" value="${esc(inv.number)}" oninput="with(SP){INV.inv.number=this.value}"></label>
       <label class="f">תאריך<input id="sp-invDate" type="date" value="${esc(inv.date)}" onchange="with(SP){INV.inv.date=this.value}"></label>
     </div>
+    <div class="fgrid">
+      <label class="f">הנחה כללית בחשבונית (%)<input id="sp-invDisc" class="sp-num" type="number" min="0" max="99" step="0.01" inputmode="decimal" placeholder="אין" value="${+inv.discPct > 0 ? inv.discPct : ''}" onchange="with(SP){const v=num(this.value);INV.inv.discPct=v>0&&v<100?r2(v):0;drawInvoice()}"></label>
+      <label class="radio" style="align-self:end"><input type="checkbox" ${inv.ex?'checked':''} onchange="with(SP){INV.inv.ex=this.checked;drawInvoice()}"><span>המחירים בשורות לפני מע״מ <span class="muted">(מע״מ ${VAT_PCT}% נוסף רק לסה״כ לתשלום)</span></span></label>
+    </div>
     <div class="seg" role="group" aria-label="איך להזין">
       <button aria-pressed="${INV.mode==='manual'}" onclick="with(SP){INV.mode='manual';drawInvoice()}">הקלדה מול ההזמנה</button>
       <button aria-pressed="${INV.mode==='import'}" onclick="with(SP){INV.mode='import';drawInvoice()}">ייבוא מקובץ</button>
@@ -26309,12 +26373,13 @@ function drawInvoice(){
     ${INV.ai ? `<div class="sp-card flat" style="gap:6px;background:var(--tint-a)"><b>✦ ${esc(INV.ai.title)}</b>${INV.ai.notes.map(q=>`<span class="sp-num">• ${esc(q)}</span>`).join('')}</div>` : ''}
     <div>
       <div class="iline muted" style="font-size:12px"><span>פריט · צפוי</span><span>כמות</span><span>מחיר ליח׳</span></div>
-      ${inv.lines.map((il,i)=>{ const l = o.lines.find(x=>x.key===il.key); if(!l) return ''; const r = o.receipt?.find(x=>x.key===il.key); const fl = chk.flags.filter(f=>f.key===il.key);
+      ${inv.lines.map((il,i)=>{ const l = o.lines.find(x=>x.key===il.key); if(!l) return ''; const r = o.receipt?.find(x=>x.key===il.key); const fl = chk.flags.filter(f=>f.key===il.key), sf = chk.soft.filter(f=>f.key===il.key);
         return `<div class="iline">
         <div class="grow"><div>${esc(il.name)}${il.ai ? ` <span class="tag ${il.ai==='low'?'a':il.ai==='miss'?'a':'g'}">${il.ai==='low'?'מהחשבונית · לבדוק':il.ai==='miss'?'לא נמצא בחשבונית':'מהחשבונית'}</span>` : ''}</div><span class="muted sp-num">${r?'התקבלו':'הוזמנו'} ${qn(r?r.received:l.qty)} · מחירון ${money(l.price)}</span></div>
         <input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${il.qty}" aria-label="כמות בחשבונית" onchange="with(SP){INV.inv.lines[${i}].qty=Math.max(0,num(this.value)||0);drawInvoice()}">
         <input class="sp-num" type="number" min="0" step="0.01" inputmode="decimal" value="${il.price}" aria-label="מחיר בחשבונית" onchange="with(SP){INV.inv.lines[${i}].price=Math.max(0,num(this.value)||0);drawInvoice()}">
         ${fl.length?`<div class="flag">${fl.map(f=>`<span class="tag r wrap">${ic('alert','sm')}${esc(f.text)} · ${money(f.amount)}</span>`).join('')}</div>`:''}
+        ${sf.length?`<div class="flag">${sf.map(f=>`<span class="tag a wrap">${ic('alert','sm')}${esc(f.text)}</span>`).join('')}</div>`:''}
       </div>`; }).join('')}
       ${inv.extra.map((x,i)=>`<div class="iline">
         <div class="grow"><div>${esc(x.name)}</div><span class="tag r">לא היה בהזמנה</span></div>
@@ -26326,6 +26391,8 @@ function drawInvoice(){
       <div class="kpi"><span class="k">בחשבונית</span><span class="tv sp-num">${money(chk.total)}</span></div>
       <div class="kpi ${chk.over?'is-bad':'is-good'}"><span class="k">חיוב יתר</span><span class="tv sp-num">${money(chk.over)}</span></div>
     </div>
+    ${chk.disc || inv.ex ? `<span class="muted sp-num" style="font-size:13px">${chk.disc ? `לפני ההנחה ${money(chk.sub)} · הנחה ${chk.disc}% (−${money(chk.discAmt)})` : ''}${chk.disc && inv.ex ? ' · ' : ''}${inv.ex ? `לפני מע״מ ${money(chk.total)} · מע״מ ${VAT_PCT}% · <b>לתשלום ${money(chk.pay)}</b>` : ''}</span>` : ''}
+    ${chk.soft.length ? `<div><span class="tag a wrap">${ic('alert','sm')}${chk.soft.length===1?'בשורה אחת':'ב-'+chk.soft.length+' שורות'} ההפרש מהמחירון הוא בדיוק ${VAT_PCT}% – כנראה הפרש מע״מ ולא חיוב יתר. כדאי לבדוק אם המחירון של הספק שמור לפני מע״מ</span></div>` : ''}
     ${chk.flags.length ? `<div class="row">
       <a class="sb sb-soft sm" target="_blank" rel="noopener" href="${waLink(o.supplier, INV.txt)}">${ic('chat','sm')}הודעה לספק בוואטסאפ</a>
       <a class="sb sb-soft sm" target="_blank" rel="noopener" href="${gmailLink(o.supplier, 'פערים בחשבונית '+(inv.number||''), INV.txt)}">${ic('mail','sm')}Gmail</a>
@@ -26342,7 +26409,7 @@ async function invAiFile(f){
   const o = S.orders.find(x=>x.id===INV.oid); if(!o) return;
   const run = ++INVRUN, oid = INV.oid;
   INV.aiBusy = 'הסוכן קורא את החשבונית…'; INV.ai = null; drawInvoice();
-  const hint = `הספק: ${o.supplier}\nמחירי המחירון כאן כוללים מע"מ.\nשורות ההזמנה:\n` + o.lines.map((l,i) => { const r = o.receipt?.find(x=>x.key===l.key);
+  const hint = `הספק: ${o.supplier}\n${supListVat(o.supplier) ? 'מחירי המחירון כאן כוללים מע"מ.\n' : ''}שורות ההזמנה:\n` + o.lines.map((l,i) => { const r = o.receipt?.find(x=>x.key===l.key);
     const pk = l.packs ? (+l.pack||0) : (+l.cpack > 1 ? +l.cpack : (+l.pack > 1 ? +l.pack : 0));
     return `${i}. ${l.name}${l.sku?` (מק"ט ${l.sku})`:''} — ${r?'התקבלו':'הוזמנו'} ${qn(r?r.received:l.qty)} ${l.unit||'יחידות'} — מחירון ${l.price} ₪ ל${l.unit||'יחידה'}${pk>1?` — קרטון של ${pk}`:''}`; }).join('\n');
   let res;
@@ -26354,11 +26421,14 @@ async function invAiFile(f){
   if(!res || !res.ok){ drawInvoice(); toast('לא הצלחתי לקרוא את החשבונית: ' + ((res && res.error) || 'שגיאה') + '. אפשר להקליד ידנית'); return; }
   invAi(o, res.data || {}, f.name);
 }
+/* האם האפליקציה הוסיפה מע"מ למחירון של הספק (אז המחירים במחירון בטוח כוללים מע"מ) */
+const supListVat = sup => S.lists.some(l => l.supplier === sup && l.vatAdded);
 function invAi(o, d, name){
-  const inv = INV.inv, notes = [], vatOff = d.prices_include_vat === false;
-  const conv = (l, q, p) => { /* מחיר וכמות לפי היחידה של שורת ההזמנה (קרטון → יחידות), ומע"מ כמו במחירון */
-    if(vatOff) p = p*(1+VAT_RATE);
-    const pk = l.packs ? (+l.pack||0) : (+l.cpack > 1 ? +l.cpack : (+l.pack > 1 ? +l.pack : 0));
+  const inv = INV.inv, notes = [], lineEx = d.prices_include_vat === false;   // מחירי השורות בחשבונית לפני מע"מ
+  const pkOfLine = l => l.packs ? (+l.pack||0) : (+l.cpack > 1 ? +l.cpack : (+l.pack > 1 ? +l.pack : 0));
+  const conv = (l, q, p, vat) => { /* מחיר וכמות לפי היחידה של שורת ההזמנה (קרטון → יחידות), ובאותו בסיס מע"מ כמו המחירון */
+    if(vat) p = p*(1+VAT_RATE);
+    const pk = pkOfLine(l);
     if(pk > 1 && l.price > 0 && p > 0 && Math.abs(p/pk - l.price) < Math.abs(p - l.price)){ p = p/pk; q = q*pk; }
     return {q: r2(q), p: unitPrice4(p)}; };
   const rows = Array.isArray(d.rows) ? d.rows : [];
@@ -26368,28 +26438,52 @@ function invAi(o, d, name){
     if(t > 0 && q > 0 && (!(p > 0) || Math.abs(q*p - t) > Math.max(0.05, t*0.01))) p = t/q;   // הסה"כ בשורה קובע (כולל הנחות)
     if(!(p > 0) && !(q > 0)) return;
     const li = Number.isInteger(r.line) ? r.line : -1;
-    if(li < 0 || li >= o.lines.length){ if(p > 0) extra.push({name:String(r.name||'').trim()||'פריט', qty:q>0?q:1, price:unitPrice4(vatOff?p*(1+VAT_RATE):p)}); return; }
+    if(li < 0 || li >= o.lines.length){ if(p > 0) extra.push({name:String(r.name||'').trim()||'פריט', qty:q>0?q:1, p}); return; }
     const g = got.get(li); if(g){ g.q += (q>0?q:0); if(p>0) g.p = p; if(r.confidence==='low') g.low = true; if(r.note) g.notes.push(r.note); }
     else got.set(li, {q:q>0?q:0, p, low:r.confidence==='low', notes:r.note?[r.note]:[]});
   });
+  /* בסיס המע"מ להשוואה: מחירון שהאפליקציה הוסיפה לו מע"מ → מוסיפים מע"מ גם לחשבונית.
+     מחירון שנשמר כמו שהגיע מהספק: בודקים מה מתאים למחירון בפועל – המחיר כמו שהוא, או עם מע"מ.
+     כך ספק שגם המחירון וגם החשבונית שלו לפני מע"מ (כמו ר. שמאי) לא מקבל חריגה מדומה של 18% */
+  let addVat = false;
+  if(lineEx){
+    if(supListVat(o.supplier)) addVat = true;
+    else {
+      let same = 0, vat = 0;
+      o.lines.forEach((l, i) => { const g = got.get(i); if(!g || !(g.p > 0) || !(l.price > 0)) return;
+        const r = conv(l, 1, g.p, false).p / l.price;
+        if(Math.abs(r - 1) < 0.02) same++; else if(Math.abs(r - (1+VAT_RATE)) < 0.02) vat++; });
+      addVat = !(same > vat);
+    }
+  }
+  inv.ex = lineEx && !addVat;
   let filled = 0, low = 0;
   o.lines.forEach((l, i) => {
     const il = inv.lines.find(x=>x.key===l.key); if(!il) return;
     const g = got.get(i);
     if(!g){ il.ai = 'miss'; return; }
-    const c = conv(l, g.q, g.p > 0 ? g.p : il.price);
+    const c = conv(l, g.q, g.p > 0 ? g.p : il.price, addVat && g.p > 0);
     if(g.q > 0) il.qty = c.q; if(g.p > 0) il.price = c.p;
     il.ai = g.low ? 'low' : 'ok'; filled++; if(g.low) low++;
     g.notes.forEach(n => notes.push(`${l.name}: ${n}`));
   });
-  inv.extra = extra;
+  inv.extra = extra.map(x => ({name:x.name, qty:x.qty, price:unitPrice4(addVat ? x.p*(1+VAT_RATE) : x.p)}));
   if(d.doc_number && !inv.number) inv.number = String(d.doc_number).trim();
   if(/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')) inv.date = d.date;
+  /* הנחה כללית בתחתית החשבונית (לפני מע"מ) */
+  inv.discPct = 0;
+  let dp = +d.discount_pct; const da = +d.discount_amount;
+  if(!(dp > 0) && da > 0){ const s0 = invoiceCheck(o, inv).sub / (addVat ? 1+VAT_RATE : 1); if(s0 > 0) dp = da / s0 * 100; }
+  if(dp > 0 && dp < 100) inv.discPct = Math.round(dp*100)/100;
   const miss = inv.lines.filter(x=>x.ai==='miss').length;
-  if(vatOff) notes.unshift(`המחירים בחשבונית לפני מע״מ – נוסף ${VAT_PCT}% כדי להשוות למחירון`);
+  if(addVat) notes.unshift(`המחירים בחשבונית לפני מע״מ והמחירון כולל מע״מ – נוסף ${VAT_PCT}% לשורות כדי להשוות`);
+  else if(inv.ex) notes.unshift(`המחירים בחשבונית לפני מע״מ, וגם המחירון של ${o.supplier} שמור לפני מע״מ – ההשוואה נעשתה לפני מע״מ, והמע״מ נוסף רק לסה״כ לתשלום`);
+  if(inv.discPct) notes.push(`הנחה כללית בחשבונית: ${inv.discPct}% על כל השורות`);
   if(miss) notes.push(`${miss===1?'שורה אחת מההזמנה לא נמצאה':miss+' שורות מההזמנה לא נמצאו'} בחשבונית – לבדוק`);
   if(extra.length) notes.push(`בחשבונית ולא בהזמנה: ${extra.map(x=>x.name).slice(0,4).join(', ')}`);
-  const tot = +d.total; if(tot > 0){ const c = invoiceCheck(o, inv); if(Math.abs(c.total - tot) > Math.max(1, tot*0.01)) notes.push(`הסה״כ בחשבונית ${money(tot)}, ובשורות כאן ${money(c.total)} – כדאי להשוות`); }
+  const tot = +d.total; if(tot > 0){ const c = invoiceCheck(o, inv);
+    if(Math.abs(c.pay - tot) > Math.max(1, tot*0.01)) notes.push(`הסה״כ לתשלום בחשבונית ${money(tot)}, ולפי השורות כאן ${money(c.pay)} – כדאי להשוות`);
+    else notes.push(`הסה״כ לתשלום ${money(tot)} תואם לשורות${c.disc ? ` אחרי ההנחה` : ''}${inv.ex ? ' ועם מע״מ' : ''}`); }
   INV.ai = {title:`הסוכן קרא את ${name||'החשבונית'}: ${filled} שורות מולאו${low?`, ${low} לבדיקה`:''}`, notes};
   INV.mode = 'manual'; drawInvoice();
   toast(filled ? `החשבונית נקראה · ${filled} שורות מולאו` : 'הסוכן לא מצא בחשבונית שורות שתואמות להזמנה');
@@ -28141,20 +28235,24 @@ Object.defineProperties(SPX, {
 "qmDetach":{get(){return qmDetach},enumerable:true},
 "qmOk":{get(){return qmOk},enumerable:true},
 "openCostSet":{get(){return openCostSet},enumerable:true},
-"saveCostSet":{get(){return saveCostSet},enumerable:true}
+"saveCostSet":{get(){return saveCostSet},enumerable:true},
+"PLF":{get(){return PLF},set(v){PLF=v},enumerable:true},
+"plAttach":{get(){return plAttach},enumerable:true},
+"plOpenFile":{get(){return plOpenFile},enumerable:true},
+"plFilesRedraw":{get(){return plFilesRedraw},enumerable:true}
 });
 return SPX;
 })();
 </script>
 <script src="theme.js"></script>
 <script src="shell.js"></script>
-<script src="ai.js?v=20261148"></script>
+<script src="ai.js?v=20261149"></script>
 <script src="users.js"></script>
-<script src="history.js?v=20261148"></script>
+<script src="history.js?v=20261149"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js"></script>
-<script src="projects.js?v=20261148"></script>
-<script src="waiting.js?v=20261148"></script>
+<script src="projects.js?v=20261149"></script>
+<script src="waiting.js?v=20261149"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

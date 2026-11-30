@@ -96,6 +96,8 @@ const TOOLS = {
         date: { type: "string", description: "Invoice date as YYYY-MM-DD if possible, else empty" },
         prices_include_vat: { type: ["boolean", "null"], description: "true if the line prices include VAT, false if the line prices are before VAT (VAT added at the bottom), null if unclear" },
         total: { type: ["number", "null"], description: "Final total to pay including VAT, as printed" },
+        discount_pct: { type: ["number", "null"], description: "Overall discount percent applied to the whole invoice at the bottom (e.g. עיגול/הנחה 3.00 % → 3), not a line discount; null if none" },
+        discount_amount: { type: ["number", "null"], description: "Overall discount amount in ₪ at the bottom of the invoice (before VAT), as printed; null if none" },
         rows: {
           type: "array",
           items: {
@@ -221,6 +223,7 @@ const PROMPTS = {
     "זו חשבונית (או חשבונית מס / קבלה) של ספק מזון / ציוד למוסד בישראל. היא יכולה להיות סרוקה או מצולמת. במידע הנוסף יש רשימה ממוספרת של שורות ההזמנה שנשלחה לספק, עם הכמות ומחיר המחירון. " +
     "החזר כל שורת מוצר שמופיעה בחשבונית בעזרת הכלי save_supplier_invoice. לכל שורה: התאם אותה לשורת ההזמנה המתאימה (line = המספר מהרשימה), לפי מק\"ט אם יש ואחרת לפי שם המוצר, גם אם השם כתוב קצת אחרת. " +
     "qty, unit_price ו-line_total – בדיוק כפי שהם מודפסים בחשבונית (אם החיוב בקרטונים – הכמות בקרטונים והמחיר לקרטון). אם יש הנחה בשורה – unit_price אחרי ההנחה. אל תמיר מע\"מ בעצמך, רק דווח ב-prices_include_vat אם מחירי השורות כוללים מע\"מ. " +
+    "אם בתחתית החשבונית יש הנחה כללית על כל החשבונית (למשל \"עיגול/הנחה 3.00 %\") – דווח עליה ב-discount_pct וב-discount_amount ואל תחלק אותה לשורות. total = הסכום הסופי לתשלום. " +
     "מוצר שלא מופיע בהזמנה – line=-1. אל תמציא שורות ואל תנחש מספרים שלא כתובים. דלג על כותרות, סיכומים, מע\"מ ופיקדונות.",
   document:
     "זה מסמך שהועלה למערכת ניהול של בניין / מוסד בישראל (חשבונית, קבלה, אישור עבודה, אישור בודק, דוח ליקויים, הצעת מחיר, חוזה שירות ועוד). " +
