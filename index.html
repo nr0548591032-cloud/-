@@ -3725,7 +3725,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261150; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261151; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -22321,14 +22321,14 @@ function renderTop(){
   const all = tabs(), has = id => all.some(t => t.id === id), byId = id => all.find(t => t.id === id);
   const GROUPS = isCook() ? null : [
     {label:'הזמנה', icon:'cart', views:['basket','orders','general']},
-    {label:'מחירונים', icon:'tag', views:['lists','compare','legacy']},
+    {label:'מחירונים', icon:'tag', views:['lists','compare']},
     {label:'מלאי', icon:'box', views:['stock']},
     {label:'תפריט ודוח', icon:'menu', views:['menu','report']}
   ].map(g => ({...g, views: g.views.filter(has)})).filter(g => g.views.length);
   if(!GROUPS){
     $('#sp-pills').innerHTML = all.map(t => `<button class="sp-pill" role="tab" aria-selected="${t.id===tab}" onclick="with(SP){setTab('${t.id}')}">${ic(t.icon,'sm')}${t.label}${cnt[t.id]?`<span class="cnt sp-num">${cnt[t.id]}</span>`:''}</button>`).join('');
   } else {
-    const curG = GROUPS.find(g => g.views.includes(tab)) || GROUPS[0];
+    const curG = GROUPS.find(g => g.views.includes(tab)) || (tab === 'legacy' && GROUPS.find(g => g.views.includes('lists'))) || GROUPS[0];
     const sumC = g => g.views.reduce((n, v) => n + (Number(cnt[v]) || 0), 0);
     $('#sp-pills').innerHTML = GROUPS.map(g => `<button class="sp-pill" role="tab" aria-selected="${g===curG}" onclick="with(SP){setTab('${g===curG ? tab : g.views[0]}')}">${ic(g.icon,'sm')}${g.label}${sumC(g)?`<span class="cnt sp-num">${sumC(g)}</span>`:''}</button>`).join('') +
       (curG.views.length > 1 ? `<div class="sp-subpills" role="tablist" aria-label="${esc(curG.label)}">${curG.views.map(v => { const t = byId(v); return `<button role="tab" aria-selected="${v===tab}" onclick="with(SP){setTab('${v}')}">${t.label}${cnt[v]?` <span class="sp-num">(${cnt[v]})</span>`:''}</button>`; }).join('')}</div>` : '');
@@ -22427,7 +22427,8 @@ function renderLists(){
         <div><button class="sb sb-ghost sm" onclick="with(SP){addManualList('${c.id}')}">${ic('plus','sm')}מחירון ידני</button></div>
       ` : ''}
     </section>`;
-  }).join('')}`;
+  }).join('')}
+  ${tabs().some(t => t.id === 'legacy') ? `<div class="row" style="justify-content:center"><button class="sb sb-ghost sm" onclick="with(SP){setTab('legacy')}">${ic('file','sm')}ארכיון: מחירון המזון הישן${S.meta && S.meta.migratedFood ? ' (כבר הועבר לכאן, לקריאה בלבד)' : ''}</button></div>` : ''}`;
 }
 function listEditor(l){
   return `<div class="sp-card flat">
@@ -25996,8 +25997,9 @@ function drawQM(){
   const assigned = (S.fams||[]).flatMap(f => (f.items||[]).map(r => ({f, x: idx.get(r), r}))).filter(o => o.x);
   const hid = Object.keys(S.famSkip||{}).filter(r => (S.famSkip||{})[r]);
   const tabs = [['queue','לא משויך',qu.length],['done','שויכו',assigned.length],['sus','חשודים',sus.length],['hid','הוסתרו',hid.length]];
-  const head = `<div class="mhead"><h2>שיוך פריטים למוצרים שלי</h2>${closeBtn()}</div>
-    <div class="chips" role="tablist">${tabs.map(([k,l,c]) => `<button class="chip" role="tab" aria-pressed="${QMV.tab===k}" onclick="with(SP){QMV.tab='${k}';QMV.q='';QMV.moving=null;drawQM()}">${l} <span class="sp-num">${c}</span></button>`).join('')}</div>`;
+  /* דצמבר 2026: חלון אחד להתאמות – "בין ספקים" (openMatch) וארבע הלשוניות של השיוך */
+  const head = `<div class="mhead"><h2>התאמת מוצרים</h2>${closeBtn()}</div>
+    <div class="chips" role="tablist"><button class="chip" role="tab" aria-pressed="false" onclick="with(SP){openMatch()}">בין ספקים${(() => { cmpPick(); const n = mtCands().length; return n ? ` <span class="sp-num">${n}</span>` : ''; })()}</button>${tabs.map(([k,l,c]) => `<button class="chip" role="tab" aria-pressed="${QMV.tab===k}" onclick="with(SP){QMV.tab='${k}';QMV.q='';QMV.moving=null;drawQM()}">${l} <span class="sp-num">${c}</span></button>`).join('')}</div>`;
   let body = '';
   if(QMV.tab === 'queue'){
     if(!qu.length){ QMC = null; body = `<div class="sp-empty">${ic('check')} כל הפריטים במחירונים משויכים.</div>`; }
@@ -26033,7 +26035,7 @@ function drawQM(){
       <div style="display:flex;flex-direction:column;gap:6px">${hid.map(r => { const x = idx.get(r); const nm = x ? x.it.name : r.split('|').slice(1).join('|'), sp = x ? x.sup : r.split('|')[0];
         return `<div class="row between qm-row"><span class="grow">${esc(nm)} <span class="muted">· ${esc(sp)}</span></span><button class="sb sb-soft sm" onclick="with(SP){qmUnhide(${rg(r)})}">להחזיר לשיוך</button></div>`; }).join('') || '<div class="sp-empty">אין פריטים מוסתרים.</div>'}</div>`;
   }
-  modal(head + body);
+  modal(head + body, 'wide');   /* אותו רוחב כמו "בין ספקים", כדי שהמעבר בין הלשוניות לא יקפוץ */
 }
 function qmRowHTML(f, x, why, sugg){
   const r = rg(x.ref), mv = QMV.moving === x.ref;
@@ -26307,18 +26309,21 @@ function drawMatch(){
         <button class="sb sb-ghost sm" onclick="with(SP){MT.pick=MT.pick===${i}?null:${i};MT.pq='';drawMatch()}">בחר פריט אחר</button>
         <button class="sb sb-ghost sm danger" onclick="with(SP){mtNo(${i})}">לא אותו מוצר</button>
       </div></div>`; };
-  modal(`<div class="mhead"><h2>התאמת מוצרים: ${esc(A)} ⇄ ${esc(B)}</h2>${closeBtn()}</div>
-    <div class="mt-top">
+  const qn0 = (() => { const idx = itemIndex(); return {queue: qmQueue(idx).length, done: (S.fams||[]).reduce((n, f) => n + (f.items||[]).filter(r => idx.has(r)).length, 0), sus: qmSuspects(idx).length, hid: Object.keys(S.famSkip||{}).filter(r => (S.famSkip||{})[r]).length}; })();
+  modal(`<div class="mhead"><h2>התאמת מוצרים</h2>${closeBtn()}</div>
+    <div class="chips" role="tablist"><button class="chip" role="tab" aria-pressed="true">בין ספקים${C.length ? ` <span class="sp-num">${C.length}</span>` : ''}</button>${[['queue','לא משויך'],['done','שויכו'],['sus','חשודים'],['hid','הוסתרו']].map(([k, l]) => `<button class="chip" role="tab" aria-pressed="false" onclick="with(SP){openQM('${k}')}">${l} <span class="sp-num">${qn0[k]}</span></button>`).join('')}</div>
+    <div class="mt-top"><b>${esc(A)} ⇄ ${esc(B)}</b>
+    <div class="mt-top" style="flex:1 1 auto">
       <span class="sp-num">${C.length ? `${C.length} הצעות: ${sure.length} ודאיות, ${rest.length} לבדיקה` : 'אין כרגע הצעות חדשות'}${MT.done ? ` · אושרו עכשיו ${MT.done}` : ''}</span>
       <div class="row">
         ${typeof window.aiCall === 'function' ? `<button class="sb sb-soft sm" ${MT.aiBusy ? 'disabled' : ''} onclick="with(SP){mtAi()}">${SPARK}${MT.aiBusy ? esc(MT.aiBusy) : MT.ai && MT.ai.A === A && MT.ai.B === B ? 'הסוכן יבדוק שוב' : 'הסוכן ימצא עוד התאמות'}</button>` : ''}
         ${sure.length ? `<button class="sb sm" onclick="with(SP){mtOkSure()}">${ic('check','sm')}אשר את כל ${sure.length} הוודאיות</button>` : ''}
       </div>
-    </div>
+    </div></div>
     <p class="muted" style="margin:0">גודל אריזה שחסר אפשר למלא עכשיו או אחר כך מתוך המוצר. בלעדיו ההשוואה של אותו מוצר מסומנת ב־?. כל התאמה שמאשרים נשמרת ב"הסל שלי" תחת השם שלך. כשהספק ישלח מחירון מעודכן, המחירים ייכנסו לבד. שום דבר לא נמחק מהמחירונים.</p>
     ${rest.length ? `<h3>לבדיקה</h3><div class="mt-grid">${C.map((c, i) => c.sure ? '' : card(c, i)).join('')}</div>` : ''}
     ${sure.length ? `<h3>ודאיות</h3><div class="mt-grid">${C.map((c, i) => c.sure ? card(c, i) : '').join('')}</div>` : ''}
-    <div class="row between"><button class="sb sb-ghost sm" onclick="with(SP){closeModal();openQM('done')}">${ic('link','sm')}שיוכים קיימים, חשודים ותיקון</button><button class="sb" onclick="with(SP){closeModal()}">${ic('check','sm')}סיום</button></div>`, 'wide');
+    <div class="row" style="justify-content:flex-end"><button class="sb" onclick="with(SP){closeModal()}">${ic('check','sm')}סיום</button></div>`, 'wide');
   MT.C = C;
 }
 function mtPickHTML(i, C){
@@ -28632,13 +28637,13 @@ return SPX;
 </script>
 <script src="theme.js"></script>
 <script src="shell.js"></script>
-<script src="ai.js?v=20261150"></script>
+<script src="ai.js?v=20261151"></script>
 <script src="users.js"></script>
-<script src="history.js?v=20261150"></script>
+<script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js"></script>
-<script src="projects.js?v=20261150"></script>
-<script src="waiting.js?v=20261150"></script>
+<script src="projects.js?v=20261151"></script>
+<script src="waiting.js?v=20261151"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
