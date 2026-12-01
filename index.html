@@ -676,6 +676,81 @@
   .scc-btn.dark{ background:#2b2723; } .scc-btn.ghost{ background:#eee7db; color:#201e1d; align-self:flex-start; min-height:38px; }
   .scc-sub{ font-size:12.5px; color:var(--ink-soft); }
   .scc-done{ border:1.5px solid #bfe0cb; }
+  /* ===== ישיבת אישור עם המנהל + קובץ תשלומים (דצמבר 2026) ===== */
+  .scc-acts{ display:flex; gap:8px; flex-wrap:wrap; } .scc-acts > .scc-btn{ flex:1 1 210px; } .scc-btn.soft{ background:#eee7db; color:#201e1d; }
+  #mrOverlay{ position:fixed; inset:0; z-index:450; background:#f5ead8; display:none; }
+  #mrBox{ flex:1; min-width:0; display:flex; flex-direction:column; gap:14px; padding:18px 22px; box-sizing:border-box; max-width:1320px; margin:0 auto; width:100%; height:100%; color:#201e1d; }
+  .mr-top{ display:flex; align-items:center; gap:14px; background:#fbf7f0; border-radius:20px; padding:10px 14px; box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08); flex:0 0 auto; }
+  .mr-x{ width:44px; height:44px; border:none; background:transparent; border-radius:12px; display:grid; place-items:center; cursor:pointer; color:#201e1d; flex:0 0 auto; } .mr-x:hover{ background:#eee7db; }
+  .mr-ttl{ flex:1; min-width:0; } .mr-ttl b{ display:block; font-family:var(--font-heading,inherit); font-weight:400; font-size:21px; } .mr-ttl span{ font-size:12.5px; color:#645c50; }
+  .mr-prog{ width:320px; display:flex; flex-direction:column; gap:5px; } .mr-prog-l{ display:flex; justify-content:space-between; font-size:13px; } .mr-prog-l span{ color:#645c50; }
+  .mr-bar{ height:9px; border-radius:99px; background:#eee7db; overflow:hidden; display:flex; } .mr-bar i{ display:block; height:100%; transition:width .3s ease; }
+  .mr-prog-c{ display:flex; gap:12px; font-size:12px; color:#645c50; } .mr-prog-c b.g{ color:#2f6e44; } .mr-prog-c b.o{ color:#a15c12; }
+  .mr-listbtn,.mr-sumbtn{ height:40px; border:1px solid rgba(32,30,29,.16); border-radius:99px; background:transparent; font:inherit; font-size:13px; font-weight:600; padding:0 14px; cursor:pointer; color:#201e1d; flex:0 0 auto; } .mr-listbtn{ display:none; }
+  .mr-body{ flex:1; min-height:0; display:flex; gap:14px; }
+  .mr-list{ width:290px; flex:0 0 auto; background:#fbf7f0; border-radius:20px; padding:12px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08); min-height:0; }
+  .mr-fil{ display:flex; gap:6px; } .mr-fil button{ flex:1; height:36px; border:1px solid rgba(32,30,29,.16); border-radius:99px; background:transparent; font:inherit; font-size:12.5px; cursor:pointer; color:#201e1d; white-space:nowrap; } .mr-fil button.on{ background:#201e1d; color:#fbf7f0; border-color:#201e1d; font-weight:600; }
+  .mr-items{ display:flex; flex-direction:column; gap:5px; overflow:auto; min-height:0; }
+  .mr-item{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:12px; border:none; background:transparent; font:inherit; font-size:13.5px; text-align:right; cursor:pointer; color:#201e1d; } .mr-item:hover{ background:#f3ece0; }
+  .mr-item.s-ok{ background:#e6f1e4; } .mr-item.s-check{ background:#fde7cf; } .mr-item.s-skip{ background:#eee7db; } .mr-item.cur{ background:#fff; outline:2px solid var(--m-staff,#2f74d0); font-weight:700; }
+  .mr-in{ flex:1; min-width:0; } .mr-in small{ display:block; font-size:11.5px; color:#7a4a10; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .mr-empty{ font-size:13px; color:#645c50; text-align:center; padding:14px; }
+  .mr-dot{ width:22px; height:22px; border-radius:99px; border:2px solid #c9bfae; box-sizing:border-box; display:grid; place-items:center; font-style:normal; font-size:12px; font-weight:700; color:#fff; flex:0 0 auto; }
+  .mr-dot.ok{ background:#3f8f5a; border-color:#3f8f5a; } .mr-dot.ch{ background:#e0902f; border-color:#e0902f; } .mr-dot.sk{ background:#b9ad99; border-color:#b9ad99; }
+  .mr-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; overflow:auto; padding-bottom:6px; }
+  .mr-emp{ background:#fbf7f0; border-radius:22px; padding:18px 20px; box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08); display:flex; flex-direction:column; gap:14px; }
+  .mr-head{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .mr-av{ width:52px; height:52px; border-radius:99px; background:#dfe9f8; color:#1f5aa8; display:grid; place-items:center; font-weight:800; font-size:18px; flex:0 0 auto; } .mr-av.ok{ background:#3f8f5a; color:#fff; border-radius:16px; }
+  .mr-nm{ flex:1; min-width:180px; } .mr-name{ font-family:var(--font-heading,inherit); font-size:25px; line-height:1.2; } .mr-sub{ font-size:13px; color:#645c50; }
+  .mr-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
+  .mr-chip{ background:#eee7db; color:#645c50; border-radius:99px; padding:3px 10px; font-size:12px; font-weight:600; } .mr-chip.ok{ background:#e6f1e4; color:#2f6e44; } .mr-chip.bad{ background:#fde3e1; color:#b8322a; } .mr-chip.warn{ background:#fde7cf; color:#8a4a0c; } .mr-chip.blue{ background:#dfe9f8; color:#1f5aa8; }
+  .mr-tot{ text-align:left; } .mr-tot small{ display:block; font-size:12.5px; color:#645c50; } .mr-tot b{ display:block; font-size:34px; font-weight:800; color:var(--m-staff,#2f74d0); line-height:1.1; }
+  .mr-diff{ display:inline-block; margin-top:4px; background:#eee7db; color:#645c50; border-radius:99px; padding:3px 10px; font-size:12.5px; font-weight:700; } .mr-diff.up{ background:#fde7cf; color:#8a4a0c; } .mr-diff.down{ background:#e6f1e4; color:#2f6e44; }
+  .mr-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+  .mr-card{ border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; } .mr-card.t0{ background:#fff2eb; } .mr-card.t1{ background:#f0fae1; } .mr-card.t2{ background:#eee7db; } .mr-card.t3{ background:#ffeae0; }
+  .mr-card-h{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:15px; } .mr-card-h b:last-child{ font-size:16.5px; white-space:nowrap; } .mr-card-h .neg{ color:#8c491a; }
+  .mr-card-s{ font-size:13px; color:#645c50; } .mr-raise{ font-size:12.5px; color:#1f7a5c; font-weight:600; }
+  .mr-info{ display:flex; gap:9px; align-items:flex-start; background:#eef3fb; color:#201e1d; border-radius:14px; padding:10px 14px; font-size:13.5px; line-height:1.6; } .mr-info svg{ flex:0 0 auto; margin-top:3px; color:var(--m-staff,#2f74d0); }
+  .mr-info.warn{ background:#fde7cf; } .mr-info.soft{ background:#f3ece0; display:block; }
+  .mr-act{ display:flex; gap:12px; align-items:stretch; flex-wrap:wrap; }
+  .mr-note{ flex:1 1 300px; background:#fbf7f0; border-radius:18px; padding:10px 14px; display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:600; color:#645c50; box-shadow:0 1px 2px rgba(46,43,37,.10); }
+  .mr-note textarea{ font:inherit; font-weight:400; font-size:14px; border:1px solid rgba(32,30,29,.16); border-radius:12px; padding:8px 10px; background:#fff; resize:vertical; color:#201e1d; min-height:44px; }
+  .mr-btns{ display:flex; flex-direction:column; gap:8px; flex:1 1 300px; max-width:360px; } .mr-row{ display:flex; gap:8px; } .mr-row > *{ flex:1; }
+  .mr-ok{ min-height:54px; border:none; border-radius:16px; background:#3f8f5a; color:#fff; font:inherit; font-size:16.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; padding:0 14px; } .mr-ok:hover{ background:#357a4c; } .mr-ok.blue{ background:var(--m-staff,#2f74d0); }
+  .mr-chk{ min-height:44px; border:2px solid #e0902f; border-radius:14px; background:#fff; color:#8a4a0c; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .mr-skip{ min-height:44px; border:1px solid rgba(32,30,29,.16); border-radius:14px; background:transparent; color:#201e1d; font:inherit; font-size:14px; cursor:pointer; padding:0 12px; } .mr-skip:hover,.mr-chk:hover{ background:#f3ece0; }
+  .mr-foot{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:13px; color:#645c50; align-items:center; }
+  .mr-lnk{ border:none; background:none; color:var(--m-staff,#2f74d0); font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:8px 2px; min-height:36px; } .mr-lnk:disabled{ color:#b9ad99; cursor:default; }
+  .mr-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; } .mr-stats div{ background:#eee7db; border-radius:14px; padding:10px 12px; } .mr-stats div.g{ background:#e6f1e4; } .mr-stats div.o{ background:#fde7cf; }
+  .mr-stats small{ display:block; font-size:12px; color:#645c50; } .mr-stats b{ display:block; font-size:24px; font-weight:800; } .mr-stats span{ font-size:13px; font-weight:600; }
+  .mr-sl{ display:flex; flex-direction:column; gap:7px; } .mr-sl > b{ font-size:14px; }
+  .mr-si{ background:#fff; border-radius:12px; padding:9px 12px; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; gap:10px; } .mr-si small{ display:block; color:#645c50; font-size:12px; } .mr-si em{ font-style:normal; color:#1f5aa8; font-size:12px; }
+  .mr-si button{ height:36px; border:1px solid rgba(32,30,29,.16); border-radius:99px; background:transparent; font:inherit; font-size:12.5px; padding:0 12px; cursor:pointer; flex:0 0 auto; color:#201e1d; }
+  .mr-sacts{ display:flex; flex-direction:column; gap:8px; max-width:520px; } .mr-done{ background:#e6f1e4; color:#2f6e44; border-radius:14px; padding:12px; font-weight:600; text-align:center; } .mr-fine{ font-size:12px; color:#645c50; text-align:center; line-height:1.6; }
+  @media (max-width:760px){
+    #mrBox{ padding:0; gap:0; }
+    .mr-top{ border-radius:0; padding:8px 10px; gap:8px; flex-wrap:wrap; }
+    .mr-ttl b{ font-size:17px; } .mr-prog{ order:5; width:100%; } .mr-prog-c{ display:none; }
+    .mr-listbtn{ display:inline-block; } .mr-sumbtn{ padding:0 10px; }
+    .mr-body{ position:relative; } .mr-list{ display:none; } .mr-list.open{ display:flex; position:absolute; inset:0; width:auto; border-radius:0; z-index:2; }
+    .mr-main{ padding:12px 12px 0; gap:10px; }
+    .mr-emp{ padding:14px; border-radius:18px; gap:12px; } .mr-name{ font-size:21px; } .mr-tot{ text-align:right; width:100%; } .mr-tot b{ font-size:28px; }
+    .mr-cards{ grid-template-columns:1fr; gap:8px; } .mr-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .mr-act{ position:sticky; bottom:0; background:#fbf7f0; margin:0 -12px; padding:10px 12px 14px; box-shadow:0 -6px 18px rgba(46,43,37,.08); flex-direction:column; gap:8px; }
+    .mr-note{ flex:0 0 auto; box-shadow:none; padding:0; background:transparent; } .mr-note textarea{ min-height:40px; } .mr-btns{ max-width:none; flex:0 0 auto; }
+    .mr-foot{ padding:0 0 8px; }
+  }
+  #pfxModal .modal-box{ max-width:540px; background:#fbf7f0; border-radius:24px; max-height:calc(100vh - 40px); overflow:auto; }
+  .pfx-h{ display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; } .pfx-h > div{ flex:1; } .pfx-h b{ display:block; font-family:var(--font-heading,inherit); font-weight:400; font-size:21px; } .pfx-h span{ font-size:13px; color:#645c50; }
+  .pfx-lbl{ font-size:13px; font-weight:700; color:#645c50; margin:12px 0 6px; }
+  .pfx-seg{ display:flex; gap:5px; background:#eee7db; border-radius:14px; padding:4px; } .pfx-seg button{ flex:1; min-height:40px; border:none; border-radius:11px; background:transparent; font:inherit; font-size:13.5px; cursor:pointer; color:#201e1d; } .pfx-seg button.on{ background:#fff; font-weight:700; box-shadow:0 1px 3px rgba(46,43,37,.15); }
+  .pfx-pills{ display:flex; gap:6px; flex-wrap:wrap; } .pfx-pills button{ min-height:36px; border:1px solid rgba(32,30,29,.16); border-radius:99px; background:transparent; font:inherit; font-size:13px; padding:0 14px; cursor:pointer; color:#201e1d; } .pfx-pills button.on{ background:#201e1d; color:#fbf7f0; border-color:#201e1d; }
+  .pfx-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .pfx-ck{ display:flex; gap:8px; align-items:center; border-radius:12px; padding:10px 12px; font-size:13.5px; cursor:pointer; background:#fff2eb; } .pfx-ck:nth-child(3n+2){ background:#f0fae1; } .pfx-ck:nth-child(3n){ background:#eee7db; }
+  .pfx-ck input{ width:18px; height:18px; margin:0; accent-color:var(--m-staff,#2f74d0); flex:0 0 auto; }
+  .pfx-out{ display:flex; flex-direction:column; gap:8px; margin-top:16px; } .pfx-out .pfx-row{ display:flex; gap:8px; } .pfx-out .pfx-row > button{ flex:1; }
+  .pfx-big{ min-height:50px; border:none; border-radius:14px; color:#fff; font:inherit; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; } .pfx-big.pdf{ background:var(--m-staff,#2f74d0); } .pfx-big.xl{ background:#1d9a5f; } .pfx-big:disabled{ opacity:.6; }
+  .pfx-sm{ min-height:44px; border:1px solid rgba(32,30,29,.16); border-radius:14px; background:transparent; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; color:#201e1d; }
+  .pfx-fine{ font-size:12px; color:#645c50; text-align:center; } @media (max-width:520px){ .pfx-grid{ grid-template-columns:1fr; } }
   /* פעימה סגורה: הכרטיסים לקריאה בלבד */
   #tab-staff.sc-locked #staffBody input, #tab-staff.sc-locked #staffBody select, #tab-staff.sc-locked #staffBody textarea{ pointer-events:none; background:#f3eee6 !important; color:#645c50 !important; }
   #tab-staff.sc-locked #staffBody button:not(.sc-chev):not(.mob-toggle){ pointer-events:none; opacity:.5; }
@@ -2952,24 +3027,33 @@ button.ct-tl:hover{background:#fbf7f0}
     </div>
   </div>
 
-  <div id="rosterExportModal" class="modal-overlay" style="display:none">
-    <div class="modal-box" style="max-width:480px">
-      <div style="font-weight:700;font-size:16px;margin-bottom:4px">דוח שמות וסכומים</div>
-      <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:14px" id="rosterExportSub">כל העובדים בפעימה הנוכחית עם התפקידים</div>
-      <label class="report-check" style="display:flex;gap:10px;align-items:center;font-size:13.5px;cursor:pointer;background:var(--tint-a);border-radius:12px;padding:12px;margin-bottom:14px">
-        <input type="checkbox" id="staffRosterShowRate" checked style="width:auto;margin:0"> להציג תעריף חודשי בדוח
-      </label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="printStaffRoster()"><span class="btn-icon-inline" id="printerIconSlot"></span>הפקת PDF מעוצב</button>
-        <button class="btn" onclick="downloadStaffRosterXLSX()" id="rosterXlsxBtn"><span class="btn-icon-inline"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>הורדה לאקסל</button>
-        <button class="btn ghost" onclick="copyStaffRosterText()"><span class="btn-icon-inline" id="copyIconSlot"></span>העתקה כטקסט</button>
+  <div id="pfxModal" class="modal-overlay" style="display:none" onclick="if(event.target===this) pfxClose()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pfxTitleH">
+      <div class="pfx-h">
+        <div><b id="pfxTitleH">קובץ תשלומים</b><span id="pfxSub"></span></div>
+        <button type="button" class="mr-x" onclick="pfxClose()" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="toolbar" style="margin-top:14px">
-        <div></div>
-        <button class="btn ghost" onclick="closeRosterExportModal()">סגירה</button>
+      <div class="pfx-lbl">מבנה הקובץ</div>
+      <div class="pfx-seg" id="pfxMode"></div>
+      <div class="pfx-lbl">מי ייכלל</div>
+      <div class="pfx-pills" id="pfxWho"></div>
+      <div class="pfx-lbl">מה להציג</div>
+      <div class="pfx-grid" id="pfxShow"></div>
+      <div class="pfx-fine" style="text-align:right;margin-top:6px">פרטי בנק כבויים מראש – כך בטוח לשלוח את הקובץ הלאה. הבחירות נשמרות לפעם הבאה.</div>
+      <div class="pfx-out">
+        <div class="pfx-row">
+          <button type="button" class="pfx-big pdf" onclick="pfxPrint()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>PDF מעוצב</button>
+          <button type="button" class="pfx-big xl" id="pfxXlsxBtn" onclick="pfxXlsx()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>אקסל</button>
+        </div>
+        <div class="pfx-row">
+          <button type="button" class="pfx-sm" onclick="pfxCopy()">העתקה כטקסט (לוואטסאפ / מייל)</button>
+        </div>
+        <div class="pfx-fine">הקובץ רק קורא את הנתונים – שום דבר בפעימה לא משתנה.</div>
       </div>
     </div>
   </div>
+
+  <div id="mrOverlay" role="dialog" aria-modal="true" aria-label="ישיבת אישור עם המנהל"><div id="mrBox"></div></div>
 
   <div id="staffNoticeModal" class="modal-overlay" style="display:none" onclick="if(event.target===this) snClose()">
     <div class="modal-box sn-box" role="dialog" aria-modal="true" aria-labelledby="snTitleH">
@@ -3137,7 +3221,7 @@ button.ct-tl:hover{background:#fbf7f0}
         <span style="flex:1"></span>
         <button type="button" class="sc-link-btn" onclick="openRoleCatalogModal()">תעריפון תפקידים</button>
         <button type="button" class="sc-link-btn" onclick="openBankModal()">כל פרטי הבנק</button>
-        <button type="button" class="sc-link-btn" onclick="openRosterExportModal()">דוח שמות וסכומים</button>
+        <button type="button" class="sc-link-btn" onclick="pfxOpen()">קובץ תשלומים</button>
         <button type="button" class="sc-link-btn sn-open-btn" onclick="snOpen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h1l4 4V5L6 9H5a2 2 0 0 0-2 2Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>מודעה + טופס פרטי בנק</button>
       </div>
       <div id="staffClose"></div>
@@ -3734,7 +3818,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261156; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261157; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -4239,12 +4323,8 @@ function svgIcon(name, size){
 }
 const tabIcons = {dashboard:svgIcon("dashboard"), tasks:svgIcon("tasks"), equipment:svgIcon("equipment"), procurement:svgIcon("procurement"), licensing:svgIcon("licensing"), staff:svgIcon("staff"), accountant:svgIcon("accountant"), finance:svgIcon("finance"), keys:svgIcon("keys"), files:svgIcon("files"), projects:svgIcon("projects"), contacts:svgIcon("contacts")};
 {
-  const printerSlot = document.getElementById("printerIconSlot");
-  const copySlot = document.getElementById("copyIconSlot");
   const orderWaSlot = document.getElementById("orderWaIconSlot");
   const orderMailSlot = document.getElementById("orderMailIconSlot");
-  if(printerSlot) printerSlot.innerHTML = svgIcon("printer", 15);
-  if(copySlot) copySlot.innerHTML = svgIcon("copy", 15);
   if(orderWaSlot) orderWaSlot.innerHTML = svgIcon("whatsapp", 15);
   if(orderMailSlot) orderMailSlot.innerHTML = svgIcon("mail", 15);
   const filesPrintSlot = document.getElementById("filesPrintIconSlot");
@@ -11899,11 +11979,16 @@ function renderStaffClose(){
     if(missing.length) body += `<div class="scc-miss">${missing.slice(0, scCloseOpen ? 99 : 3).map(x => `<button type="button" onclick="scGoRow(${x.r.id})"><b>${escHtml(x.r.name)}</b><span>חסר: ${escHtml(x.miss.join(", "))}</span></button>`).join("")}${missing.length > 3 ? (!scCloseOpen ? `<button type="button" class="more" aria-expanded="false" onclick="scCloseOpen=true;renderStaffClose()">עוד ${missing.length - 3} <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" style="vertical-align:-1px"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : `<button type="button" class="more" aria-expanded="true" aria-label="כיווץ הרשימה" title="כיווץ" onclick="scCloseOpen=false;renderStaffClose()"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 7l7 10H5z" fill="currentColor"/></svg></button>`) : ""}</div>`;
   }
   let act = "";
-  if(toApprove.length) act = `<button type="button" class="scc-btn" onclick="scApproveReady()">${svgIcon("check", 16)} אישור ${toApprove.length === 1 ? "העובד המוכן" : toApprove.length + " העובדים המוכנים"} · ${fmtMoney(toApprove.reduce((s, x) => s + x.amount, 0))}</button>`;
+  /* ישיבת אישור עם המנהל: כפתור ראשי בשלבי הבדיקה והאישור, משני אחריהם */
+  const mrDone = rows.filter(x => mrRev(x.r)).length;
+  const mrMain = step <= 2;
+  const mrBtn = `<button type="button" class="scc-btn${mrMain ? "" : " soft"}" onclick="mrOpen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M15 11.5l2 2 4-4"/></svg> ${mrDone ? `ישיבת אישור · ${mrDone}/${rows.length} נבדקו` : "ישיבת אישור עם המנהל"}</button>`;
+  if(toApprove.length) act = `<button type="button" class="scc-btn${mrMain ? " soft" : ""}" onclick="scApproveReady()">${svgIcon("check", 16)} אישור ${toApprove.length === 1 ? "העובד המוכן" : toApprove.length + " העובדים המוכנים"} בבת אחת · ${fmtMoney(toApprove.reduce((s, x) => s + x.amount, 0))}</button>`;
   else if(unsent.length) act = `<button type="button" class="scc-btn" onclick="scSend()">${svgIcon("whatsapp", 16)} שליחה למנהל החשבונות · ${unsent.length === 1 ? "תשלום אחד" : unsent.length + " תשלומים"}</button>`;
   else if(approved.length) act = `<button type="button" class="scc-btn dark" onclick="scClose()">${svgIcon("lock", 16)} סגירת הפעימה</button>`;
   else act = `<div class="scc-sub">כדי להתחיל – משלימים את הפרטים החסרים בכרטיסי העובדים</div>`;
-  box.innerHTML = `<div class="scc">${head}${body}${act}</div>`;
+  const acts = act.indexOf("<button") === 0 ? (mrMain ? mrBtn + act : act + mrBtn) : mrBtn;
+  box.innerHTML = `<div class="scc">${head}${body}<div class="scc-acts">${acts}</div>${act.indexOf("<button") === 0 ? "" : act}</div>`;
 }
 /* אחרי שליחה למנהל החשבונות – לעדכן את שלבי הסגירה */
 setTimeout(() => { try{ if(typeof acxDoSend === "function" && !acxDoSend.__sc){ const orig = acxDoSend; acxDoSend = async function(){ const r = await orig.apply(this, arguments); try{ renderStaffClose(); }catch(e){} return r; }; acxDoSend.__sc = true; } }catch(e){ console.warn(e); } }, 0);
@@ -11920,7 +12005,7 @@ function scApproveReady(){
     saveInstallments();
     renderStaff(); try{ renderPayment(); }catch(e){}
     showToast(`אושרו ${L.length} עובדים`);
-  }, { icon: "check", noLabel: "ביטול" });
+  }, { icon: "check", yesLabel: "אישור", noLabel: "ביטול" });
 }
 function scSend(){
   const idx = activeInstallment;
@@ -11937,7 +12022,7 @@ function scClose(){
     L.forEach(r => { r.periodClosed = now; });
     saveInstallments(); renderStaff();
     showToast(`פעימה ${idx + 1} נסגרה`);
-  }, { icon: "lock", noLabel: "ביטול" });
+  }, { icon: "lock", yesLabel: "סגירת הפעימה", noLabel: "ביטול" });
 }
 function scReopen(){
   const idx = activeInstallment;
@@ -11945,7 +12030,7 @@ function scReopen(){
     scRowsOf(idx).forEach(r => { delete r.periodClosed; });
     saveInstallments(); renderStaff();
     showToast(`פעימה ${idx + 1} פתוחה לעריכה`);
-  }, { icon: "edit", noLabel: "ביטול" });
+  }, { icon: "edit", yesLabel: "פתיחה מחדש", noLabel: "ביטול" });
 }
 function refreshSingleStaffRow(id){
   const body = document.getElementById("staffBody");
@@ -12044,6 +12129,7 @@ function scDrawerClose(){
   document.body.style.overflow = "";
   /* מנקים את התוכן אחרי האנימציה (רק אם לא נפתחה בינתיים כרטסת אחרת) */
   setTimeout(() => { if(scDrawerId === null){ const b = document.getElementById("staffDrawerBody"); if(b) b.innerHTML = ""; } }, 300);
+  try{ mrAfterDrawer(); }catch(e){ console.error(e); }
   if(id !== null){
     document.querySelectorAll("#staffBody tr.sc-cur").forEach(t => t.classList.remove("sc-cur"));
     const listTr = document.querySelector(`#staffBody tr[data-row-id="${id}"]`);
@@ -14187,54 +14273,530 @@ function setAccountantSubTab(key){
   renderAccountantReport();
 }
 
-/* ---------- STAFF ROSTER REPORT (PDF + copy) ---------- */
-function getRosterList(){
-  return data.installments[activeInstallment].filter(r => (r.name||"").trim() && (r.role||"").trim());
+/* ====================================================================
+   ישיבת אישור עם המנהל + קובץ תשלומים מלא (דצמבר 2026)
+   - הישיבה עוברת עובד-עובד על הפעימה. הסימון (מאושר / לבדיקה / דילוג) והערת
+     המנהל נשמרים רק בשדה mgrReview של השורה – שום סכום לא משתנה.
+   - "סימון כאושר לתשלום" בסוף הישיבה = אותו שדה approved של שלב 2 בסגירת הפעימה.
+   - כל הסכומים מחושבים רק דרך computeStaffTotal / computeRoleTotal הקיימים,
+     כך שהם תמיד זהים לכרטסת, לטבלת התשלום ולדוח למנהל החשבונות.
+   - קובץ התשלומים (PDF / אקסל / טקסט) רק קורא נתונים ולא שומר כלום.
+   ==================================================================== */
+
+/* ---- פירוק סכומים לתצוגה (אותו חישוב בדיוק כמו computeRoleTotal) ---- */
+function payRoleBase(r){
+  const monthly = parseFloat(r.monthly) || 0, months = parseFloat(r.months) || 0;
+  if(!roleRaises(r).length) return months > 0 ? monthly * months : monthly;
+  return roleMonthBreakdown(r).reduce((s, x) => s + x.amount, 0);
 }
-function printStaffRoster(){
-  const showRate = document.getElementById("staffRosterShowRate").checked;
-  const list = getRosterList();
-  if(list.length===0){ alert("אין תורנים עם שם ותפקיד מוגדרים בפעימה הנוכחית."); return; }
-  const rowsHtml = list.map(r => `
-    <tr>
-      <td style="padding:12px 14px;border-bottom:1px solid #eee;font-weight:600">${r.name}</td>
-      <td style="padding:12px 14px;border-bottom:1px solid #eee">${r.role||"—"}</td>
-      ${showRate ? `<td style="padding:12px 14px;border-bottom:1px solid #eee">${fmtMoney(r.monthly)}</td>` : ""}
-    </tr>`).join("");
-  const html = `
-    <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
-    <title>דוח תורנים ותפקידים</title>
-    <style>
-      body{ font-family:"Segoe UI",Arial,sans-serif; padding:34px; color:#211F1B; }
-      h1{ color:#0D1922; margin:0 0 4px 0; font-size:22px; }
-      .meta{ color:#6E6558; margin-bottom:22px; font-size:13px; }
-      table{ width:100%; border-collapse:collapse; margin-top:8px; border-radius:8px; overflow:hidden; }
-      th{ text-align:right; padding:12px 14px; background:#152631; color:#fff; font-size:13px; font-weight:600; }
-      tr:nth-child(even) td{ background:#FAF7F1; }
-    </style></head><body>
-    <h1>דוח תורנים ותפקידים</h1>
-    <div class="meta">פעימה ${activeInstallment+1} · תאריך הפקה: ${new Date().toLocaleDateString("he-IL")}</div>
-    <table>
-      <thead><tr><th>שם</th><th>תפקיד / תורנות</th>${showRate?"<th>תעריף חודשי</th>":""}</tr></thead>
-      <tbody>${rowsHtml}</tbody>
-    </table>
-    </body></html>`;
+function payRoleDeduct(r){
+  const base = payRoleBase(r);
+  const ded = (parseFloat(r.missing) || 0) * ((parseFloat(r.monthly) || 0) / 30);
+  return Math.max(0, Math.min(base, ded));
+}
+function payRoleList(row){
+  return [row].concat(row.extraRoles || []).filter(r => r && (String(r.role || "").trim() || (parseFloat(r.monthly) || 0) > 0));
+}
+function payDetail(row, instIdx){
+  const lines = payRoleList(row).map(r => ({
+    role: String(r.role || "").trim() || "תפקיד ללא שם",
+    monthly: parseFloat(r.monthly) || 0,
+    monthsEmpty: !((parseFloat(r.months) || 0) > 0),
+    monthCount: roleMonthCount(r),
+    start: roleStartLabel(instIdx, r),
+    raises: roleRaises(r).map(x => ({ from: instMonthLabel(instIdx, x.fromMonth), monthly: parseFloat(x.monthly) || 0 })),
+    base: payRoleBase(r),
+    missing: parseFloat(r.missing) || 0,
+    deduct: payRoleDeduct(r)
+  }));
+  const one = (row.onePayments || []).filter(p => p && (parseFloat(p.amount) || 0) !== 0)
+    .map(p => ({ desc: String(p.desc || "").trim() || "תשלום חד-פעמי", date: p.date || "", amount: parseFloat(p.amount) || 0 }));
+  return { lines, one, total: computeStaffTotal(row), frozen: isStaffFrozen(row), mismatch: staffFrozenMismatch(row) };
+}
+function payMonthsLabel(row, instIdx){
+  const L = payDetail(row, instIdx).lines;
+  if(!L.length) return "";
+  const max = Math.max(...L.map(l => l.monthCount));
+  const st = L.map(l => l.start).filter(Boolean);
+  return String(Math.round(max * 100) / 100) + (st.length && st.length === L.length ? " (" + st[0] + ")" : "");
+}
+function payDateLabel(d){
+  if(!d) return "";
+  const x = new Date(d);
+  return isNaN(x) ? String(d) : x.toLocaleDateString("he-IL");
+}
+/* ---- השוואה לפעימה הקודמת (לפי שם העובד, כמו בעדכון העלאות לפעימות הבאות) ---- */
+function payPrevRow(row, instIdx){
+  if(!(instIdx > 0)) return null;
+  const nm = String(row.name || "").trim();
+  if(!nm) return null;
+  return (data.installments[instIdx - 1] || []).find(o => o && String(o.name || "").trim() === nm) || null;
+}
+function payChanges(row, instIdx){
+  if(!(instIdx > 0)) return { first: true, prev: null, prevTotal: null, diff: null, notes: [] };
+  const prev = payPrevRow(row, instIdx);
+  if(!prev) return { first: false, prev: null, prevTotal: null, diff: null, notes: ["לא היה בפעימה " + instIdx] };
+  const cur = computeStaffTotal(row), prevTotal = computeStaffTotal(prev);
+  const key = r => String(r.role || "").trim();
+  const curR = [row].concat(row.extraRoles || []).filter(r => r && key(r));
+  const prvR = [prev].concat(prev.extraRoles || []).filter(r => r && key(r));
+  const notes = [];
+  curR.forEach(r => {
+    const p = prvR.find(x => key(x) === key(r));
+    if(!p){ notes.push("תפקיד חדש: " + key(r)); return; }
+    const a = parseFloat(p.monthly) || 0, b = parseFloat(r.monthly) || 0;
+    if(Math.abs(a - b) > 0.005) notes.push(key(r) + ": תעריף מ-" + fmtMoney(a) + " ל-" + fmtMoney(b));
+    const ma = roleMonthCount(p), mb = roleMonthCount(r);
+    if(Math.abs(ma - mb) > 0.005) notes.push(key(r) + ": " + mb + " חודשים (בפעימה הקודמת " + ma + ")");
+  });
+  prvR.forEach(p => { if(!curR.some(r => key(r) === key(p))) notes.push("תפקיד שהיה בפעימה הקודמת ואינו עכשיו: " + key(p)); });
+  curR.forEach(r => roleRaises(r).forEach(x => notes.push("העלאה ב" + key(r) + " מ" + instMonthLabel(instIdx, x.fromMonth) + ": " + fmtMoney(parseFloat(x.monthly) || 0) + " לחודש")));
+  const op = computeOnePaymentsTotal(row), opP = computeOnePaymentsTotal(prev);
+  if(Math.abs(op - opP) > 0.005) notes.push("תשלומים חד-פעמיים: " + fmtMoney(op) + (opP ? " (בפעימה הקודמת " + fmtMoney(opP) + ")" : ""));
+  const ded = curR.reduce((s, r) => s + payRoleDeduct(r), 0), dedP = prvR.reduce((s, r) => s + payRoleDeduct(r), 0);
+  if(Math.abs(ded - dedP) > 0.005) notes.push("ניכוי ימים חסרים: " + fmtMoney(ded) + (dedP ? " (בפעימה הקודמת " + fmtMoney(dedP) + ")" : ""));
+  return { first: false, prev, prevTotal, diff: cur - prevTotal, notes };
+}
+function payInstPrevTotal(instIdx){
+  if(!(instIdx > 0)) return null;
+  const L = scRowsOf(instIdx - 1);
+  if(!L.length) return null;
+  return L.reduce((s, r) => s + (computeStaffTotal(r) || 0), 0);
+}
+function payDiffText(d){
+  if(d === null || d === undefined) return "";
+  if(Math.abs(d) < 0.005) return "ללא שינוי";
+  return (d > 0 ? "+" : "−") + fmtMoney(Math.abs(d));
+}
+/* ---- סטטוס תשלום + ישיבה ---- */
+function mrRev(r){ return (r && r.mgrReview && r.mgrReview.s) || ""; }
+function mrNoteOf(r){ return (r && r.mgrReview && r.mgrReview.note) || ""; }
+const MR_LABEL = { ok: "אושר בישיבה", check: "לבדיקה", skip: "דולג" };
+function payStatusText(r){
+  if(acctStatusOf(r) === "שולם") return "שולם";
+  if(r.sentAt) return "נשלח למנה״ח";
+  if(r.approved) return "אושר לתשלום";
+  return MR_LABEL[mrRev(r)] || "ממתין";
+}
+
+/* =================== ישיבת אישור =================== */
+let mrInst = 0, mrIdx = 0, mrView = "emp", mrFilter = "all", mrListOpen = false, mrResume = false;
+function mrRows(){ return scRowsOf(mrInst); }
+function mrOpen(){
+  if(currentRole !== "admin") return;
+  mrInst = activeInstallment;
+  const L = mrRows();
+  if(!L.length){ jobToast("אין עובדים בפעימה הזו"); return; }
+  if(scIsClosed(mrInst)){ jobToast("הפעימה סגורה – כדי לאשר צריך לפתוח אותה מחדש"); return; }
+  const first = L.findIndex(r => !mrRev(r));
+  mrIdx = first >= 0 ? first : 0;
+  mrView = first >= 0 ? "emp" : "sum";
+  mrFilter = "all"; mrListOpen = false;
+  mrShow();
+}
+function mrShow(){
+  const ov = document.getElementById("mrOverlay");
+  if(!ov) return;
+  ov.style.display = "flex";
+  document.body.style.overflow = "hidden";
+  mrRender();
+}
+function mrClose(){
+  mrSaveNote();
+  const ov = document.getElementById("mrOverlay");
+  if(ov) ov.style.display = "none";
+  document.body.style.overflow = "";
+  mrResume = false;
+  withScrollPreserved(() => renderStaff());
+  try{ renderPayment(); }catch(e){}
+}
+function mrSaveNote(){
+  const el = document.getElementById("mrNote");
+  if(!el || mrView !== "emp") return;
+  const r = mrRows()[mrIdx];
+  if(!r) return;
+  const note = el.value.trim();
+  if(note === mrNoteOf(r)) return;
+  r.mgrReview = Object.assign({}, r.mgrReview || { s: "" }, { note, at: new Date().toISOString() });
+  saveInstallments();
+}
+function mrMark(s){
+  const L = mrRows(), r = L[mrIdx];
+  if(!r) return;
+  const el = document.getElementById("mrNote");
+  const note = el ? el.value.trim() : mrNoteOf(r);
+  r.mgrReview = { s, note, at: new Date().toISOString() };
+  saveInstallments();
+  /* הבא בתור: העובד הבא שעוד לא נבדק (ממשיכים מהמקום הנוכחי ומסתובבים להתחלה) */
+  let nx = -1;
+  for(let k = 1; k <= L.length; k++){ const j = (mrIdx + k) % L.length; if(!mrRev(L[j])){ nx = j; break; } }
+  if(nx >= 0){ mrIdx = nx; mrView = "emp"; }
+  else mrView = "sum";
+  mrRender();
+}
+function mrGo(i){
+  mrSaveNote();
+  const L = mrRows();
+  if(i < 0 || i >= L.length) return;
+  mrIdx = i; mrView = "emp"; mrListOpen = false;
+  mrRender();
+}
+function mrStep(d){
+  const L = mrRows();
+  const j = mrIdx + d;
+  if(j >= L.length){ mrSaveNote(); mrView = "sum"; mrRender(); return; }
+  if(j >= 0) mrGo(j);
+}
+function mrSetFilter(f){ mrFilter = f; mrRender(); }
+function mrToggleList(){ mrListOpen = !mrListOpen; mrRender(); }
+function mrShowSummary(){ mrSaveNote(); mrView = "sum"; mrListOpen = false; mrRender(); }
+function mrToCard(id){
+  mrSaveNote();
+  if(!(data.installments[activeInstallment] || []).some(r => r.id === id)){ jobToast("העובד לא נמצא בפעימה הפתוחה"); return; }
+  const ov = document.getElementById("mrOverlay");
+  if(ov) ov.style.display = "none";
+  mrResume = true;
+  scDrawerOpen(id);
+}
+/* נקרא מ-scDrawerClose: אחרי עריכה בכרטסת חוזרים לישיבה עם הסכומים המעודכנים */
+function mrAfterDrawer(){
+  if(!mrResume) return;
+  mrResume = false;
+  if(scIsClosed(mrInst)) return;
+  mrShow();
+}
+function mrApprove(){
+  const L = mrRows().filter(r => mrRev(r) === "ok" && !r.approved && !scCheckRow(r).miss.length);
+  if(!L.length) return;
+  const sum = L.reduce((s, r) => s + computeStaffTotal(r), 0);
+  openConfirmModal(`לסמן "אושר לתשלום" ל-${L.length} עובדים שאושרו בישיבה, סה״כ ${fmtMoney(sum)}? הסכומים עצמם לא משתנים.`, () => {
+    L.forEach(r => { r.approved = true; });
+    saveInstallments();
+    withScrollPreserved(() => renderStaff());
+    try{ renderPayment(); }catch(e){}
+    mrRender();
+    showToast(`סומנו ${L.length} עובדים כאושר לתשלום`);
+  }, { icon: "check", yesLabel: "אישור", noLabel: "ביטול" });
+}
+function mrReset(){
+  openConfirmModal("לנקות את סימוני הישיבה וההערות של פעימה " + (mrInst + 1) + "? סימוני \"אושר לתשלום\" והסכומים לא משתנים.", () => {
+    mrRows().forEach(r => { delete r.mgrReview; });
+    saveInstallments();
+    mrIdx = 0; mrView = "emp";
+    mrRender();
+  }, { icon: "repeat", yesLabel: "ניקוי", noLabel: "ביטול" });
+}
+function mrOpenFile(){ mrSaveNote(); pfxOpen(mrInst); }
+function mrChip(cls, txt){ return `<span class="mr-chip ${cls}">${escHtml(txt)}</span>`; }
+function mrRender(){
+  const box = document.getElementById("mrBox");
+  if(!box) return;
+  const L = mrRows();
+  if(!L.length){ mrClose(); return; }
+  if(mrIdx >= L.length) mrIdx = L.length - 1;
+  const cnt = { ok: 0, check: 0, skip: 0 };
+  L.forEach(r => { const s = mrRev(r); if(cnt[s] !== undefined) cnt[s]++; });
+  const done = cnt.ok + cnt.check + cnt.skip;
+  const okSum = L.filter(r => mrRev(r) === "ok").reduce((s, r) => s + computeStaffTotal(r), 0);
+  const range = instRangeLabel(mrInst);
+  const pct = n => Math.round(n / L.length * 1000) / 10;
+  const top = `<div class="mr-top">
+    <button type="button" class="mr-x" onclick="mrClose()" aria-label="שמירה ויציאה" title="שמירה ויציאה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="mr-ttl"><b>ישיבת אישור עם המנהל</b><span>פעימה ${mrInst + 1}${range ? " · " + escHtml(range) : ""} · ${L.length} עובדים</span></div>
+    <div class="mr-prog"><div class="mr-prog-l"><b>${done} מתוך ${L.length} נבדקו</b><span>אושר ${fmtMoney(okSum)}</span></div>
+      <div class="mr-bar"><i style="width:${pct(cnt.ok)}%;background:#3f8f5a"></i><i style="width:${pct(cnt.check)}%;background:#e0902f"></i><i style="width:${pct(cnt.skip)}%;background:#b9ad99"></i></div>
+      <div class="mr-prog-c"><span><b class="g">${cnt.ok}</b> מאושרים</span><span><b class="o">${cnt.check}</b> לבדיקה</span><span><b>${L.length - done}</b> ממתינים</span></div></div>
+    <button type="button" class="mr-listbtn" onclick="mrToggleList()" aria-expanded="${mrListOpen}">רשימה</button>
+    <button type="button" class="mr-sumbtn" onclick="mrShowSummary()">סיכום</button>
+  </div>`;
+  const fl = mrFilter === "pending" ? L.map((r, i) => [r, i]).filter(([r]) => !mrRev(r))
+    : mrFilter === "check" ? L.map((r, i) => [r, i]).filter(([r]) => mrRev(r) === "check") : L.map((r, i) => [r, i]);
+  const fb = (f, t, n) => `<button type="button" class="${mrFilter === f ? "on" : ""}" onclick="mrSetFilter('${f}')">${t} ${n}</button>`;
+  const ico = r => { const s = mrRev(r); return s === "ok" ? `<i class="mr-dot ok">✓</i>` : s === "check" ? `<i class="mr-dot ch">?</i>` : s === "skip" ? `<i class="mr-dot sk">–</i>` : `<i class="mr-dot"></i>`; };
+  const list = `<aside class="mr-list${mrListOpen ? " open" : ""}">
+    <div class="mr-fil">${fb("all", "הכול", L.length)}${fb("pending", "ממתינים", L.length - done)}${fb("check", "לבדיקה", cnt.check)}</div>
+    <div class="mr-items">${fl.length ? fl.map(([r, i]) => `<button type="button" class="mr-item${mrView === "emp" && i === mrIdx ? " cur" : ""} s-${mrRev(r) || "none"}" onclick="mrGo(${i})">${ico(r)}<span class="mr-in">${escHtml(r.name)}${mrRev(r) === "check" && mrNoteOf(r) ? `<small>${escHtml(mrNoteOf(r))}</small>` : ""}</span><b>${fmtMoney(computeStaffTotal(r))}</b></button>`).join("") : `<div class="mr-empty">אין עובדים ברשימה הזו</div>`}</div>
+  </aside>`;
+  const main = mrView === "sum" ? mrSummaryHtml(L, cnt, done) : mrEmpHtml(L[mrIdx], L);
+  box.innerHTML = top + `<div class="mr-body">${list}<div class="mr-main">${main}</div></div>`;
+  if(mrView === "emp"){ const m = box.querySelector(".mr-main"); if(m) m.scrollTop = 0; }
+}
+function mrEmpHtml(r, L){
+  const d = payDetail(r, mrInst), ch = payChanges(r, mrInst), chk = scCheckRow(r);
+  const s = mrRev(r);
+  const chips = [];
+  chips.push(chk.miss.length ? mrChip("bad", "חסר: " + chk.miss.join(", ")) : mrChip("ok", "✓ פרטי בנק קיימים"));
+  chips.push(mrChip("", "עובד " + (mrIdx + 1) + " מתוך " + L.length));
+  if(acctStatusOf(r) === "שולם") chips.push(mrChip("ok", "שולם · הסכום נעול"));
+  else if(r.sentAt) chips.push(mrChip("blue", "נשלח למנהל החשבונות"));
+  else if(r.approved) chips.push(mrChip("blue", "כבר מסומן אושר לתשלום"));
+  if(s) chips.push(mrChip(s === "ok" ? "ok" : s === "check" ? "warn" : "", "סומן בישיבה: " + MR_LABEL[s]));
+  let diffChip = "";
+  if(ch.diff !== null) diffChip = `<div class="mr-diff ${ch.diff > 0.005 ? "up" : ch.diff < -0.005 ? "down" : ""}">${ch.diff > 0.005 ? "▲ " : ch.diff < -0.005 ? "▼ " : ""}${escHtml(payDiffText(ch.diff))} מול פעימה ${mrInst} (${fmtMoney(ch.prevTotal)})</div>`;
+  else if(!ch.first) diffChip = `<div class="mr-diff">חדש – לא היה בפעימה ${mrInst}</div>`;
+  const cards = [];
+  d.lines.forEach((l, i) => {
+    const raises = l.raises.map(x => `<div class="mr-raise">העלאה מ${escHtml(x.from)}: ${fmtMoney(x.monthly)} לחודש</div>`).join("");
+    cards.push(`<div class="mr-card t${i % 2}"><div class="mr-card-h"><b>${escHtml(l.role)}</b><b>${fmtMoney(l.base)}</b></div>
+      <div class="mr-card-s">${fmtMoney(l.monthly)} לחודש · ${l.monthsEmpty ? "חודש אחד (שדה החודשים ריק)" : l.monthCount + " חודשים"}${l.start ? " · " + escHtml(l.start) : ""}</div>${raises}</div>`);
+  });
+  d.one.forEach(p => cards.push(`<div class="mr-card t2"><div class="mr-card-h"><b>חד-פעמי</b><b>${fmtMoney(p.amount)}</b></div><div class="mr-card-s">${escHtml(p.desc)}${p.date ? " · " + escHtml(payDateLabel(p.date)) : ""}</div></div>`));
+  d.lines.filter(l => l.deduct > 0.005).forEach(l => cards.push(`<div class="mr-card t3"><div class="mr-card-h"><b>ניכוי ימים חסרים</b><b class="neg">−${fmtMoney(l.deduct)}</b></div><div class="mr-card-s">${l.missing} ימים ב${escHtml(l.role)}</div></div>`));
+  if(!cards.length) cards.push(`<div class="mr-card t2"><div class="mr-card-s">אין תפקידים או תשלומים בכרטסת</div></div>`);
+  const frozenNote = d.mismatch ? `<div class="mr-info warn">הסכום ננעל ברגע התשלום (${fmtMoney(d.total)}). הפירוט למעלה לפי התעריפים של היום ולכן יכול להיות שונה.</div>` : "";
+  const chBox = ch.notes.length ? `<div class="mr-info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.1"/></svg><span><b>מה השתנה${ch.prev ? " מפעימה " + mrInst : ""}:</b> ${ch.notes.map(escHtml).join(" · ")}</span></div>` : "";
+  const rowNote = String(r.notes || "").trim() ? `<div class="mr-info soft"><b>הערה בכרטסת:</b> ${escHtml(r.notes)}</div>` : "";
+  return `<div class="mr-emp">
+    <div class="mr-head"><div class="mr-av">${escHtml(staffInitials(r.name))}</div>
+      <div class="mr-nm"><div class="mr-name">${escHtml(r.name)}</div><div class="mr-chips">${chips.join("")}</div></div>
+      <div class="mr-tot"><small>סה״כ לפעימה</small><b>${fmtMoney(d.total)}</b>${diffChip}</div></div>
+    <div class="mr-cards">${cards.join("")}</div>
+    ${frozenNote}${chBox}${rowNote}
+  </div>
+  <div class="mr-act">
+    <label class="mr-note">הערת המנהל (רשות)<textarea id="mrNote" rows="2" placeholder="למשל: לבדוק מול יומן התורנויות" onchange="mrSaveNote()">${escHtml(mrNoteOf(r))}</textarea></label>
+    <div class="mr-btns">
+      <button type="button" class="mr-ok" onclick="mrMark('ok')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>מאושר · לעובד הבא</button>
+      <div class="mr-row"><button type="button" class="mr-chk" onclick="mrMark('check')">לבדיקה</button><button type="button" class="mr-skip" onclick="mrMark('skip')">דילוג</button></div>
+    </div>
+  </div>
+  <div class="mr-foot"><button type="button" class="mr-lnk" onclick="mrToCard(${r.id})">פתיחת הכרטסת המלאה של העובד</button>
+    <span><button type="button" class="mr-lnk" onclick="mrStep(-1)" ${mrIdx === 0 ? "disabled" : ""}>‹ הקודם</button> · <button type="button" class="mr-lnk" onclick="mrStep(1)">הבא ›</button></span></div>`;
+}
+function mrSummaryHtml(L, cnt, done){
+  const sumOf = A => A.reduce((s, r) => s + computeStaffTotal(r), 0);
+  const okL = L.filter(r => mrRev(r) === "ok"), chL = L.filter(r => mrRev(r) === "check"), skL = L.filter(r => mrRev(r) === "skip");
+  const pending = L.length - done;
+  const total = sumOf(L), prevT = payInstPrevTotal(mrInst);
+  const toApprove = okL.filter(r => !r.approved && !scCheckRow(r).miss.length);
+  const okMissing = okL.filter(r => !r.approved && scCheckRow(r).miss.length);
+  const approvedCheck = chL.filter(r => r.approved);
+  const item = r => `<div class="mr-si"><span><b>${escHtml(r.name)}</b> · ${fmtMoney(computeStaffTotal(r))}${r.approved ? ` <em>(כבר מסומן אושר לתשלום)</em>` : ""}<small>${mrNoteOf(r) ? "״" + escHtml(mrNoteOf(r)) + "״" : "ללא הערה"}</small></span><button type="button" onclick="mrToCard(${r.id})">לכרטסת</button></div>`;
+  let h = `<div class="mr-emp mr-sum">
+    <div class="mr-head"><div class="mr-av ok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="mr-nm"><div class="mr-name">סיכום הישיבה · פעימה ${mrInst + 1}</div><div class="mr-sub">${pending ? `נבדקו ${done} מתוך ${L.length} – נשארו ${pending}` : `עברתם על כל ${L.length} העובדים`}</div></div></div>
+    <div class="mr-stats">
+      <div class="g"><small>מאושרים</small><b>${cnt.ok}</b><span>${fmtMoney(sumOf(okL))}</span></div>
+      <div class="o"><small>לבדיקה</small><b>${cnt.check}</b><span>${fmtMoney(sumOf(chL))}</span></div>
+      <div><small>דולגו</small><b>${cnt.skip}</b><span>${fmtMoney(sumOf(skL))}</span></div>
+      <div><small>ממתינים</small><b>${pending}</b><span>${fmtMoney(sumOf(L.filter(r => !mrRev(r))))}</span></div>
+    </div>
+    <div class="mr-sub">סה״כ הפעימה ${fmtMoney(total)}${prevT !== null ? ` · שינוי מפעימה ${mrInst}: <b>${escHtml(payDiffText(total - prevT))}</b>` : ""}</div>`;
+  if(chL.length) h += `<div class="mr-sl"><b>נשארו לבדיקה</b>${chL.map(item).join("")}</div>`;
+  if(approvedCheck.length) h += `<div class="mr-info warn">${approvedCheck.length === 1 ? "עובד אחד שסומן" : approvedCheck.length + " עובדים שסומנו"} לבדיקה כבר מסומנים "אושר לתשלום". אם צריך לעצור את התשלום – מורידים את הסימון בכרטסת.</div>`;
+  if(okMissing.length) h += `<div class="mr-sl"><b>אושרו בישיבה אבל חסרים פרטים (יאושרו לתשלום אחרי השלמה)</b>${okMissing.map(r => `<div class="mr-si"><span><b>${escHtml(r.name)}</b><small>חסר: ${escHtml(scCheckRow(r).miss.join(", "))}</small></span><button type="button" onclick="mrToCard(${r.id})">לכרטסת</button></div>`).join("")}</div>`;
+  h += `</div><div class="mr-sacts">`;
+  if(toApprove.length) h += `<button type="button" class="mr-ok blue" onclick="mrApprove()">סימון ${toApprove.length} כ"אושר לתשלום" · ${fmtMoney(sumOf(toApprove))}</button>`;
+  else if(okL.length) h += `<div class="mr-done">כל המאושרים בישיבה כבר מסומנים "אושר לתשלום" ✓</div>`;
+  if(pending) h += `<button type="button" class="mr-skip" onclick="mrGo(${L.findIndex(r => !mrRev(r))})">להמשיך לעובדים שנשארו (${pending})</button>`;
+  h += `<div class="mr-row"><button type="button" class="mr-skip" onclick="mrOpenFile()">הפקת קובץ התשלומים</button><button type="button" class="mr-skip" onclick="mrClose()">שמירה ויציאה</button></div>
+    <div class="mr-fine">הסימונים וההערות נשמרים בענן – אפשר לעצור ולהמשיך גם ממכשיר אחר. <button type="button" class="mr-lnk" onclick="mrReset()">ניקוי סימוני הישיבה</button></div></div>`;
+  return h;
+}
+
+/* =================== קובץ תשלומים (PDF / אקסל / טקסט) =================== */
+let pfxInst = 0;
+const PFX_DEF = { mode: "full", who: "all", rates: true, raises: true, one: true, ded: true, cmp: true, status: true, bank: false, sign: false };
+function pfxOpts(){
+  const p = data.uiPrefs || (data.uiPrefs = {});
+  return Object.assign({}, PFX_DEF, p.payFile || {});
+}
+function pfxSetOpt(k, v){
+  const p = data.uiPrefs || (data.uiPrefs = {});
+  p.payFile = Object.assign({}, pfxOpts(), { [k]: v });
+  saveUiPrefs();
+  pfxRenderModal();
+}
+function pfxOpen(instIdx){
+  pfxInst = (typeof instIdx === "number") ? instIdx : activeInstallment;
+  document.getElementById("pfxModal").style.display = "flex";
+  pfxRenderModal();
+}
+function pfxClose(){ document.getElementById("pfxModal").style.display = "none"; }
+function pfxRows(o){
+  const L = scRowsOf(pfxInst);
+  if(o.who === "approved") return L.filter(r => r.approved || acctStatusOf(r) === "שולם");
+  if(o.who === "check") return L.filter(r => mrRev(r) === "check");
+  return L;
+}
+function pfxRenderModal(){
+  const L = scRowsOf(pfxInst);
+  if(pfxOpts().who === "check" && !L.some(r => mrRev(r) === "check")){ const p = data.uiPrefs || (data.uiPrefs = {}); p.payFile = Object.assign({}, pfxOpts(), { who: "all" }); }
+  const o = pfxOpts();
+  const range = instRangeLabel(pfxInst);
+  const sub = document.getElementById("pfxSub");
+  if(sub) sub.textContent = `פעימה ${pfxInst + 1}${range ? " · " + range : ""} · ${L.length} עובדים · ${fmtMoney(L.reduce((s, r) => s + computeStaffTotal(r), 0))}`;
+  const seg = (k, v, t) => `<button type="button" class="${o[k] === v ? "on" : ""}" aria-pressed="${o[k] === v}" onclick="pfxSetOpt('${k}','${v}')">${t}</button>`;
+  const nAp = L.filter(r => r.approved || acctStatusOf(r) === "שולם").length, nCh = L.filter(r => mrRev(r) === "check").length;
+  document.getElementById("pfxMode").innerHTML = seg("mode", "summary", "סיכום בלבד") + seg("mode", "full", "סיכום + פירוט לכל עובד");
+  document.getElementById("pfxWho").innerHTML = seg("who", "all", "כל העובדים · " + L.length) + seg("who", "approved", "רק מאושרים · " + nAp) + (nCh ? seg("who", "check", "רק לבדיקה · " + nCh) : "");
+  const ck = (k, t) => `<label class="pfx-ck"><input type="checkbox" ${o[k] ? "checked" : ""} onchange="pfxSetOpt('${k}', this.checked)">${t}</label>`;
+  document.getElementById("pfxShow").innerHTML = ck("rates", "תעריף וחודשים לכל תפקיד") + ck("raises", "העלאות שכר") + ck("one", "תשלומים חד-פעמיים")
+    + ck("ded", "ניכויים") + (pfxInst > 0 ? ck("cmp", "השוואה לפעימה הקודמת") : "") + ck("status", "סטטוס והערות") + ck("bank", "פרטי בנק") + ck("sign", "שורות חתימה בסוף");
+}
+function pfxTitle(){
+  const range = instRangeLabel(pfxInst);
+  return `פעימה ${pfxInst + 1}${range ? " · " + range : ""}`;
+}
+function pfxNotesOf(r){
+  return [mrNoteOf(r) ? "הערת מנהל: " + mrNoteOf(r) : "", String(r.notes || "").trim()].filter(Boolean).join(" · ");
+}
+function pfxCheck(){
+  const o = pfxOpts(), L = pfxRows(o);
+  if(!L.length){ jobToast("אין עובדים לפי הבחירה הזו"); return null; }
+  return { o, L };
+}
+function pfxPrint(){
+  const c = pfxCheck(); if(!c) return;
+  const { o, L } = c;
+  const cmp = o.cmp && pfxInst > 0;
+  const total = L.reduce((s, r) => s + computeStaffTotal(r), 0);
+  const prevT = cmp ? L.reduce((s, r) => { const p = payPrevRow(r, pfxInst); return s + (p ? computeStaffTotal(p) : 0); }, 0) : 0;
+  const nAp = L.filter(r => r.approved || acctStatusOf(r) === "שולם").length;
+  const E = escHtml;
+  const sumHead = `<th>שם</th><th>תפקידים</th><th>חודשים</th><th>סה״כ</th>${cmp ? "<th>שינוי</th>" : ""}${o.status ? "<th>סטטוס</th>" : ""}${o.bank && o.mode === "summary" ? "<th>בנק</th><th>סניף</th><th>חשבון</th><th>בעל החשבון</th>" : ""}`;
+  const sumRows = L.map(r => {
+    const ch = cmp ? payChanges(r, pfxInst) : null, b = acxBankFor("s", r);
+    return `<tr><td><b>${E(r.name)}</b></td><td>${E(payRoleList(r).map(x => String(x.role || "").trim()).filter(Boolean).join(" · ") + ((r.onePayments || []).some(p => (parseFloat(p.amount) || 0) !== 0) ? " · חד-פעמי" : ""))}</td><td>${E(payMonthsLabel(r, pfxInst))}</td><td class="n"><b>${fmtMoney(computeStaffTotal(r))}</b></td>${cmp ? `<td class="${ch.diff > 0.005 ? "up" : ch.diff < -0.005 ? "dn" : ""}">${ch.diff === null ? "חדש" : E(payDiffText(ch.diff))}</td>` : ""}${o.status ? `<td>${E(payStatusText(r))}</td>` : ""}${o.bank && o.mode === "summary" ? `<td>${E(b.bank)}</td><td>${E(b.branch)}</td><td>${E(b.account)}</td><td>${E(b.holder)}</td>` : ""}</tr>`;
+  }).join("");
+  const cols = 4 + (cmp ? 1 : 0) + (o.status ? 1 : 0) + (o.bank && o.mode === "summary" ? 4 : 0);
+  let details = "";
+  if(o.mode === "full"){
+    details = `<h2>פירוט לפי עובד</h2>` + L.map(r => {
+      const d = payDetail(r, pfxInst), ch = cmp ? payChanges(r, pfxInst) : null, b = acxBankFor("s", r);
+      const rows = [];
+      d.lines.forEach(l => rows.push(`<tr><td>${E(l.role)}${l.start ? ` <small>(${E(l.start)})</small>` : ""}${o.raises ? l.raises.map(x => `<div class="rs">העלאה מ${E(x.from)}: ${fmtMoney(x.monthly)}</div>`).join("") : ""}</td>${o.rates ? `<td>${fmtMoney(l.monthly)}</td><td>${l.monthsEmpty ? "1" : l.monthCount}</td>` : ""}<td class="n">${fmtMoney(l.base)}</td></tr>`));
+      if(o.one) d.one.forEach(p => rows.push(`<tr><td>חד-פעמי: ${E(p.desc)}${p.date ? ` (${E(payDateLabel(p.date))})` : ""}</td>${o.rates ? "<td>—</td><td>—</td>" : ""}<td class="n">${fmtMoney(p.amount)}</td></tr>`));
+      if(o.ded) d.lines.filter(l => l.deduct > 0.005).forEach(l => rows.push(`<tr><td>ניכוי: ${l.missing} ימים חסרים (${E(l.role)})</td>${o.rates ? "<td>—</td><td>—</td>" : ""}<td class="n dn">−${fmtMoney(l.deduct)}</td></tr>`));
+      const extra = [];
+      if(d.mismatch) extra.push("הסכום ננעל ברגע התשלום");
+      if(cmp) extra.push(ch.prev ? `שינוי מפעימה ${pfxInst} (${fmtMoney(ch.prevTotal)}): ${payDiffText(ch.diff)}${ch.notes.length ? " – " + ch.notes.join(" · ") : ""}` : `לא היה בפעימה ${pfxInst}`);
+      if(o.status){ extra.push("סטטוס: " + payStatusText(r)); const n = pfxNotesOf(r); if(n) extra.push(n); }
+      if(o.bank) extra.push(b.account ? `בנק ${b.bank} · סניף ${b.branch} · חשבון ${b.account}${b.holder ? " · " + b.holder : ""}` : "פרטי בנק: חסרים");
+      return `<div class="emp"><div class="eh"><b>${E(r.name)}</b><span class="et">${fmtMoney(d.total)}</span></div>
+        <table><thead><tr><th>תפקיד / תשלום</th>${o.rates ? "<th>תעריף חודשי</th><th>חודשים</th>" : ""}<th>סכום</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="4">אין תפקידים</td></tr>`}</tbody></table>
+        ${extra.map(x => `<div class="ex">${E(x)}</div>`).join("")}</div>`;
+    }).join("");
+  }
+  const sign = o.sign ? `<div class="sign"><div>הוכן על ידי: ____________ &nbsp; חתימה: ____________ &nbsp; תאריך: ________</div><div>אושר על ידי: ____________ &nbsp; חתימה: ____________ &nbsp; תאריך: ________</div></div>` : "";
+  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>קובץ תשלומים – ${E(pfxTitle())}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+  @page{ size:A4; margin:14mm 12mm; }
+  body{ font-family:Rubik,"Segoe UI",Arial,sans-serif; color:#201e1d; margin:0; font-size:12.5px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .hd{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #2f74d0; padding-bottom:8px; margin-bottom:14px; }
+  h1{ margin:0; font-size:22px; } .hd .s{ color:#645c50; font-size:13px; } .hd .d{ color:#645c50; text-align:left; font-size:12px; }
+  .st{ display:grid; grid-template-columns:repeat(${cmp ? 4 : 3},1fr); gap:8px; margin-bottom:14px; }
+  .st div{ background:#eef3fb; border-radius:10px; padding:8px 10px; } .st small{ display:block; color:#645c50; } .st b{ font-size:18px; }
+  h2{ font-size:15px; margin:18px 0 8px; }
+  table{ width:100%; border-collapse:collapse; }
+  th{ background:#2b2723; color:#fbf7f0; font-weight:600; font-size:11.5px; text-align:right; padding:6px 8px; }
+  td{ padding:6px 8px; border-bottom:1px solid #eadfcd; vertical-align:top; }
+  tbody tr:nth-child(even) td{ background:#faf6ef; }
+  tr{ page-break-inside:avoid; } td.n{ white-space:nowrap; } .up{ color:#1f7a5c; } .dn{ color:#8c491a; }
+  .tot td{ background:#eef3fb !important; font-weight:700; font-size:13.5px; }
+  .rs{ font-size:11px; color:#1f7a5c; } small{ color:#645c50; }
+  .emp{ border:1px solid #eadfcd; border-radius:10px; padding:10px 12px; margin-bottom:10px; page-break-inside:avoid; }
+  .eh{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; } .eh b{ font-size:14.5px; } .et{ font-size:15px; font-weight:800; color:#2f74d0; }
+  .ex{ color:#645c50; font-size:11.5px; margin-top:4px; }
+  .sign{ margin-top:28px; display:flex; flex-direction:column; gap:22px; font-size:13px; page-break-inside:avoid; }
+  </style></head><body>
+  <div class="hd"><div><h1>קובץ תשלומים – צוות ותורנים</h1><div class="s">${E(pfxTitle())}${o.who === "approved" ? " · מאושרים בלבד" : o.who === "check" ? " · לבדיקה בלבד" : ""}</div></div><div class="d">הופק: ${new Date().toLocaleDateString("he-IL")}</div></div>
+  <div class="st"><div><small>עובדים</small><b>${L.length}</b></div><div><small>סה״כ</small><b>${fmtMoney(total)}</b></div><div><small>אושרו לתשלום</small><b>${nAp}</b></div>${cmp ? `<div><small>שינוי מפעימה ${pfxInst}</small><b>${E(payDiffText(total - prevT))}</b></div>` : ""}</div>
+  <h2 style="margin-top:0">סיכום</h2>
+  <table><thead><tr>${sumHead}</tr></thead><tbody>${sumRows}<tr class="tot"><td colspan="3">סה״כ</td><td class="n">${fmtMoney(total)}</td>${cols > 4 ? `<td colspan="${cols - 4}"></td>` : ""}</tr></tbody></table>
+  ${details}${sign}
+  </body></html>`;
   const w = window.open("", "_blank");
+  if(!w){ jobToast("הדפדפן חסם את החלון – יש לאשר חלונות קופצים ולנסות שוב", 5000); return; }
   w.document.write(html);
   w.document.close();
-  setTimeout(() => w.print(), 400);
+  setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 700);
 }
-function copyStaffRosterText(){
-  const showRate = document.getElementById("staffRosterShowRate").checked;
-  const list = getRosterList();
-  if(list.length===0){ alert("אין תורנים עם שם ותפקיד מוגדרים בפעימה הנוכחית."); return; }
-  let text = `דוח תורנים ותפקידים — פעימה ${activeInstallment+1}\n${new Date().toLocaleDateString("he-IL")}\n\n`;
-  list.forEach(r => {
-    text += `${r.name} — ${r.role}` + (showRate ? ` — ${fmtMoney(r.monthly)}` : "") + "\n";
+async function pfxXlsx(){
+  const c = pfxCheck(); if(!c) return;
+  const { o, L } = c;
+  const cmp = o.cmp && pfxInst > 0;
+  const btn = document.getElementById("pfxXlsxBtn");
+  if(btn) btn.disabled = true;
+  try{ await loadStaffXLSX(); }
+  catch(e){ if(btn) btn.disabled = false; jobToast("לא הצלחתי לטעון את רכיב האקסל · בדוק את החיבור לאינטרנט", 5000); return; }
+  try{
+    const money = (ws, r0, rEnd, cols) => { for(let i = r0; i < rEnd; i++) cols.forEach(cIdx => { const cell = ws[XLSX.utils.encode_cell({ r: i, c: cIdx })]; if(cell && typeof cell.v === "number") cell.z = "#,##0.##"; }); };
+    const r2 = n => Math.round((n || 0) * 100) / 100;
+    const head = ["שם", "תפקידים", "חודשים", "סה״כ לפעימה"].concat(cmp ? ["שינוי מפעימה " + pfxInst] : []).concat(o.status ? ["סטטוס", "הערות"] : []).concat(o.bank ? ["בנק", "סניף", "מספר חשבון", "בעל החשבון"] : []);
+    const aoa = [["קובץ תשלומים – צוות ותורנים · " + pfxTitle()], ["תאריך הפקה: " + new Date().toLocaleDateString("he-IL")], [], head];
+    let total = 0;
+    L.forEach(r => {
+      const t = computeStaffTotal(r); total += t;
+      const ch = cmp ? payChanges(r, pfxInst) : null, b = acxBankFor("s", r);
+      aoa.push([r.name, payRoleList(r).map(x => String(x.role || "").trim()).filter(Boolean).join(" · "), payMonthsLabel(r, pfxInst), r2(t)]
+        .concat(cmp ? [ch.diff === null ? "חדש" : r2(ch.diff)] : [])
+        .concat(o.status ? [payStatusText(r), pfxNotesOf(r)] : [])
+        .concat(o.bank ? [b.bank, b.branch, b.account, b.holder] : []));
+    });
+    aoa.push(["סה״כ", "", "", r2(total)]);
+    const ws1 = XLSX.utils.aoa_to_sheet(aoa);
+    ws1["!cols"] = head.map((h, i) => ({ wch: i === 1 ? 34 : i === 0 ? 20 : (o.status && h === "הערות") ? 34 : 14 }));
+    money(ws1, 4, aoa.length, cmp ? [3, 4] : [3]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws1, "סיכום");
+    if(o.mode === "full"){
+      const h2 = ["שם", "סוג", "תפקיד / תיאור"].concat(o.rates ? ["תעריף חודשי", "חודשים"] : []).concat(["סכום", "סה״כ לעובד"]);
+      const a2 = [["פירוט תשלומים · " + pfxTitle()], [], h2];
+      L.forEach(r => {
+        const d = payDetail(r, pfxInst);
+        const out = [];
+        d.lines.forEach(l => out.push(["תפקיד", l.role + (l.start ? " (" + l.start + ")" : "") + (o.raises && l.raises.length ? " – העלאה " + l.raises.map(x => "מ" + x.from + ": " + fmtMoney(x.monthly)).join(", ") : "")].concat(o.rates ? [r2(l.monthly), l.monthsEmpty ? 1 : l.monthCount] : []).concat([r2(l.base)])));
+        if(o.one) d.one.forEach(p => out.push(["חד-פעמי", p.desc + (p.date ? " " + payDateLabel(p.date) : "")].concat(o.rates ? ["", ""] : []).concat([r2(p.amount)])));
+        if(o.ded) d.lines.filter(l => l.deduct > 0.005).forEach(l => out.push(["ניכוי", l.missing + " ימים חסרים – " + l.role].concat(o.rates ? ["", ""] : []).concat([-r2(l.deduct)])));
+        if(!out.length) out.push(["", ""].concat(o.rates ? ["", ""] : []).concat([""]));
+        out.forEach((x, i) => a2.push([i === 0 ? r.name : ""].concat(x).concat([i === 0 ? r2(d.total) : ""])));
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(a2);
+      ws2["!cols"] = h2.map((h, i) => ({ wch: i === 2 ? 40 : i === 0 ? 20 : 13 }));
+      money(ws2, 3, a2.length, o.rates ? [3, 5, 6] : [3, 4]);
+      XLSX.utils.book_append_sheet(wb, ws2, "פירוט");
+    }
+    wb.Workbook = { Views: [{ RTL: true }] };
+    const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `קובץ תשלומים - פעימה ${pfxInst + 1} - ${new Date().toISOString().slice(0, 10)}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }catch(e){
+    console.error(e);
+    jobToast("לא הצלחתי ליצור את קובץ האקסל", 5000);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+function pfxCopy(){
+  const c = pfxCheck(); if(!c) return;
+  const { o, L } = c;
+  let total = 0;
+  let text = `קובץ תשלומים – ${pfxTitle()}\n${new Date().toLocaleDateString("he-IL")}\n\n`;
+  L.forEach(r => {
+    const t = computeStaffTotal(r); total += t;
+    const roles = payRoleList(r).map(x => String(x.role || "").trim()).filter(Boolean).join(", ");
+    text += `${r.name}${roles ? " – " + roles : ""} – ${fmtMoney(t)}${o.status ? " (" + payStatusText(r) + ")" : ""}\n`;
   });
-  navigator.clipboard.writeText(text)
-    .then(() => alert("הטקסט הועתק, אפשר להדביק בוואטסאפ/אימייל"))
-    .catch(() => alert("לא ניתן להעתיק אוטומטית, יש להעתיק ידנית:\n\n" + text));
+  text += `\nסה״כ: ${fmtMoney(total)} · ${L.length} עובדים`;
+  const ok = () => showToast("הטקסט הועתק – אפשר להדביק בוואטסאפ או במייל");
+  const fallback = () => {
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.cssText = "position:fixed;opacity:0;top:0;right:0";
+      document.body.appendChild(ta); ta.select();
+      const done = document.execCommand("copy"); ta.remove();
+      if(done) ok(); else jobToast("לא ניתן להעתיק אוטומטית במכשיר הזה", 5000);
+    }catch(e){ jobToast("לא ניתן להעתיק אוטומטית במכשיר הזה", 5000); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fallback);
+  else fallback();
 }
 
 /* ---------- STAFF EMPLOYEE PAYMENT REPORT (single employee, PDF) ---------- */
@@ -14757,15 +15319,7 @@ function saveRoleCatalog(){
   withScrollPreserved(() => renderStaff());
 }
 
-/* ---------- חלון דוח שמות וסכומים (PDF / אקסל / טקסט) ---------- */
-function openRosterExportModal(){
-  const sub = document.getElementById("rosterExportSub");
-  if(sub){ const range = instRangeLabel(activeInstallment); sub.textContent = `כל העובדים בפעימה ${activeInstallment+1}${range ? " (" + range + ")" : ""} עם התפקידים`; }
-  document.getElementById("rosterExportModal").style.display = "flex";
-}
-function closeRosterExportModal(){
-  document.getElementById("rosterExportModal").style.display = "none";
-}
+/* טעינת רכיב האקסל (משמש את קובץ התשלומים ואת שאר הייצואים לאקסל) */
 let staffXlsxLoading = null;
 function loadStaffXLSX(){
   if(window.XLSX) return Promise.resolve();
@@ -14777,51 +15331,6 @@ function loadStaffXLSX(){
     document.head.appendChild(sc);
   });
 }
-async function downloadStaffRosterXLSX(){
-  const showRate = document.getElementById("staffRosterShowRate").checked;
-  const list = getRosterList();
-  if(list.length===0){ alert("אין תורנים עם שם ותפקיד מוגדרים בפעימה הנוכחית."); return; }
-  const btn = document.getElementById("rosterXlsxBtn");
-  if(btn) btn.disabled = true;
-  try{ await loadStaffXLSX(); }
-  catch(e){ if(btn) btn.disabled = false; alert("לא הצלחתי לטעון את רכיב האקסל. בדוק חיבור לאינטרנט ונסה שוב."); return; }
-  try{
-    const range = instRangeLabel(activeInstallment);
-    const head = ["שם", "תפקיד / תורנות"].concat(showRate ? ["תעריף חודשי (₪)"] : []);
-    const aoa = [
-      ["דוח תורנים ותפקידים — פעימה " + (activeInstallment+1) + (range ? " (" + range + ")" : "")],
-      ["תאריך הפקה: " + new Date().toLocaleDateString("he-IL")],
-      [],
-      head
-    ];
-    list.forEach(r => aoa.push([r.name, r.role || ""].concat(showRate ? [parseFloat(r.monthly) || 0] : [])));
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!cols"] = [{wch: 24}, {wch: 28}].concat(showRate ? [{wch: 16}] : []);
-    if(showRate){
-      for(let i = 4; i < aoa.length; i++){
-        const cell = ws[XLSX.utils.encode_cell({r: i, c: 2})];
-        if(cell) cell.z = "#,##0";
-      }
-    }
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "פעימה " + (activeInstallment+1));
-    wb.Workbook = {Views: [{RTL: true}]};
-    const buf = XLSX.write(wb, {bookType: "xlsx", type: "array"});
-    const blob = new Blob([buf], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `דוח תורנים - פעימה ${activeInstallment+1} - ${new Date().toISOString().slice(0,10)}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  }catch(e){
-    console.error(e);
-    alert("לא הצלחתי ליצור את קובץ האקסל.");
-  }finally{
-    if(btn) btn.disabled = false;
-  }
-}
-
 /* ---------- CONTACTS: אנשי קשר וספקים (גרסה חדשה — כרטיסים, חיוג מהיר, כרטיס 360°) ---------- */
 const CT_ICO = {
   call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
