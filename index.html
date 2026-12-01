@@ -3734,7 +3734,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261154; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261155; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21897,6 +21897,40 @@ html.cm-open .sp-toast.spx{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .spx .ag-busy{display:flex;align-items:center;gap:8px;color:var(--sp-soft);font-size:13.5px;align-self:flex-end}
 .spx .sp-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--sp-chip);border-top-color:#0e9a9a;animation:spspin .8s linear infinite;display:inline-block}
 @keyframes spspin{to{transform:rotate(360deg)}}
+/* ארוחות שלמות – דצמבר 2026 */
+.spx .setc .dc-stats{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.spx .set-list{display:flex;flex-direction:column;gap:6px}
+.spx .set-r{display:flex;align-items:flex-start;gap:9px;background:#fff;border-radius:12px;padding:7px 9px}
+.spx .set-r .plate{width:30px;height:30px;flex:none}.spx .set-r .plate svg{width:17px;height:17px}
+.spx .set-r b{font-size:14.5px;display:block;padding-top:4px}
+.spx .set-r .md-sides{margin-top:4px}
+.spx .set-act{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}.spx .set-act .sb{flex:1 1 120px;justify-content:center}
+.spx .set-empty{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.spx .set-empty .grow{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.spx .set-empty .se-ic{width:56px;height:56px;border-radius:18px;background:#fff0d4;color:#b86e00;display:flex;align-items:center;justify-content:center;flex:none}
+.spx .set-empty .se-ic svg{width:28px;height:28px}
+.spx .mse-g{background:#fff;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent;transition:border-color .15s}
+.spx .mse-g.on{border-color:#18864c;background:#f6fbef}
+.spx .mse-r{display:flex;align-items:center;gap:9px}
+.spx .mse-r .plate{width:32px;height:32px;flex:none}.spx .mse-r .plate svg{width:18px;height:18px}
+.spx .mse-r b{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.spx .mse-g .md-sides{padding-inline-start:41px}
+.spx .md-add[aria-pressed="true"]{background:#18864c;color:#fff;border-color:#18864c}
+.spx .mse-empty{border:1.5px dashed var(--sp-line);border-radius:14px;padding:14px;color:var(--sp-soft);font-size:14px;text-align:center}
+.spx .mse-add .dr-sl{max-height:380px}
+.spx .dr-opt .plate{width:28px;height:28px;flex:none}.spx .dr-opt .plate svg{width:16px;height:16px}
+.spx .si-prev{display:flex;flex-direction:column;gap:4px;background:var(--sp-bg);border-radius:14px;padding:8px 10px}
+.spx .si-r{display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px}
+.spx .si-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.spx .wo-list{display:flex;flex-direction:column;gap:4px}
+.spx .wo-it{display:flex;align-items:center;gap:10px;min-height:48px;border:1.5px solid var(--sp-line);border-radius:14px;background:#fff;padding:0 12px;text-align:right;font:inherit;font-size:14.5px;cursor:pointer;color:var(--sp-ink)}
+.spx .wo-it[aria-checked="true"]{border-color:#0e9a9a;background:#e1f4f4}
+.spx .wo-it[aria-checked="true"] .dr-box{background:#0e9a9a;border-color:#0e9a9a}
+.spx .wo-it.off[aria-checked="true"]{border-color:#c0392b;background:#fde3e1}.spx .wo-it.off[aria-checked="true"] .dr-box{background:#c0392b;border-color:#c0392b}
+.spx .cw-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sp-bg);border-radius:14px;padding:10px 12px;font-size:15px}
+.spx .cw-sum>span[aria-hidden]{color:#0e9a9a;font-weight:700;font-size:18px}
+.spx .chip:disabled{opacity:.4;cursor:default}
+.spx .mchip{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--sp-line);border-radius:999px;padding:3px 10px;font-weight:600;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.spx .modal.drawer.dr-in,.spx .mk .bar i{animation:none}.spx .dcard,.spx .mk,.spx .dday,.spx .scard{transition:none}}
 </style>
 <script>
@@ -23962,17 +23996,23 @@ function calPick(sun){
   MN.week = w; renderMenu();
 }
 /* שינוי ידני לשבוע אחד בלבד (חג, חופשה). לא משנה את הסבב */
+let WO = null;
 function openWeekOver(sun){
-  const o = S.weekOver && S.weekOver[sun]; const auto = cycleWeekOf(sun);
-  const cur = o==='x' ? 'x' : (typeof o==='number' && isActiveWeek(o)) ? String(o) : '';
-  modal(`<div class="mhead"><h2>השבוע <span dir="ltr">${dm(sun)}–${fullDate(addDays(sun,6))}</span></h2>${closeBtn()}</div>
-    <p class="muted">למשל שבוע של חג או חופשה. השינוי חל רק על השבוע הזה, והסבב ממשיך כרגיל אחריו.</p>
-    <label class="f">התפריט בשבוע הזה<select id="sp-wkOver">
-      <option value="">לפי הסבב (${esc(WEEK_LBL(auto))})</option>
-      ${activeWeeks().map(w=>`<option value="${w}" ${cur===String(w)?'selected':''}>${WEEK_LBL(w)}</option>`).join('')}
-      <option value="x" ${cur==='x'?'selected':''}>בלי ארוחות (לא ייכנס לחישוב ההזמנה)</option></select></label>
-    <div class="row"><button class="sb" onclick="with(SP){saveWeekOver('${sun}')}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+  const o = S.weekOver && S.weekOver[sun];
+  WO = {sun, v: o==='x' ? 'x' : (typeof o==='number' && isActiveWeek(o)) ? String(o) : ''};
+  drawWeekOver();
 }
+function drawWeekOver(){
+  if(!WO) return; const sun = WO.sun, auto = cycleWeekOf(sun);
+  const opts = [['', `לפי הסבב · ${WEEK_LBL(auto)}`, 'repeat'], ...activeWeeks().map(w => [String(w), WEEK_LBL(w), '']), ['x', 'בלי ארוחות', 'x']];
+  const n = v => v === 'x' || !v ? '' : `<span class="muted sp-num">${S.menu.filter(m => (m.week||1) === +v).length} ארוחות</span>`;
+  modal(`<div class="mhead"><h2>השבוע <span dir="ltr">${dm(sun)}–${fullDate(addDays(sun,6))}</span></h2>${closeBtn()}</div>
+    <p class="muted" style="margin:0">למשל שבוע של חג או חופשה. השינוי חל רק על השבוע הזה, והסבב ממשיך כרגיל אחריו.</p>
+    <div class="wo-list" role="radiogroup" aria-label="התפריט בשבוע הזה">${opts.map(o => `<button class="wo-it${o[0] === 'x' ? ' off' : ''}" role="radio" aria-checked="${WO.v === o[0]}" onclick="with(SP){woSet('${o[0]}')}"><span class="dr-box">${WO.v === o[0] ? ic('check','sm') : ''}</span><b class="grow">${o[1]}</b>${o[0] === 'x' ? '<span class="muted">לא ייכנס לחישוב ההזמנה</span>' : n(o[0])}</button>`).join('')}</div>
+    <input type="hidden" id="sp-wkOver" value="${esc(WO.v)}">
+    <div class="row"><button class="sb" data-save onclick="with(SP){saveWeekOver('${sun}')}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+}
+function woSet(v){ if(!WO) return; WO.v = v; markDirty(); drawWeekOver(); }
 function saveWeekOver(sun){
   const v = $('#sp-wkOver') ? $('#sp-wkOver').value : '';
   const o = {...(S.weekOver && typeof S.weekOver==='object' ? S.weekOver : {})};
@@ -23981,15 +24021,25 @@ function saveWeekOver(sun){
   toast(!v ? 'השבוע חזר לפי הסבב' : v==='x' ? 'השבוע סומן בלי ארוחות' : `בשבוע הזה יוגש ${WEEK_LBL(+v)}`);
 }
 /* העתקת שבוע: התפריט שהיה בשבוע היעד נשמר בצד ואפשר לשחזר אותו */
+let CW = null;
 function openCopyWeek(){
   const ws = activeWeeks(); const to = MN.week; const from = ws.find(w=>w!==to && S.menu.some(m=>(m.week||1)===w)) || ws.find(w=>w!==to) || ws[0];
-  const opts = sel => ws.map(w=>`<option value="${w}" ${w===sel?'selected':''}>${WEEK_LBL(w)} (${S.menu.filter(m=>(m.week||1)===w).length} ארוחות)</option>`).join('');
-  modal(`<div class="mhead"><h2>העתקת שבוע</h2>${closeBtn()}</div>
-    <label class="f">מתוך<select id="sp-cpFrom">${opts(from)}</select></label>
-    <label class="f">אל<select id="sp-cpTo">${opts(to)}</select></label>
-    <p class="note">כל הארוחות, המנות ומספרי הסועדים יועתקו. אם בשבוע היעד כבר יש תפריט, הוא נשמר בצד ואפשר לשחזר אותו בלחיצה.</p>
-    <div class="row"><button class="sb" onclick="with(SP){doCopyWeek()}">${ic('copy','sm')}העתקה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+  CW = {from, to}; drawCopyWeek();
 }
+function drawCopyWeek(){
+  if(!CW) return; const ws = activeWeeks();
+  const cnt = w => S.menu.filter(m=>(m.week||1)===w).length;
+  const row = (k, lbl) => `<div class="dr-sec"><h3>${lbl}</h3><div class="chips" role="group" aria-label="${lbl}">${ws.map(w => `<button class="chip" aria-pressed="${CW[k]===w}" ${k==='to' && w===CW.from ? 'disabled' : ''} onclick="with(SP){cwSet('${k}',${w})}">${WEEK_LBL(w)} <span class="sp-num">· ${cnt(w)}</span></button>`).join('')}</div></div>`;
+  const same = CW.from === CW.to, tn = cnt(CW.to);
+  modal(`<div class="mhead"><h2>העתקת שבוע</h2>${closeBtn()}</div>
+    ${row('from', 'מתוך')}
+    ${row('to', 'אל')}
+    <div class="cw-sum"><b>${WEEK_LBL(CW.from)}</b><span aria-hidden="true">←</span><b>${WEEK_LBL(CW.to)}</b><span class="muted grow">${same ? 'בחר שני שבועות שונים' : !cnt(CW.from) ? `${WEEK_LBL(CW.from)} ריק – אין מה להעתיק` : `${cnt(CW.from)} ארוחות יועתקו`}</span></div>
+    ${!same && tn ? `<p class="note" style="margin:0">ב${WEEK_LBL(CW.to)} יש כבר ${tn} ארוחות. הן נשמרות בצד ואפשר לשחזר אותן בלחיצה.</p>` : '<p class="muted" style="margin:0">כל הארוחות, המנות ומספרי הסועדים יועתקו.</p>'}
+    <input type="hidden" id="sp-cpFrom" value="${CW.from}"><input type="hidden" id="sp-cpTo" value="${CW.to}">
+    <div class="row"><button class="sb" ${same || !cnt(CW.from) ? 'disabled' : ''} onclick="with(SP){doCopyWeek()}">${ic('copy','sm')}העתקה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+}
+function cwSet(k, w){ if(!CW) return; CW[k] = w; if(k === 'from' && CW.to === w){ const o = activeWeeks().find(x => x !== w); if(o) CW.to = o; } drawCopyWeek(); }
 function stashWeek(w){
   const old = S.menu.filter(m=>(m.week||1)===w); if(!old.length) return;
   S.menuPrev = [...(Array.isArray(S.menuPrev) ? S.menuPrev : []), {id:uid(), week:w, date:today(), meals: old.map(m=>({...m, dishes:[...m.dishes]}))}].slice(-20);
@@ -24057,46 +24107,139 @@ function dishGroupHtml(m, g){
   const sides = g.sides.map(id=>S.dishes.find(x=>x.id===id)).filter(Boolean);
   return `<span class="dish-grp">${favChip(d, m.id)}${sides.length?'<span class="sd-sep">·</span>':''}${sides.map(x=>`<span class="side-chip">${esc(x.name)}<button aria-label="הסרת התוספת ${esc(x.name)}" onclick="with(SP){mealDish('${m.id}','${x.id}',false)}">${ic('x','sm')}</button></span>`).join('')}<button class="side-add" onclick="with(SP){openSidePick('${m.id}','${d.id}')}">+ תוספת</button></span>`;
 }
+function setCardHtml(x, pm){
+  const L = setLook(x.meal), ds = setDishes(x), groups = setGroups(x);
+  const cost = pm ? ds.reduce((s, d) => s + dishCost1(d, pm), 0) : 0;
+  const nMain = ds.filter(d => !d.side).length, nSide = ds.length - nMain;
+  const noQ = pm ? ds.filter(d => dishNoQty(d, pm)).length : 0;
+  const menu = typeof umMenu === 'function' ? umMenu([
+    {label:'עריכה', icon:'edit', attrs:`onclick="with(SP){openSet('${x.id}')}"`},
+    {label:'הכנסה לתפריט', icon:'calendar', attrs:`onclick="with(SP){openSetInsert('${x.id}')}"`},
+    {label:'שכפול', icon:'copy', attrs:`onclick="with(SP){openSet(null,{from:'${x.id}'})}"`},
+    {label:'מחיקה', icon:'trash', danger:true, attrs:`onclick="with(SP){askDelSet('${x.id}')}"`}
+  ], {label:`פעולות על ${x.name}`}) : '';
+  return `<article class="dcard setc">
+    <div class="dc-h" style="background:${L.tint}">
+      <span class="plate lg" style="background:#fff;color:${L.ac}" aria-hidden="true"><svg viewBox="0 0 24 24">${L.svg}</svg></span>
+      <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${L.ac}">★ ${esc(x.meal)}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div>${menu}
+    </div>
+    <div class="dc-b">
+      <div class="dc-stats">${pm ? `<div><span>לסועד</span><b>${cost ? money(cost) : '—'}</b></div>` : ''}<div><span>מנות</span><b>${nMain}</b></div><div><span>תוספות</span><b>${nSide}</b></div></div>
+      <div class="set-list">${groups.map(g => { const d = S.dishes.find(y => y.id === g.main); if(!d) return '';
+        const sides = g.sides.map(id => S.dishes.find(y => y.id === id)).filter(Boolean);
+        return `<div class="set-r">${PLATE(dCat(d))}<div class="grow" style="min-width:0"><b>${esc(d.name)}</b>${sides.length ? `<div class="md-sides">${sides.map(s => `<span class="spill" style="padding-left:9px">${esc(s.name)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('') || '<span class="muted">אין מנות בארוחה</span>'}</div>
+      ${noQ ? `<div class="row"><span class="tag a">${ic('alert','sm')}${noQ} בלי כמויות או מחיר</span></div>` : ''}
+      <div class="set-act"><button class="sb sm" onclick="with(SP){openSetInsert('${x.id}')}">${ic('cal','sm')}הכנסה לתפריט</button><button class="sb sb-soft sm" onclick="with(SP){openSet('${x.id}')}">${ic('edit','sm')}עריכה</button></div>
+    </div>
+  </article>`;
+}
+let sQT = null;
+function sSearch(v){ MN.sq = v; clearTimeout(sQT); sQT = setTimeout(() => { renderMenu(); const e = $('#sp-sQ'); if(e){ e.focus(); const n = e.value.length; try{ e.setSelectionRange(n, n); }catch(_){} } }, 180); }
+function menuSets(){
+  const pm = productMap(), all = mealSets();
+  const toks = String(MN.sq||'').trim().split(/\s+/).filter(Boolean);
+  const f = MN.sFil || 'all';
+  const inF = x => f === 'all' ? true : f === 'שבת' ? MEALS_SHABBAT.includes(x.meal) : x.meal === f;
+  const cost = x => setDishes(x).reduce((s, d) => s + dishCost1(d, pm), 0);
+  let list = all.filter(inF).filter(x => toks.every(t => String(x.name).includes(t) || setDishes(x).some(d => String(d.name).includes(t))));
+  const s = MN.sSort || 'meal';
+  if(s === 'az') list.sort(byName);
+  else if(s === 'cost') list.sort((a, b) => cost(b) - cost(a) || byName(a, b));
+  else list.sort((a, b) => mealOrder(a.meal) - mealOrder(b.meal) || byName(a, b));
+  const chips = [['all', `הכל · ${all.length}`], ...MEALS_WEEK.map(n => [n, `${n} · ${all.filter(x => x.meal === n).length}`]), ['שבת', `שבת · ${all.filter(x => MEALS_SHABBAT.includes(x.meal)).length}`]].filter(c => c[0] === 'all' || c[0] === f || !/ · 0$/.test(c[1]));
+  let body;
+  if(!all.length) body = `<div class="sp-card set-empty">
+      <span class="se-ic">${ic('star')}</span>
+      <div class="grow"><h3 style="margin:0">עוד אין ארוחות שלמות</h3>
+        <span class="muted">ארוחה שלמה היא כמה מנות ותוספות יחד – למשל ארוחת בוקר קבועה. בונים אותה פעם אחת, ומכניסים אותה לתפריט בלחיצה, גם לכמה ימים בבת אחת.</span>
+        <span class="muted">אפשר גם לשמור ארוחה קיימת: בתפריט, בכרטיס הארוחה ← "שמירה כארוחה שלמה".</span></div>
+      <button class="sb" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה חדשה</button></div>`;
+  else if(!list.length) body = `<div class="sp-card sp-empty">לא נמצא. נסה חיפוש אחר או "הכל".</div>`;
+  else body = `<div class="dgrid">${list.map(x => setCardHtml(x, pm)).join('')}</div>`;
+  return `<div class="sp-card dtool">
+    <div class="row1">
+      <div class="search">${ic('search','sm')}<input id="sp-sQ" placeholder="חיפוש ארוחה או מנה שבתוכה" value="${esc(MN.sq||'')}" oninput="with(SP){sSearch(this.value)}" autocomplete="off" enterkeyhint="search"></div>
+      <label class="row" style="gap:6px;flex-wrap:nowrap"><span class="muted">סידור</span><select aria-label="סידור" style="width:auto" onchange="with(SP){MN.sSort=this.value;renderMenu()}">${[['meal','לפי ארוחה'], ['az','א׳–ב׳'], ['cost','עלות לסועד']].map(o => `<option value="${o[0]}" ${s === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+      <button class="sb sm" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה</button>
+    </div>
+    ${all.length ? `<div class="chips">${chips.map(c => `<button class="chip" aria-pressed="${f === c[0]}" onclick="with(SP){MN.sFil='${c[0]}';renderMenu()}">${c[1]}</button>`).join('')}</div>` : ''}
+    <span class="muted" style="font-size:12.5px">כמה מנות ותוספות יחד שנכנסות לארוחה בלחיצה אחת – מכאן ("הכנסה לתפריט", גם לכמה ימים), או מ"+ מנה" בכרטיס ארוחה בתפריט.</span>
+  </div>
+  <div class="dlist">${body}</div>`;
+}
+
+/* ---- תוספות למנה בארוחה מסוימת – חלון צד (דצמבר 2026). תוספות חדשות נוצרות רק בשמירה ---- */
 let SPK = null;
 function openSidePick(mid, did){
   const m = S.menu.find(x=>x.id===mid), d = S.dishes.find(x=>x.id===did); if(!m || !d) return;
   const cur = (mealGroups(m).find(g=>g.main===did)||{sides:[]}).sides;
-  SPK = {mid, did, sel:[...cur], always:false};
+  SPK = {mid, did, sel:[...cur], always:false, q:'', newSides:[]};
   drawSidePick();
 }
+const spkName = id => (S.dishes.find(x => x.id === id) || (SPK ? SPK.newSides.find(x => x.id === id) : null) || {}).name || '';
 function drawSidePick(){
-  const m = S.menu.find(x=>x.id===SPK.mid), d = S.dishes.find(x=>x.id===SPK.did); if(!m || !d){ closeModal(); return; }
-  const others = mealGroups(m).filter(g=>g.main!==d.id).map(g=>g.main);
-  const pool = S.dishes.filter(x => x.id!==d.id && !others.includes(x.id));
-  const sides = pool.filter(x=>x.side).sort(byName), rest = pool.filter(x=>!x.side).sort(byName);
-  const btn = x => `<button aria-pressed="${SPK.sel.includes(x.id)}" onclick="with(SP){spkToggle('${x.id}')}">${esc(x.name)}</button>`;
-  modal(`<div class="mhead"><h2>תוספות ל${esc(d.name)}</h2>${closeBtn()}</div>
-    <p class="muted">${esc(m.meal)} · ${m.day===6?'שבת':DAYS[m.day]}. מסמנים את התוספות שמוגשות עם המנה.</p>
-    ${sides.length ? `<div class="side-pick">${sides.map(btn).join('')}</div>` : '<span class="muted">עוד אין תוספות. אפשר ליצור כאן למטה.</span>'}
-    ${rest.length ? `<details><summary class="muted" style="cursor:pointer">מנה אחרת כתוספת</summary><div class="side-pick" style="margin-top:6px">${rest.map(btn).join('')}</div></details>` : ''}
-    <div class="row" style="flex-wrap:nowrap"><input id="sp-spkNew" placeholder="תוספת חדשה, למשל: צ׳יפס" style="flex:1" onkeydown="if(event.key==='Enter'){with(SP){spkNew()}}"><button class="sb sb-soft sm" onclick="with(SP){spkNew()}">${ic('plus','sm')}הוספה</button></div>
-    <label class="check"><input type="checkbox" ${SPK.always?'checked':''} onchange="with(SP){SPK.always=this.checked}"> תמיד עם ${esc(d.name)} – בפעם הבאה שהמנה תיכנס לתפריט, התוספות ייכנסו איתה${(d.sides||[]).length?` <span class="muted">(כרגע קבוע: ${d.sides.map(id=>S.dishes.find(x=>x.id===id)?.name).filter(Boolean).map(esc).join(', ')})</span>`:''}</label>
-    <div class="row"><button class="sb" onclick="with(SP){spkSave()}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+  const m = SPK && S.menu.find(x=>x.id===SPK.mid), d = SPK && S.dishes.find(x=>x.id===SPK.did); if(!m || !d){ closeModal(); return; }
+  const c = dCat(d), fixed = (d.sides||[]).map(id => S.dishes.find(x => x.id === id)?.name).filter(Boolean);
+  const chosen = SPK.sel.map(id => spkName(id) ? `<span class="dr-chip">${esc(spkName(id))}<button aria-label="הסרת ${esc(spkName(id))}" onclick="with(SP){spkToggle('${id}')}">${ic('x','sm')}</button></span>` : '').join('');
+  modal(`<div class="dr-head" style="background:${c.bg}">
+      ${PLATE(c, 'lg')}
+      <div class="grow" style="min-width:0"><span class="dr-kick" style="color:${c.fg}">תוספות · ${esc(m.meal)}, ${m.day===6?'שבת':'יום '+DAYS[m.day]}</span><div class="dr-name" style="cursor:default">${esc(d.name)}</div></div>
+      <button class="dr-x" aria-label="סגירה" onclick="with(SP){tryClose()}">${ic('x')}</button>
+    </div>
+    <div class="dr-body">
+      <section class="dr-sec dr-sides">
+        <div class="row between"><h3>התוספות בארוחה הזו</h3><span class="muted" style="font-size:12.5px">לוחצים על כמה שרוצים – החלון נשאר פתוח</span></div>
+        <div class="dr-chosen">${chosen || '<span class="muted">עוד לא נבחרו תוספות</span>'}</div>
+        <div class="search">${ic('search','sm')}<input id="sp-spkQ" placeholder="חיפוש, או שם לתוספת חדשה" value="${esc(SPK.q)}" oninput="with(SP){SPK.q=this.value;spkList()}" onkeydown="if(event.key==='Enter'){with(SP){spkNew()}}" autocomplete="off"></div>
+        <div class="dr-sl" id="sp-spkL">${spkListHtml()}</div>
+      </section>
+      <label class="check"><input type="checkbox" ${SPK.always?'checked':''} onchange="with(SP){SPK.always=this.checked}"> תמיד עם ${esc(d.name)} – בפעם הבאה שהמנה תיכנס לתפריט, התוספות ייכנסו איתה</label>
+      ${fixed.length ? `<span class="muted" style="font-size:12.5px">כרגע קבוע: ${fixed.map(esc).join(', ')}</span>` : ''}
+    </div>
+    <div class="dr-foot">
+      <span class="dr-st">${m.diners} סועדים</span>
+      <button class="sb sb-ghost" onclick="with(SP){tryClose()}">ביטול</button>
+      <button class="sb" data-save onclick="with(SP){spkSave()}">${ic('check','sm')}שמירה וסגירה</button>
+    </div>`, 'drawer');
 }
-function spkToggle(id){ markDirty(); SPK.sel = SPK.sel.includes(id) ? SPK.sel.filter(x=>x!==id) : [...SPK.sel, id]; drawSidePick(); }
+function spkListHtml(){
+  const m = SPK && S.menu.find(x=>x.id===SPK.mid); if(!m) return '';
+  const others = mealGroups(m).filter(g=>g.main!==SPK.did).map(g=>g.main);
+  const toks = String(SPK.q||'').trim().split(/\s+/).filter(Boolean), hit = n => toks.every(t => String(n).includes(t));
+  const pool = [...S.dishes.filter(x => x.side && x.id !== SPK.did && !others.includes(x.id)), ...SPK.newSides].filter(x => hit(x.name)).sort(byName);
+  const rest = toks.length ? S.dishes.filter(x => !x.side && x.id !== SPK.did && !others.includes(x.id) && hit(x.name)).sort(byName) : [];
+  const opt = x => { const on = SPK.sel.includes(x.id); return `<button class="dr-opt" aria-pressed="${on}" onclick="with(SP){spkToggle('${x.id}')}"><span class="dr-box">${on ? ic('check','sm') : ''}</span><span class="grow">${esc(x.name)}</span>${x.ings ? '' : '<span class="muted">חדשה</span>'}</button>`; };
+  let html = '', last = '';
+  pool.forEach(x => { const l = firstLetter(x.name); if(l !== last){ html += `<div class="dr-lt">${l}</div>`; last = l; } html += opt(x); });
+  if(rest.length) html += `<div class="dr-lt" style="color:#a35a1f">מנה אחרת כתוספת</div>` + rest.map(opt).join('');
+  const q = String(SPK.q||'').trim();
+  if(q && ![...S.dishes, ...SPK.newSides].some(x => x.name.trim() === q)) html += `<button class="dr-new" onclick="with(SP){spkNew()}">+ ליצור תוספת חדשה: “${esc(q)}”</button>`;
+  return html || '<div class="muted" style="padding:8px">עוד אין תוספות. כותבים שם למעלה ויוצרים.</div>';
+}
+function spkList(){ const b = $('#sp-spkL'); if(b) b.innerHTML = spkListHtml(); }
+function spkToggle(id){ if(!SPK) return; markDirty(); SPK.sel = SPK.sel.includes(id) ? SPK.sel.filter(x=>x!==id) : [...SPK.sel, id]; drawSidePick(); }
 function spkNew(){
-  const n = ($('#sp-spkNew')?.value||'').trim(); if(!n){ $('#sp-spkNew')?.focus(); return; }
+  if(!SPK) return; const q = String(SPK.q||'').trim(); if(!q){ $('#sp-spkQ')?.focus(); return; }
   markDirty();
-  let x = S.dishes.find(y => norm(y.name)===norm(n));
-  if(!x){ x = {id:uid(), name:n, ings:[], side:true}; S.dishes.push(x); toast(`${n} נוספה. את הכמויות שלה מגדירים ב"מנות וכמויות"`); }
-  if(!SPK.sel.includes(x.id)) SPK.sel.push(x.id);
-  drawSidePick(); setTimeout(()=>$('#sp-spkNew')?.focus(), 30);
+  const ex = [...S.dishes, ...SPK.newSides].find(y => norm(y.name) === norm(q) && y.id !== SPK.did);
+  if(ex){ if(!SPK.sel.includes(ex.id)) SPK.sel.push(ex.id); }
+  else { const x = {id:uid(), name:q}; SPK.newSides.push(x); SPK.sel.push(x.id); }
+  SPK.q = ''; drawSidePick(); toast(`${q} נוספה. אפשר להמשיך לבחור`);
+  setTimeout(() => $('#sp-spkQ')?.focus(), 40);
 }
 function spkSave(){
-  const m = S.menu.find(x=>x.id===SPK.mid), d = S.dishes.find(x=>x.id===SPK.did); if(!m || !d){ closeModal(); return; }
+  const m = SPK && S.menu.find(x=>x.id===SPK.mid), d = SPK && S.dishes.find(x=>x.id===SPK.did); if(!m || !d){ closeModal(); return; }
+  const nw = SPK.newSides.filter(x => SPK.sel.includes(x.id) && !S.dishes.some(y => y.id === x.id));
+  nw.forEach(x => S.dishes.push({id:x.id, name:x.name, ings:[], side:true}));
+  const sel = SPK.sel.filter(id => S.dishes.some(x => x.id === id));
   const before = (mealGroups(m).find(g=>g.main===d.id)||{sides:[]}).sides;
   if(!m.sideOf || typeof m.sideOf!=='object') m.sideOf = {};
-  before.filter(id=>!SPK.sel.includes(id)).forEach(id => { m.dishes = m.dishes.filter(x=>x!==id); delete m.sideOf[id]; });
-  SPK.sel.forEach(id => { if(!m.dishes.includes(id)) m.dishes.push(id); m.sideOf[id] = d.id; });
+  before.filter(id=>!sel.includes(id)).forEach(id => { m.dishes = m.dishes.filter(x=>x!==id); delete m.sideOf[id]; });
+  sel.forEach(id => { if(!m.dishes.includes(id)) m.dishes.push(id); m.sideOf[id] = d.id; });
   const always = SPK.always;
-  if(always) d.sides = [...SPK.sel];
-  SPK = null; save(); closeModal(); renderMenu();
-  toast(always ? `נשמר. מעכשיו ${d.name} תמיד נכנס עם התוספות האלה` : 'התוספות נשמרו לארוחה הזו');
+  if(always){ if(sel.length) d.sides = [...sel]; else delete d.sides; }
+  SPK = null; MDIRTY = false; save(); closeModal(); renderMenu();
+  toast((always ? `נשמר. מעכשיו ${d.name} תמיד נכנס עם התוספות האלה` : 'התוספות נשמרו לארוחה הזו') + (nw.length ? ` · ${nw.length} תוספות חדשות – את הכמויות מגדירים בלשונית "תוספות"` : ''));
 }
 /* ---- ארוחות שלמות (נובמבר 2026): קבוצת מנות שמכניסים לארוחה בלחיצה אחת. נשמרות ב-S.meta כדי שגרסה ישנה במכשיר אחר לא תמחק אותן ---- */
 function mealSets(){ const a = S.meta && Array.isArray(S.meta.mealSets) ? S.meta.mealSets : []; return a.filter(x => x && x.id && Array.isArray(x.dishes)); }
@@ -24118,50 +24261,198 @@ function applySet(mid, sid){
   save(); renderMenu();
   toast(add.length ? `${st.name}: נוספו ${add.length} מנות` : 'כל המנות של הארוחה כבר נמצאות כאן');
 }
-function saveAsSet(mid){
-  const m = S.menu.find(x=>x.id===mid); if(!m) return;
-  const names = m.dishes.map(id=>S.dishes.find(x=>x.id===id)?.name).filter(Boolean);
-  modal(`<div class="mhead"><h2>שמירה כארוחה שלמה</h2>${closeBtn()}</div>
-    <p class="muted">בפעם הבאה אפשר להכניס את כל המנות האלה לארוחה בלחיצה אחת, בכל יום ובכל שבוע.</p>
-    <div class="row">${names.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>
-    <label class="f">שם הארוחה<input id="sp-setName" value="${esc('ארוחת '+m.meal+(names[0]?' – '+names[0]:''))}"></label>
-    <div class="row"><button class="sb" onclick="with(SP){doSaveSet('${mid}')}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
-  setTimeout(()=>{ const e = $('#sp-setName'); if(e){ e.focus(); e.select(); } }, 40);
-}
-function doSaveSet(mid){
-  const m = S.menu.find(x=>x.id===mid); const n = ($('#sp-setName')?.value||'').trim(); if(!m) return;
-  if(!n){ toast('צריך שם לארוחה'); return; }
-  setMealSets([...mealSets(), {id:uid(), name:n, meal:m.meal, dishes:[...m.dishes], ...(m.sideOf && Object.keys(m.sideOf).length ? {sideOf:{...m.sideOf}} : {})}]);
-  save(); closeModal(); renderMenu(); toast(`"${n}" נשמרה כארוחה שלמה`);
-}
-/* עריכת ארוחה שלמה: שם, לאיזו ארוחה, ואילו מנות */
+function saveAsSet(mid){ if(S.menu.some(x=>x.id===mid)) openSet(null, {fromMeal: mid}); }
+function doSaveSet(){ saveSet(); }
+/* ===== ארוחות שלמות – עיצוב חדש (דצמבר 2026) =====
+   עריכה בחלון צד כמו מנה: טיוטה עד "שמירה", רשימת מנות ותוספות א׳–ב׳ עם חיפוש שנשארת פתוחה,
+   תוספת לפי מנה בתוך הארוחה (sideOf), עלות לסועד. הנתונים נשמרים כמו קודם ב-S.meta.mealSets */
 let MSE = null;
-function openSet(id){
+const setLook = meal => MEAL_LOOK[mealIdx(meal) % 3];
+const setGroups = x => mealGroups({dishes: (x.dishes||[]).filter(id => S.dishes.some(d => d.id === id)), sideOf: x.sideOf && typeof x.sideOf === 'object' ? x.sideOf : null});
+const setDishes = x => (x.dishes||[]).map(id => S.dishes.find(d => d.id === id)).filter(Boolean);
+function openSet(id, o){
+  o = o || {};
   const st = id ? mealSets().find(x=>x.id===id) : null;
-  MSE = st ? {id:st.id, name:st.name, meal:st.meal, dishes:[...st.dishes]} : {id:'', name:'', meal:MEALS_WEEK[0], dishes:[]};
+  if(id && !st) return;
+  const cp = !st && o.from ? mealSets().find(x=>x.id===o.from) : null;
+  const m = !st && !cp && o.fromMeal ? S.menu.find(x=>x.id===o.fromMeal) : null;
+  const src = st || cp || m;
+  const first = m ? setDishes(m).find(d => !d.side) : null;
+  MSE = {
+    id: st ? st.id : '', isNew: !st,
+    name: st ? st.name : cp ? cp.name + ' (עותק)' : m ? 'ארוחת ' + m.meal + (first ? ' – ' + first.name : '') : '',
+    meal: src && [...MEALS_WEEK, ...MEALS_SHABBAT].includes(src.meal) ? src.meal : MEALS_WEEK[0],
+    dishes: src ? (src.dishes||[]).filter(x => S.dishes.some(d => d.id === x)) : [],
+    sideOf: src && src.sideOf && typeof src.sideOf === 'object' ? {...src.sideOf} : {},
+    q: '', target: '', dirty: !!(cp || m)
+  };
+  /* תוספות שמוצגות בתוך מנה (גם בלי sideOf) נשמרות במפורש, כדי שהשיוך לא ישתנה */
+  setGroups(MSE).forEach(g => g.sides.forEach(s => { MSE.sideOf[s] = g.main; }));
   drawSet();
+  if(MSE.dirty) markDirty();
+  if(!st) setTimeout(() => { const e = $('#sp-mseName'); if(e){ e.focus(); e.select && e.select(); } }, 60);
 }
+function mseDirty(){ if(!MSE) return; MSE.dirty = true; markDirty(); const s = $('#sp-mseSt'); if(s){ s.className = 'dr-st w'; s.textContent = '● יש שינויים שלא נשמרו'; } }
 function drawSet(){
-  const left = S.dishes.filter(x=>!MSE.dishes.includes(x.id)).sort(byName);
-  modal(`<div class="mhead"><h2>${MSE.id?'עריכת ארוחה שלמה':'ארוחה שלמה חדשה'}</h2>${closeBtn()}</div>
-    <div class="fgrid">
-      <label class="f">שם<input id="sp-mseName" value="${esc(MSE.name)}" placeholder="למשל: ארוחת בוקר רגילה" oninput="with(SP){MSE.name=this.value}"></label>
-      <label class="f">בדרך כלל ל<select onchange="with(SP){MSE.meal=this.value}">${[...MEALS_WEEK,...MEALS_SHABBAT].map(n=>`<option ${MSE.meal===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  if(!MSE) return;
+  const L = setLook(MSE.meal), pm = productMap();
+  const groups = setGroups(MSE);
+  const cost = MSE.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0);
+  const tgt = MSE.target ? S.dishes.find(x => x.id === MSE.target) : null;
+  if(MSE.target && (!tgt || !MSE.dishes.includes(MSE.target))) MSE.target = '';
+  const rows = groups.map(g => { const d = S.dishes.find(x => x.id === g.main); if(!d) return '';
+    const sides = g.sides.map(id => S.dishes.find(x => x.id === id)).filter(Boolean);
+    const c1 = [d, ...sides].reduce((s, x) => s + dishCost1(x, pm), 0);
+    const on = MSE.target === d.id;
+    return `<div class="mse-g${on ? ' on' : ''}">
+      <div class="mse-r">${PLATE(dCat(d))}<b class="grow">${esc(d.name)}</b>${c1 ? `<span class="md-cost">${money(c1)}</span>` : ''}
+        <button class="sb icon sb-ghost danger" aria-label="הסרת ${esc(d.name)}${sides.length ? ' והתוספות שלה' : ''}" onclick="with(SP){mseToggle('${d.id}')}">${ic('x','sm')}</button></div>
+      ${d.side ? '' : `<div class="md-sides">${sides.map(x => `<span class="spill">${esc(x.name)}<button aria-label="הסרת התוספת ${esc(x.name)}" onclick="with(SP){mseToggle('${x.id}')}">${ic('x','sm')}</button></span>`).join('')}
+        <button class="md-add" aria-pressed="${on}" onclick="with(SP){mseTarget('${d.id}')}">${on ? '✓ בוחרים תוספות למטה' : '+ תוספת'}</button></div>`}
+    </div>`; }).join('');
+  modal(`<div class="dr-head" style="background:${L.tint}">
+      <span class="plate lg" style="background:#fff;color:${L.ac}" aria-hidden="true"><svg viewBox="0 0 24 24">${L.svg}</svg></span>
+      <div class="grow" style="min-width:0"><span class="dr-kick" style="color:${L.ac}">${MSE.isNew ? 'ארוחה שלמה חדשה' : 'ארוחה שלמה'} · ${esc(MSE.meal)}</span>
+        <input id="sp-mseName" class="dr-name" value="${esc(MSE.name)}" placeholder="למשל: ארוחת בוקר רגילה" aria-label="שם הארוחה השלמה" oninput="with(SP){MSE.name=this.value;mseDirty()}" onkeydown="if(event.key==='Enter'){this.blur()}"></div>
+      <button class="dr-x" aria-label="סגירה" onclick="with(SP){tryClose()}">${ic('x')}</button>
     </div>
-    <div class="row">${MSE.dishes.map((id,i)=>{ const d = S.dishes.find(x=>x.id===id); return d ? `<span class="dish-chip${d.side?' side':''}">${esc(d.name)}<button aria-label="הסרה" onclick="with(SP){MSE.dishes.splice(${i},1);markDirty();drawSet()}">${ic('x','sm')}</button></span>` : ''; }).join('') || '<span class="muted">עוד אין מנות</span>'}
-      <select style="width:auto;padding:4px 8px;font-size:13px" aria-label="הוספת מנה" onchange="with(SP){if(this.value){MSE.dishes.push(this.value);markDirty();drawSet()}}"><option value="">+ מנה / תוספת</option>${left.map(x=>`<option value="${x.id}">${x.side?'(תוספת) ':''}${esc(x.name)}</option>`).join('')}</select></div>
-    <div class="row"><button class="sb" onclick="with(SP){saveSet()}">${ic('check','sm')}שמירה</button>${MSE.id?`<button class="sb sb-ghost danger" onclick="with(SP){askDelSet('${MSE.id}')}">${ic('trash','sm')}מחיקה</button>`:''}</div>
-    <p class="muted">מחיקת ארוחה שלמה לא מוחקת מנות ולא משנה את התפריט.</p>`);
+    <div class="dr-body">
+      <div class="dr-sec"><h3>בדרך כלל ל</h3>
+        <div class="chips" role="group" aria-label="לאיזו ארוחה">${[...MEALS_WEEK, ...MEALS_SHABBAT].map(n => `<button class="chip" aria-pressed="${MSE.meal === n}" onclick="with(SP){mseMeal('${n}')}">${n}</button>`).join('')}</div></div>
+      <section class="dr-sec">
+        <div class="row between"><h3>מה בארוחה${MSE.dishes.length ? ` · <span class="sp-num">${MSE.dishes.length}</span>` : ''}</h3>${cost ? `<span class="muted">סה״כ <b class="sp-num" style="color:var(--sp-ink)">${money(cost)}</b> לסועד</span>` : ''}</div>
+        ${rows || '<div class="mse-empty">עוד אין מנות. בוחרים מהרשימה למטה – אפשר כמה ברצף, החלון נשאר פתוח.</div>'}
+      </section>
+      <section class="dr-sec mse-add">
+        <div class="row between"><h3>${tgt ? `תוספות ל${esc(tgt.name)}` : 'הוספת מנות ותוספות'}</h3>${tgt ? `<button class="sb sb-ghost sm" onclick="with(SP){mseTarget('')}">סיום התוספות</button>` : '<span class="muted" style="font-size:12.5px">מנה עם תוספות קבועות נכנסת איתן</span>'}</div>
+        <div class="search">${ic('search','sm')}<input id="sp-mseQ" placeholder="${tgt ? 'חיפוש תוספת' : 'חיפוש מנה או תוספת'}" value="${esc(MSE.q)}" oninput="with(SP){MSE.q=this.value;mseList()}" autocomplete="off" enterkeyhint="search"></div>
+        <div class="dr-sl" id="sp-mseL">${mseListHtml()}</div>
+      </section>
+      ${MSE.isNew ? '' : `<div class="row">
+        <button class="sb sb-ghost sm" onclick="with(SP){mseCopy()}">${ic('copy','sm')}שכפול</button>
+        <button class="sb sb-ghost sm danger" onclick="with(SP){askDelSet('${MSE.id}')}">${ic('trash','sm')}מחיקה</button>
+      </div>
+      <p class="muted" style="margin:0;font-size:12.5px">מחיקת ארוחה שלמה לא מוחקת מנות ולא משנה את התפריט.</p>`}
+    </div>
+    <div class="dr-foot">
+      <span id="sp-mseSt" class="dr-st ${MSE.dirty ? 'w' : ''}">${MSE.dirty ? '● יש שינויים שלא נשמרו' : MSE.isNew ? 'עוד לא נשמר' : '✓ שמור בענן'}</span>
+      <button class="sb" data-save onclick="with(SP){saveSet()}">${ic('check','sm')}שמירה וסגירה</button>
+    </div>`, 'drawer');
 }
+function mseListHtml(){
+  if(!MSE) return '';
+  const toks = String(MSE.q||'').trim().split(/\s+/).filter(Boolean), hit = n => toks.every(t => String(n).includes(t));
+  const pm = productMap();
+  const opt = x => { const on = MSE.dishes.includes(x.id), cost = dishCost1(x, pm);
+    const fx = !x.side && Array.isArray(x.sides) && x.sides.length ? x.sides.map(id => S.dishes.find(y => y.id === id)?.name).filter(Boolean) : [];
+    return `<button class="dr-opt" aria-pressed="${on}" onclick="with(SP){mseToggle('${x.id}')}"><span class="dr-box">${on ? ic('check','sm') : ''}</span>${PLATE(dCat(x))}<span class="grow">${x.fav ? '♥ ' : ''}${esc(x.name)}${fx.length ? ` <span class="muted">+ ${fx.map(esc).join(', ')}</span>` : ''}</span>${cost ? `<span class="muted sp-num">${money(cost)}</span>` : ''}</button>`; };
+  const abc = list => { let h = '', last = ''; list.forEach(x => { const l = firstLetter(x.name); if(l !== last){ h += `<div class="dr-lt">${l}</div>`; last = l; } h += opt(x); }); return h; };
+  const sides = S.dishes.filter(x => x.side && hit(x.name)).sort(byName);
+  const mains = S.dishes.filter(x => !x.side && x.id !== MSE.target && hit(x.name)).sort(byName);
+  let html = '';
+  if(MSE.target){
+    html = abc(sides);
+    if(toks.length && mains.length) html += `<div class="dr-lt" style="color:#a35a1f">מנה אחרת כתוספת</div>` + mains.map(opt).join('');
+  } else {
+    if(mains.length) html += `<div class="pk-g" style="color:#a35a1f">מנות</div>` + abc(mains);
+    if(sides.length) html += `<div class="pk-g" style="color:#18864c">תוספות</div>` + abc(sides);
+  }
+  return html || `<div class="muted" style="padding:10px">${S.dishes.length ? 'לא נמצא. נסה חיפוש אחר.' : 'עוד אין מנות. יוצרים מנות בלשונית "מנות".'}</div>`;
+}
+function mseList(){ const b = $('#sp-mseL'); if(b) b.innerHTML = mseListHtml(); }
+function mseMeal(n){ if(!MSE || MSE.meal === n) return; MSE.meal = n; mseDirty(); drawSet(); }
+function mseTarget(id){ if(!MSE) return; MSE.target = MSE.target === id ? '' : id; MSE.q = ''; drawSet();
+  if(MSE.target) setTimeout(() => { const e = $('#sp-mseQ'); if(e) e.scrollIntoView({block:'center', behavior:'smooth'}); }, 40); }
+function mseToggle(id){
+  if(!MSE) return; const d = S.dishes.find(x => x.id === id); if(!d) return;
+  if(MSE.dishes.includes(id)){
+    /* הסרה: מנה יוצאת עם התוספות שלה בארוחה */
+    const g = setGroups(MSE).find(x => x.main === id), gone = [id, ...(g ? g.sides : [])];
+    MSE.dishes = MSE.dishes.filter(x => !gone.includes(x)); gone.forEach(x => { delete MSE.sideOf[x]; });
+    if(gone.includes(MSE.target)) MSE.target = '';
+  } else if(MSE.target && MSE.dishes.includes(MSE.target)){
+    MSE.dishes.push(id); MSE.sideOf[id] = MSE.target;
+  } else {
+    const fx = (!d.side && Array.isArray(d.sides) ? d.sides : []).filter(s => s !== id && S.dishes.some(x => x.id === s) && !MSE.dishes.includes(s));
+    MSE.dishes.push(id, ...fx); fx.forEach(s => { MSE.sideOf[s] = id; });
+  }
+  mseDirty(); drawSet();
+}
+function mseCopy(){ if(!MSE) return; if(MSE.dirty){ toast('קודם שמור את השינויים, ואז שכפל'); return; } const id = MSE.id; openSet(null, {from: id}); }
 function saveSet(){
-  const n = (MSE.name||'').trim(); if(!n){ toast('צריך שם'); $('#sp-mseName')?.focus(); return; }
-  if(!MSE.dishes.length){ toast('צריך לפחות מנה אחת'); return; }
-  const a = mealSets();
-  if(MSE.id) setMealSets(a.map(x=>x.id===MSE.id ? {...x, name:n, meal:MSE.meal, dishes:[...MSE.dishes]} : x));
-  else setMealSets([...a, {id:uid(), name:n, meal:MSE.meal, dishes:[...MSE.dishes]}]);
-  MSE = null; save(); closeModal(); renderMenu(); toast('הארוחה השלמה נשמרה');
+  if(!MSE) return;
+  const n = String(MSE.name||'').trim(); if(!n){ toast('צריך שם לארוחה'); $('#sp-mseName')?.focus(); return; }
+  const dishes = MSE.dishes.filter(id => S.dishes.some(x => x.id === id));
+  if(!dishes.length){ toast('צריך לפחות מנה אחת'); return; }
+  const so = {}; Object.keys(MSE.sideOf).forEach(k => { const v = MSE.sideOf[k]; if(dishes.includes(k) && dishes.includes(v) && k !== v) so[k] = v; });
+  const rec = {name:n, meal:MSE.meal, dishes, ...(Object.keys(so).length ? {sideOf:so} : {})};
+  const a = mealSets(), isNew = !MSE.id || !a.some(x => x.id === MSE.id);
+  if(!isNew) setMealSets(a.map(x => { if(x.id !== MSE.id) return x; const y = {...x, ...rec}; if(!rec.sideOf) delete y.sideOf; return y; }));
+  else setMealSets([...a, {id:uid(), ...rec}]);
+  MSE = null; MDIRTY = false; save(); closeModal(); renderMenu(); toast(isNew ? `"${n}" נשמרה כארוחה שלמה` : 'הארוחה השלמה נשמרה');
 }
-function askDelSet(id){ const st = mealSets().find(x=>x.id===id); if(!st) return; confirmBox(`למחוק את הארוחה השלמה "${esc(st.name)}"? המנות עצמן והתפריט לא ישתנו.`, ()=>{ setMealSets(mealSets().filter(x=>x.id!==id)); MSE = null; save(); closeModal(); renderMenu(); toast('נמחקה'); }); }
+function askDelSet(id){ const st = mealSets().find(x=>x.id===id); if(!st) return;
+  confirmBox(`למחוק את הארוחה השלמה "${esc(st.name)}"? המנות עצמן והתפריט לא ישתנו.`, ()=>{
+    const before = mealSets(); setMealSets(before.filter(x=>x.id!==id)); MSE = null; save(); renderMenu();
+    toast('הארוחה השלמה נמחקה', () => { setMealSets(before); save(); renderMenu(); }); }); }
+
+/* ---- הכנסת ארוחה שלמה לתפריט: כמה ימים בבת אחת ---- */
+let SI = null;
+function openSetInsert(sid){
+  const st = mealSets().find(x => x.id === sid); if(!st) return;
+  const shab = MEALS_SHABBAT.includes(st.meal);
+  SI = {sid, week: MN.week, meal: st.meal, days: shab ? [6] : [MN.day < 6 ? MN.day : 0]};
+  drawSetInsert();
+}
+function siTargets(){
+  const st = SI && mealSets().find(x => x.id === SI.sid); if(!st) return [];
+  const ids = st.dishes.filter(id => S.dishes.some(x => x.id === id));
+  return SI.days.slice().sort((a, b) => a - b).map(day => {
+    const m = mealsOf(SI.week, day).find(x => x.meal === SI.meal);
+    return {day, m, add: ids.filter(id => !(m && m.dishes.includes(id)))};
+  });
+}
+function drawSetInsert(){
+  const st = SI && mealSets().find(x => x.id === SI.sid); if(!st){ closeModal(); return; }
+  const shab = MEALS_SHABBAT.includes(SI.meal), L = setLook(SI.meal);
+  const tg = siTargets(), n = tg.filter(t => t.add.length).length;
+  modal(`<div class="mhead"><h2>הכנסה לתפריט · ${esc(st.name)}</h2>${closeBtn()}</div>
+    <div class="md-sides">${setDishes(st).map(d => `<span class="${d.side ? 'spill' : 'mchip'}" style="padding-left:9px">${esc(d.name)}</span>`).join('')}</div>
+    ${multiWeek() ? `<div class="dr-sec"><h3>שבוע</h3><div class="chips" role="group" aria-label="שבוע">${activeWeeks().map(w => `<button class="chip" aria-pressed="${w === SI.week}" onclick="with(SP){siSet('week',${w})}">${WEEK_LBL(w)}</button>`).join('')}</div></div>` : ''}
+    <div class="dr-sec"><h3>ארוחה</h3><div class="chips" role="group" aria-label="ארוחה">${[...MEALS_WEEK, ...MEALS_SHABBAT].map(m => `<button class="chip" aria-pressed="${m === SI.meal}" onclick="with(SP){siSet('meal','${m}')}">${m}</button>`).join('')}</div></div>
+    <div class="dr-sec"><div class="row between"><h3>ימים</h3>${shab ? '' : `<div class="row" style="gap:6px"><button class="sb sb-ghost sm" onclick="with(SP){siSet('all',1)}">א׳–ה׳</button><button class="sb sb-ghost sm" onclick="with(SP){siSet('all',0)}">ניקוי</button></div>`}</div>
+      ${shab ? '<span class="muted">ארוחות שבת נכנסות ליום שבת.</span>' : `<div class="chips" role="group" aria-label="ימים">${DAYS_S.slice(0, 6).map((d, i) => `<button class="chip" aria-pressed="${SI.days.includes(i)}" onclick="with(SP){siSet('day',${i})}">${d}</button>`).join('')}</div>`}</div>
+    ${tg.length ? `<div class="si-prev">${tg.map(t => `<div class="si-r"><span class="si-dot" style="background:${L.ac}"></span><b>${t.day === 6 ? 'שבת' : 'יום ' + DAYS[t.day]}</b><span class="muted grow">${!t.m ? 'ארוחה חדשה תיווצר' : !t.add.length ? 'כל המנות כבר שם' : `יש בה ${t.m.dishes.length} מנות · יתווספו ${t.add.length}`}</span>${t.m && !t.add.length ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
+    <div class="row"><button class="sb" data-save ${n ? '' : 'disabled'} onclick="with(SP){siApply()}">${ic('check','sm')}${n > 1 ? `הכנסה ל-${n} ימים` : 'הכנסה לתפריט'}</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>
+    <p class="muted" style="margin:0;font-size:12.5px">מנות שכבר נמצאות בארוחה לא נכנסות פעמיים. אפשר להחזיר בלחיצה על "החזר".</p>`);
+}
+function siSet(k, v){
+  if(!SI) return;
+  if(k === 'week') SI.week = v;
+  else if(k === 'meal'){ const was = MEALS_SHABBAT.includes(SI.meal); SI.meal = v; const sh = MEALS_SHABBAT.includes(v);
+    if(sh) SI.days = [6]; else if(was) SI.days = [MN.day < 6 ? MN.day : 0]; }
+  else if(k === 'day') SI.days = SI.days.includes(v) ? SI.days.filter(x => x !== v) : [...SI.days, v];
+  else if(k === 'all') SI.days = v ? [0, 1, 2, 3, 4] : [];
+  drawSetInsert();
+}
+function siApply(){
+  const st = SI && mealSets().find(x => x.id === SI.sid); if(!st) return;
+  const tg = siTargets().filter(t => t.add.length); if(!tg.length){ closeModal(); return; }
+  const created = [], snap = [];
+  const guessDin = () => (S.menu.find(m => (m.week||1) === SI.week && m.meal === SI.meal) || S.menu.find(m => m.meal === SI.meal) || {}).diners || 100;
+  tg.forEach(t => {
+    let m = t.m;
+    if(!m){ m = {id:uid(), week:SI.week, day:t.day, meal:SI.meal, diners:guessDin(), dishes:[]}; S.menu.push(m); created.push(m.id); }
+    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null});
+    m.dishes = [...m.dishes, ...t.add];
+    if(st.sideOf && typeof st.sideOf === 'object'){ const so = t.add.filter(id => st.sideOf[id]); if(so.length){ if(!m.sideOf || typeof m.sideOf !== 'object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = st.sideOf[id]; }); } }
+  });
+  sortMenu(); const days = tg.length; SI = null; save(); closeModal(); renderMenu();
+  toast(`${st.name} נכנסה ל-${days === 1 ? 'יום אחד' : days + ' ימים'}`, () => {
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
+    S.menu = S.menu.filter(m => !created.includes(m.id)); save(); renderMenu();
+  });
+}
 /* ---- תוספות למנה ---- */
 function addSide(did, sid){
   if(sid==='__new'){ return newDish('', did, true); }
@@ -24486,16 +24777,6 @@ function menuDishes(kind){
 function jumpLetter(kind, l){ const e = document.getElementById(`dl-${kind}-${l}`); if(!e) return; e.scrollIntoView({block:'start', behavior:'smooth'}); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1200); }
 let dQT = null;
 function dSearch(v){ MN.dq = v; clearTimeout(dQT); dQT = setTimeout(() => { renderMenu(); const e = $('#sp-dQ'); if(e){ e.focus(); const n = e.value.length; try{ e.setSelectionRange(n, n); }catch(_){} } }, 180); }
-function menuSets(){
-  const a = mealSets().slice().sort(byName);
-  return `<div class="sp-card">
-    <div class="row between"><div><h3>ארוחות שלמות</h3><span class="muted">כמה מנות יחד (למשל ארוחת בוקר) שנכנסות לארוחה בלחיצה אחת. אפשר גם ללחוץ על הכוכב בכרטיס ארוחה בתפריט.</span></div><button class="sb sm" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה</button></div>
-  </div>
-  ${a.length ? `<div class="dgrid">${a.map(x => `<article class="dcard"><div class="dc-h" style="background:#fff0d4"><span class="plate lg" style="color:#94570a">${ic('star')}</span><div class="grow"><span class="dc-cat" style="color:#94570a">${esc(x.meal)}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div></div>
-    <div class="dc-b"><div class="md-sides">${x.dishes.map(id => S.dishes.find(y => y.id === id)).filter(Boolean).map(y => `<span class="${y.side ? 'spill' : 'dish-chip'}" style="padding-left:9px">${esc(y.name)}</span>`).join('')}</div>
-    <button class="sb sb-soft dc-edit" onclick="with(SP){openSet('${x.id}')}">${ic('edit','sm')}עריכה</button></div></article>`).join('')}</div>`
-    : `<div class="sp-card sp-empty">עוד אין ארוחות שלמות.</div>`}`;
-}
 
 /* ---- עריכת מנה בחלון צד. הכל בטיוטה עד "שמירה" ---- */
 let DR = null;
@@ -28694,6 +28975,27 @@ Object.defineProperties(SPX, {
 "DR":{get(){return DR},set(v){DR=v},enumerable:true},
 "MV":{get(){return MV},set(v){MV=v},enumerable:true},
 "AG":{get(){return AG},set(v){AG=v},enumerable:true}
+});
+/* ארוחות שלמות ותפריט – דצמבר 2026 */
+Object.defineProperties(SPX, {
+"SI":{get(){return SI},set(v){SI=v},enumerable:true},
+"WO":{get(){return WO},set(v){WO=v},enumerable:true},
+"CW":{get(){return CW},set(v){CW=v},enumerable:true},
+"mseDirty":{get(){return mseDirty},enumerable:true},
+"mseList":{get(){return mseList},enumerable:true},
+"mseMeal":{get(){return mseMeal},enumerable:true},
+"mseTarget":{get(){return mseTarget},enumerable:true},
+"mseToggle":{get(){return mseToggle},enumerable:true},
+"mseCopy":{get(){return mseCopy},enumerable:true},
+"openSetInsert":{get(){return openSetInsert},enumerable:true},
+"siSet":{get(){return siSet},enumerable:true},
+"siApply":{get(){return siApply},enumerable:true},
+"sSearch":{get(){return sSearch},enumerable:true},
+"spkList":{get(){return spkList},enumerable:true},
+"woSet":{get(){return woSet},enumerable:true},
+"drawWeekOver":{get(){return drawWeekOver},enumerable:true},
+"cwSet":{get(){return cwSet},enumerable:true},
+"drawCopyWeek":{get(){return drawCopyWeek},enumerable:true}
 });
 /* עדכון רכש: דף הזמנה, קרטונים במלאי, מלאי חודשי, רכש כללי */
 Object.defineProperties(SPX, {
