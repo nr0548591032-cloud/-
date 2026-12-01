@@ -3734,7 +3734,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261152; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261153; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21338,6 +21338,20 @@ async function autoBackupIfDue(){
 .spx .detail{border-top:1px dashed var(--sp-line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .spx .note{background:var(--sp-bg);border-radius:var(--sp-r-sm);padding:8px 10px;font-size:14px;display:flex;flex-direction:column;gap:2px}
 .spx .sugg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--sp-line)}
+/* מלאי ותפריט לפי המוצרים שלי (דצמבר 2026) */
+.spx .kline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:var(--sp-soft);margin-top:2px}
+.spx .kl-f{border:0;background:none;padding:0;font:inherit;font-weight:500;color:var(--sp-brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.spx .kl-f.a{color:var(--sp-amber)}
+.spx .km-safe{display:flex;gap:8px;align-items:flex-start;background:var(--sp-green-bg);color:var(--sp-green);border-radius:var(--sp-r-sm);padding:10px 12px;font-size:14px;line-height:1.6}
+.spx .km-list{display:flex;flex-direction:column;gap:4px}
+.spx .km-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 12px;font-size:14px;padding:6px 2px;border-bottom:1px solid var(--sp-line)}
+@media (max-width:560px){.spx .km-row{grid-template-columns:1fr}}
+.spx .km-in{display:inline-flex;align-items:center;gap:6px}.spx .km-in input{width:90px}
+.spx .km-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;width:100%;border:2px solid transparent;border-radius:var(--sp-r-sm);padding:9px 11px;background:var(--sp-bg);font:14px var(--sp-f-body);color:inherit;cursor:pointer}
+.spx .km-opt.on{border-color:var(--sp-brand);background:var(--sp-tint-a)}
+.spx .km-info{display:flex;gap:8px;background:var(--sp-tint-a);border-radius:var(--sp-r-sm);padding:10px 12px;font-size:14px;line-height:1.6}
+.spx .km-info b{color:var(--sp-amber);flex:0 0 auto}
+.spx .dr-fu{font-size:12px;color:var(--sp-soft);padding-inline:4px}
 /* השוואת ספקים + התאמת מוצרים (דצמבר 2026) */
 .spx .cmp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .spx .cmp-pick select{flex:1 1 150px;width:auto;font-weight:500}
@@ -21965,7 +21979,7 @@ const SUPPLY_KEYS = {
   'supply-data': ['cats','lists','links','linkDismiss','suppliers','meta'],
   'supplyOrders-data': ['orders','shortages','notes'],
   'supplyKitchen-data': ['dishes','menu','par','stock','requests','rotation','rotationStart','cycle','weekOver','menuPrev'],
-  'supplyBasket-data': ['fams','famSkip','matchSkip'],
+  'supplyBasket-data': ['fams','famSkip','matchSkip','keyFam','keyFamLog'],
   'supplyCart-data': ['cart','ordPrefs']
 };
 /* הסל שלי במסמך נפרד: גרסה ישנה של האפליקציה שפתוחה במכשיר אחר לא מכירה אותו ולכן לא תדרוס אותו.
@@ -21981,7 +21995,7 @@ const DEFAULT_CATS = [
   {id:'cat-disp', name:'חד-פעמי וניקיון', cycleDays:30}
 ];
 function emptyState(){
-  return {cats: DEFAULT_CATS.map(c=>({...c})), lists:[], links:{}, linkDismiss:[], suppliers:{}, meta:{}, fams:[], famSkip:{}, matchSkip:{}, cart:{qty:{}, man:{}, mode:'smart'}, ordPrefs:{},
+  return {cats: DEFAULT_CATS.map(c=>({...c})), lists:[], links:{}, linkDismiss:[], suppliers:{}, meta:{}, fams:[], famSkip:{}, matchSkip:{}, keyFam:{}, keyFamLog:null, cart:{qty:{}, man:{}, mode:'smart'}, ordPrefs:{},
     orders:[], shortages:[], notes:[], dishes:[], menu:[], par:{}, stock:[], requests:[], rotation:1, rotationStart:'', cycle:null, weekOver:{}, menuPrev:[]};
 }
 let S = emptyState();
@@ -23878,7 +23892,7 @@ function toggleFav(id){ const d = S.dishes.find(x=>x.id===id); d.fav = !d.fav; s
 const rng = (a, b) => `<span dir="ltr" class="sp-num">${dm(a)}–${dm(b)}</span>`;
 const wPill = w => `<span class="wl w${w===SPECIAL_W||(w>=1&&w<=6)?w:0}">${WEEK_LET[w===SPECIAL_W||(w>=1&&w<=6)?w:0]}</span>`;
 const monthWeeks = ym => { const out = []; let s = sundayOf(ym+'-01'); if(s.slice(0,7) < ym) s = addDays(s, 7); while(s.slice(0,7) === ym){ out.push(s); s = addDays(s, 7); } return out; };
-const dishCost1 = (d, pm) => d ? d.ings.reduce((s,g)=>{ const p = pm.get(resolve(g.key)); return s + (p ? p.offers[0].price*(+g.per100||0)/100 : 0); },0) : 0;
+const dishCost1 = (d, pm) => d ? d.ings.reduce((s,g)=>{ const p = pm.get(resolve(g.key)); return s + (p ? kPrice(g.key, pm).price*(+g.per100||0)/100 : 0); },0) : 0;   /* דצמבר 2026: לפי הזול לק״ג במוצר שלי (kPrice) */
 function cycleCard(){
   const c = cycle(), cook = isCook(), curSun = sundayOf(today()), ym = MN.calYm;
   const fifthTxt = {wrap:'חוזר לשבוע א׳', last:`חוזר על התפריט של ${WEEK_LBL(((4-1) % c.len) + 1)}`, special:'מקבל תפריט מיוחד משלו'}[c.fifth];
@@ -24241,8 +24255,10 @@ function renderMenu(){
     <div class="mn-seg" role="group" aria-label="תצוגת תפריט">${views.map(v => `<button aria-pressed="${MN.view===v[0]}" onclick="with(SP){setMnView('${v[0]}')}">${v[1]}${v[2] !== '' ? ` <span class="n">${v[2]}</span>` : ''}</button>`).join('')}</div>
     <div class="row"><button class="sb sb-soft sm" onclick="with(SP){openMenuExport()}">${ic('download','sm')}PDF / אקסל</button>${cook ? '' : `<button class="sb sm mn-agent" onclick="with(SP){openAgent()}">${SPARK}סוכן עלויות</button>`}</div>
   </div>
+  ${MN.view === 'calc' || MN.view === 'dishes' ? kmBannerHTML() : ''}
   ${MN.view === 'calc' ? `<p class="muted" style="margin:0">מהתפריט ומספר הסועדים מחושבת כמות לכל מוצר, בקיזוז מה שיש במלאי.</p>` : ''}
   ${body}`;
+  kmAutoOpen();
 }
 
 /* ---- התפריט: מספרים, ימים וכרטיסי ארוחה ---- */
@@ -24511,13 +24527,17 @@ function drawDish(){
   const kick = (DR.isNew ? (DR.from ? `עותק של ${S.dishes.find(x => x.id === DR.from)?.name || ''}` : DR.side ? 'תוספת חדשה' : 'מנה חדשה') : kind) + (DR.side ? '' : ' · ' + c.l) + (meal ? ` · ייכנס ל${meal.meal}, ${meal.day === 6 ? 'שבת' : 'יום ' + DAYS[meal.day]}` : '');
   const sg = src ? fbSuggest(src) : null;
   const ingRows = DR.ings.map((g, i) => { const p = pm.get(resolve(g.key)), per = perDiner(g), u = p ? uLbl(p.unit) : '';
+    /* דצמבר 2026: מרכיב שמחובר למוצר שלי – המחיר לפי הזול לק״ג, והכמות נכתבת בק״ג / ליטר של המוצר שלי (נשמרת כמו קודם ביחידה של המפתח) */
+    const kp = p && !cook ? kPrice(g.key, pm) : null, ki = kp && kp.i, fu = ki && ki.f.unit !== 'יח׳' && ki.size > 0 && !(kUnitSame(u, ki.f.unit) && Math.abs(ki.size - 1) < 1e-6) ? ki.f.unit : '';
+    const perF = fu ? round4(per * ki.size) : per;
     return `<div class="dr-ing">
-      <div class="grow" style="min-width:0"><b>${esc(p?.name || g.name)}</b><div class="muted" style="font-size:12px">${p ? `${esc(p.unit)}${!cook ? ` · ${money(p.offers[0].price)} ל${esc(u || 'יחידה')}` : ''}` : '<span class="tag a">לא נמצא במחירונים</span>'}${per > 0 && p && !cook ? ` · <b class="sp-num">${money(p.offers[0].price * per)}</b> לסועד` : per > 0 ? '' : ' · <span style="color:#b86e00">חסרה כמות</span>'}</div></div>
-      <div class="stepper"><button aria-label="פחות" onclick="with(SP){drStep(${i},-1)}">−</button><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${per}" aria-label="כמות לסועד אחד${u ? ' ב' + esc(u) : ''}" onchange="with(SP){drQty(${i},this.value)}"><button aria-label="יותר" onclick="with(SP){drStep(${i},1)}">+</button></div>
+      <div class="grow" style="min-width:0"><b>${esc(ki ? ki.f.name : (p?.name || g.name))}</b><div class="muted" style="font-size:12px">${p ? `${ki && ki.f.name !== p.name ? esc(p.name) + ' · ' : ''}${!cook ? `${kp.fam ? `הזול: ${esc(kp.sup)} · ` : ''}${money(kp.price)} ל${esc(u || 'יחידה')}` : esc(p.unit)}` : '<span class="tag a">לא נמצא במחירונים</span>'}${per > 0 && p && !cook ? ` · <b class="sp-num">${money(kp.price * per)}</b> לסועד` : per > 0 ? '' : ' · <span style="color:#b86e00">חסרה כמות</span>'}${fu && per > 0 ? ` <span class="sp-num">(= ${qn(per)} ${esc(u || 'יח׳')})</span>` : ''}</div></div>
+      ${fu ? `<div class="stepper"><button aria-label="פחות" onclick="with(SP){drStepF(${i},-1,${ki.size})}">−</button><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${perF}" aria-label="כמות לסועד אחד ב${esc(fu)}" onchange="with(SP){drQtyF(${i},this.value,${ki.size})}"><button aria-label="יותר" onclick="with(SP){drStepF(${i},1,${ki.size})}">+</button><span class="dr-fu">${esc(fu)}</span></div>`
+      : `<div class="stepper"><button aria-label="פחות" onclick="with(SP){drStep(${i},-1)}">−</button><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${per}" aria-label="כמות לסועד אחד${u ? ' ב' + esc(u) : ''}" onchange="with(SP){drQty(${i},this.value)}"><button aria-label="יותר" onclick="with(SP){drStep(${i},1)}">+</button></div>`}
       <button class="sb icon sb-ghost danger" aria-label="הסרת ${esc(p?.name || g.name)}" onclick="with(SP){drDelIng(${i})}">${ic('x','sm')}</button>
     </div>`; }).join('');
   const chosen = DR.sides.map(id => drSideName(id) ? `<span class="dr-chip">${esc(drSideName(id))}<button aria-label="הסרת ${esc(drSideName(id))}" onclick="with(SP){drSide('${id}')}">${ic('x','sm')}</button></span>` : '').join('');
-  const cost1 = cook ? 0 : DR.ings.reduce((s, g) => { const p = pm.get(resolve(g.key)); return s + (p ? p.offers[0].price * (+g.per100||0) / 100 : 0); }, 0);
+  const cost1 = cook ? 0 : DR.ings.reduce((s, g) => { const p = pm.get(resolve(g.key)); return s + (p ? kPrice(g.key, pm).price * (+g.per100||0) / 100 : 0); }, 0);
   modal(`<div class="dr-head" style="background:${c.bg}">
       ${PLATE(c, 'lg')}
       <div class="grow" style="min-width:0"><span class="dr-kick" style="color:${c.fg}">${esc(kick)}</span>
@@ -24562,14 +24582,35 @@ function drIngResHtml(){
   const q = norm(DR.q); if(!q) return '';
   const have = new Set(DR.ings.map(g => resolve(g.key)));
   const res = products().filter(p => !have.has(p.key) && norm([p.name, ...p.aliases].join(' ')).includes(q)).sort(byName).slice(0, 8);
-  return res.map(p => `<button class="res" onclick="with(SP){drAddIng('${p.key}')}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(p.unit)}</span></button>`).join('') || '<div class="muted">לא נמצא במחירונים</div>';
+  /* דצמבר 2026: קודם המוצרים שלי (כל הספקים יחד), אחר כך פריטים מהמחירונים */
+  const cook = isCook(), idx = itemIndex();
+  const fams = cook ? [] : (S.fams||[]).filter(f => norm(f.name).includes(q) || (f.words||[]).some(w => norm(w).includes(q))).slice(0, 6)
+    .map(f => { const rows = famRows(f, idx).filter(x => x.known), best = rows.slice().sort((a, b) => a.ppu - b.ppu)[0]; return best ? {f, best, n: new Set(rows.map(x => x.sup)).size} : null; }).filter(Boolean);
+  const fu = f => f.unit === 'יח׳' ? 'יח׳' : f.unit;
+  return fams.map(o => `<button class="res" onclick="with(SP){drAddFam('${o.f.id}')}">${ic('plus','sm')}<span class="grow"><b>${esc(o.f.name)}</b> <span class="muted">· מוצר שלי · ${o.n === 1 ? esc(o.best.sup) : o.n + ' ספקים'}</span></span><span class="muted sp-num">${money(o.best.ppu)} ל${esc(fu(o.f))}</span></button>`).join('')
+    + res.map(p => `<button class="res" onclick="with(SP){drAddIng('${p.key}')}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(p.unit)}</span></button>`).join('') || '<div class="muted">לא נמצא במחירונים</div>';
 }
 function drIngRes(){ const b = $('#sp-drRes'); if(b) b.innerHTML = drIngResHtml(); }
+/* מוסיף מוצר שלי כמרכיב: נשמר לפי המפתח של הפריט הזול לק״ג בו (כמו מרכיב רגיל), ומחובר למוצר שלי עם הגודל */
+function drAddFam(fid){
+  const f = famById(fid); if(!f || !DR) return;
+  const rows = famRows(f).filter(x => x.known).sort((a, b) => a.ppu - b.ppu), x = rows[0]; if(!x) return;
+  const key = resolve(norm(x.it.name)), p = productMap().get(key); if(!p) return;
+  if(!S.keyFam || typeof S.keyFam !== 'object') S.keyFam = {};
+  const e = S.keyFam[key];
+  if(!(e && e.f === f.id && +e.size > 0)){ const own = famRows(f).find(r => r.ref === famRef(p.offers[0].supplier, p.offers[0].item.name)); S.keyFam[key] = {f: f.id, size: own && own.known ? round4(own.size) : round4(x.size)}; save(); }
+  if(DR.ings.some(g => resolve(g.key) === key)){ DR.q = ''; drawDish(); return; }
+  drAddIng(key);
+}
 function drAddIng(key){ const p = productMap().get(key); if(!p || !DR) return; DR.ings.push({key, name:p.name, per100:0}); DR.q = ''; drDirty(); drawDish();
   setTimeout(() => { const ins = document.querySelectorAll('#sp-modalRoot .dr-ing input'); const e = ins[ins.length - 1]; if(e){ e.focus(); e.select && e.select(); } }, 40); }
 function drQty(i, v){ const g = DR && DR.ings[i]; if(!g) return; const n = num(v); g.per100 = round4(Math.max(0, n >= 0 ? n : 0) * 100); drDirty(); drawDish(); }
 function drStep(i, dir){ const g = DR && DR.ings[i]; if(!g) return; const p = productMap().get(resolve(g.key)); const st = qtyStep(p ? p.unit : ''); const cur = perDiner(g);
   const n = dir > 0 ? Math.floor(round4(cur / st)) * st + st : Math.ceil(round4(cur / st)) * st - st; g.per100 = round4(Math.max(0, n) * 100); drDirty(); drawDish(); }
+/* כמות לסועד ביחידה של המוצר שלי (ק״ג / ליטר). נשמרת ביחידה של המפתח: per100 = כמות / גודל × 100 */
+function drQtyF(i, v, size){ const g = DR && DR.ings[i]; if(!g || !(size > 0)) return; const n = num(v); g.per100 = round4(Math.max(0, n >= 0 ? n : 0) / size * 100); drDirty(); drawDish(); }
+function drStepF(i, dir, size){ const g = DR && DR.ings[i]; if(!g || !(size > 0)) return; const st = 0.01, cur = round4(perDiner(g) * size);
+  const n = dir > 0 ? Math.floor(round4(cur / st)) * st + st : Math.ceil(round4(cur / st)) * st - st; g.per100 = round4(Math.max(0, n) / size * 100); drDirty(); drawDish(); }
 function drDelIng(i){ if(!DR) return; DR.ings.splice(i, 1); drDirty(); drawDish(); }
 function drScale(p){ if(!DR) return; const f = (100 + p) / (100 + (DR.adj || 0)); DR.ings.forEach(g => { g.per100 = round4((+g.per100 || 0) * f); }); DR.adj = p; drDirty(); drawDish(); }
 function drSideListHtml(){
@@ -24703,7 +24744,7 @@ function agentContext(){
   const dishes = S.dishes.map(d => ({name:d.name, type: d.side ? 'תוספת' : dCat(d).l, favorite: !!d.fav, cost_per_diner: r2(dishCost1(d, pm)),
     fixed_sides: (d.sides||[]).map(name).filter(Boolean), kitchen_feedback: (() => { const a = fbSince(d); return {ran_out: a.filter(x => x.v === 'out').length, leftovers: a.filter(x => x.v === 'left').length}; })(),
     note: d.note || undefined,
-    ingredients: d.ings.map(g => { const p = pm.get(resolve(g.key)); return {product: p ? p.name : g.name, qty_per_diner: perDiner(g), unit: p ? p.unit : '', cheapest: p ? {supplier: p.offers[0].supplier, price: p.offers[0].price} : 'לא נמצא במחירונים', other_offers: p ? p.offers.slice(1, 3).map(o => ({supplier:o.supplier, price:o.price})) : []}; })}));
+    ingredients: d.ings.map(g => { const p = pm.get(resolve(g.key)); return {product: p ? p.name : g.name, qty_per_diner: perDiner(g), unit: p ? p.unit : '', cheapest: p ? (kp => ({supplier: kp.sup, price: kp.price}))(kPrice(g.key, pm)) : 'לא נמצא במחירונים', other_offers: p ? p.offers.slice(1, 3).map(o => ({supplier:o.supplier, price:o.price})) : []}; })}));
   const menu = activeWeeks().map(w => ({week: WEEK_LBL(w), days: [0,1,2,3,4,5,6].map(d => ({day: d === 6 ? 'שבת' : DAYS[d], meals: mealsOf(w, d).map(m => ({meal: m.meal, diners: +m.diners || 0, cost_per_diner: r2(mealCost1(m, pm)), dishes: mealGroups(m).map(g => [g.main, ...g.sides].map(name).filter(Boolean).join(' + '))}))})).filter(x => x.meals.length)}));
   const ym = today().slice(0, 7);
   let shab = 0; try{ const cnt = countsForDates(`${ym}-01`, new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate()); cnt.forEach((wk, i) => { if(wk[6] && mealsOf(i + 1, 6).length) shab += wk[6]; }); }catch(_){}
@@ -24832,7 +24873,7 @@ function computeNeeds(cntOverride, deduct){
     m.dishes.forEach(did => { const d = S.dishes.find(x=>x.id===did); if(!d) return;
       d.ings.forEach(g => { const k = resolve(g.key); const q = g.per100 * m.diners / 100 * times; if(!q) return;
         const p = pm.get(k);
-        if(!need.has(k)) need.set(k, {key:k, name: p?.name || g.name, unit: p?.unit || '', catId: p?.catId || '', qty:0, from:new Set(), price: p ? p.offers[0].price : 0});
+        if(!need.has(k)) need.set(k, {key:k, name: p?.name || g.name, unit: p?.unit || '', catId: p?.catId || '', qty:0, from:new Set(), price: p ? kPrice(k, pm).price : 0});
         const n = need.get(k); n.qty += q; n.from.add(d.name); }); });
   });
   const rows = [...need.values()].map(n => {
@@ -25512,6 +25553,9 @@ function famForKey(key, refHint){
   const idx = itemIndex(), p = key ? productMap().get(resolve(key)) : null;
   let refs = p ? [...new Set(p.offers.map(o => famRef(o.supplier, o.item.name)))].filter(r => idx.has(r)) : [];
   if(refHint && idx.has(refHint) && !refs.includes(refHint)) refs.unshift(refHint);
+  /* דצמבר 2026: מוצר שחובר במפורש (S.keyFam) הולך תמיד למוצר שלי שבחרת */
+  const ke = key ? (S.keyFam||{})[resolve(key)] : null, kf0 = ke && ke.f ? famById(ke.f) : null;
+  if(kf0 && !refHint) return {f: kf0, refs: refs.filter(r => (kf0.items||[]).includes(r)), idx};
   if(!refs.length) return null;
   if(!Array.isArray(S.fams)) S.fams = [];
   let f = S.fams.find(x => refs.some(r => (x.items||[]).includes(r)));
@@ -25529,7 +25573,10 @@ function toBasket(key, qty, o){
   const r = famForKey(key, o.ref); if(!r) return null;
   const f = r.f, rows = famRows(f, r.idx);
   const base = rows.find(x => x.ref === o.ref) || rows.find(x => r.refs.includes(x.ref)) || rows[0];
-  const add = r2((+qty || 0) * (base ? base.size : 1));
+  /* כמה ק״ג / ליטר ביחידה של המפתח: מהחיבור במלאי, אם הפריט שלו לא ידוע או לא במוצר */
+  let mult = base ? base.size : 1;
+  if(!(o.ref && rows.some(x => x.ref === o.ref)) && !(base && base.known && r.refs.includes(base.ref))){ const ki = kInfo(key); if(ki && ki.f === f && ki.size > 0) mult = ki.size; }
+  const add = r2((+qty || 0) * mult);
   if(add > 0){
     const cur = bkQ(f);
     BK.qty[f.id] = o.mode === 'set' ? add : o.mode === 'max' ? Math.max(cur, add) : r2(cur + add);
@@ -26123,6 +26170,222 @@ function qmMove(fromId, i, toId){
 }
 function qmDetach(fromId, i){ const a = famById(fromId), ref = RGA[i]; if(!a || !ref) return; const snap = qmSnap(); qmPull(a, ref); QMS.delete(ref); QMV.moving = null; qmDone(snap, 'נותק וחזר לשיוך'); }
 function qmOk(fromId, i){ const a = famById(fromId), ref = RGA[i]; if(!a || !ref) return; const snap = qmSnap(); if(!a.meta || typeof a.meta !== 'object') a.meta = {}; a.meta[ref] = {...(a.meta[ref]||{}), ok:1}; qmDone(snap, 'סומן כתקין'); }
+
+/* ============ מלאי ותפריט לפי "המוצרים שלי" (דצמבר 2026) ============
+   המלאי (S.par) והמנות (d.ings) נשמרים בדיוק כמו קודם, לפי מפתח מוצר. לא מעבירים ולא מוחקים כלום.
+   נוסף רק מיפוי: S.keyFam[מפתח] = {f: מזהה המוצר שלי, size: כמה ק״ג / ליטר / יח׳ של המוצר שלי יש ביחידה אחת של המפתח}.
+   ממנו: המחיר ליחידה = הזול לק״ג מכל הספקים במוצר × הגודל, וההזמנה ממירה לאריזה של הספק שנבחר.
+   מפתח בלי מיפוי מפורש: נמצא לבד דרך הפריטים שלו ב"הסל שלי" (כמו בהזמנה), עם הגודל מהשם. אם אין גודל – נשאר המחיר הקודם */
+function kInfo(k, pm){
+  pm = pm || productMap(); k = resolve(k || '');
+  const C = pm.__kf || (pm.__kf = new Map()); if(C.has(k)) return C.get(k);
+  let out = null;
+  if(Array.isArray(S.fams) && S.fams.length){
+    const idx = pm.__idx || (pm.__idx = itemIndex());
+    const p = pm.get(k), e = (S.keyFam || {})[k];
+    let f = e && e.f ? famById(e.f) : null;
+    const own = p && p.offers.length ? famRef(p.offers[0].supplier, p.offers[0].item.name) : '';
+    if(!f && p){ const rs = new Set(p.offers.map(o => famRef(o.supplier, o.item.name))); f = S.fams.find(x => (x.items || []).some(r => rs.has(r))) || null; }
+    if(f){
+      const rows = famRows(f, idx), mine = rows.find(x => x.ref === own);
+      const size = e && e.f === f.id && +e.size > 0 ? +e.size : (mine && mine.known ? mine.size : 0);
+      const pool = rows.filter(x => x.known && x.ppu > 0), pr = f.pref ? pool.filter(x => x.type === f.pref) : [];
+      const best = (pr.length ? pr : pool).slice().sort((a, b) => a.ppu - b.ppu)[0] || null;
+      out = {f, size, best, ex: !!(e && e.f === f.id), price: size > 0 && best ? round4(best.ppu * size) : 0, sup: best ? best.sup : ''};
+    }
+  }
+  C.set(k, out); return out;
+}
+/* המחיר ליחידה של מוצר (ביחידה שבה סופרים אותו / כתובה הכמות במנה). בלי מיפוי עם גודל – כמו קודם: הפריט הזול */
+function kPrice(k, pm){
+  pm = pm || productMap(); const i = kInfo(k, pm);
+  if(i && i.price > 0) return {price: i.price, sup: i.sup, fam: true, i};
+  const p = pm.get(resolve(k || ''));
+  return p && p.offers.length ? {price: p.offers[0].price, sup: p.offers[0].supplier, fam: false, i} : {price: 0, sup: '', fam: false, i};
+}
+const kUnitSame = (u, fu) => String(u || '').replace(/[״"'׳]/g, '') === String(fu || '').replace(/[״"'׳]/g, '');
+/* שורה קטנה במלאי: לאיזה מוצר שלי זה שייך, כמה זה בק״ג, ומי הזול */
+function kLineHTML(k, p, pm){
+  const i = kInfo(k, pm); if(!i) return '';
+  const prod = (pm || productMap()).get(resolve(k)), u = prod ? (uLbl(prod.unit) || 'יח׳') : 'יח׳';
+  const fu = i.f.unit === 'יח׳' ? 'יח׳' : i.f.unit;
+  const conv = i.size > 0 && !(kUnitSame(u, fu) && Math.abs(i.size - 1) < 1e-6) && +p.current > 0 ? ` · ≈ ${qn(r2(p.current * i.size))} ${esc(fu)}` : '';
+  return `<span class="kline">${ic('link','sm')}<button class="kl-f" onclick="with(SP){openFam('${i.f.id}')}">${esc(i.f.name)}</button>${conv}${i.price > 0 ? ` · הזול: ${esc(i.sup)} ${money(i.price)} ל${esc(u)}` : i.size > 0 ? '' : ` · <button class="kl-f a" onclick="with(SP){openKMig()}">חסר גודל</button>`}</span>`;
+}
+
+/* ---------- חלון ההעברה (פעם אחת, ואפשר לחזור אליו מהמלאי / מהתפריט) ---------- */
+let KM = null;
+function kmKeys(){
+  const ks = new Map();
+  Object.keys(S.par || {}).forEach(k => ks.set(resolve(k), {par: true, dish: false}));
+  (S.dishes || []).forEach(d => (d.ings || []).forEach(g => { const k = resolve(g.key || ''); if(!k) return; const o = ks.get(k) || {par: false, dish: false, name: g.name}; o.dish = true; o.dishName = o.dishName || d.name; ks.set(k, o); }));
+  return ks;
+}
+/* מה ההעברה תעשה לכל מוצר. לא משנה כלום – רק מחשב */
+function kmPlan(){
+  const pm = productMap(), idx = itemIndex(), ks = kmKeys(), auto = [], ask = [], none = [], done = [];
+  ks.forEach((o, k) => {
+    const p = pm.get(k);
+    if(!p){ none.push({k, name: o.name || k, dish: o.dishName || ''}); return; }
+    const e = (S.keyFam || {})[k];
+    if(e && e.f && famById(e.f) && +e.size > 0){ done.push({k, p, f: famById(e.f), size: +e.size}); return; }
+    const i = kInfo(k, pm);
+    const own = idx.get(famRef(p.offers[0].supplier, p.offers[0].item.name));
+    if(!i){
+      const fu = own ? famUnitOf([{it: own.it}]) : 'יח׳', sz = own ? itemSize(own.it, fu) : 0;
+      (sz > 0 ? auto : ask).push({k, p, o, f: null, fu, size: sz, create: true, why: sz > 0 ? 'אין מוצר שלי – ייווצר' : ''});
+      return;
+    }
+    if(i.size > 0) auto.push({k, p, o, f: i.f, fu: i.f.unit, size: i.size, why: ''});
+    else {
+      const sizes = [...new Set(famRows(i.f, idx).filter(x => x.known).map(x => r2(x.size)))].sort((a, b) => a - b).slice(0, 3);
+      ask.push({k, p, o, f: i.f, fu: i.f.unit, size: 0, sizes});
+    }
+  });
+  /* מוצרים במלאי שנופלים לאותו מוצר שלי: לשאול אם להשאיר נפרד או לספור יחד */
+  const byF = new Map();
+  [...auto, ...done, ...ask].filter(x => x.f && S.par[x.k]).forEach(x => { if(!byF.has(x.f.id)) byF.set(x.f.id, []); byF.get(x.f.id).push(x); });
+  const groups = [...byF.values()].filter(g => g.length > 1);
+  return {auto, ask, none, done, groups};
+}
+function openKMig(){
+  if(isCook()) return;
+  KM = {sz: {}, grp: {}, all: false, plan: kmPlan()};
+  if(!S.meta || typeof S.meta !== 'object') S.meta = {};
+  if(!S.meta.kmSeen){ S.meta.kmSeen = today(); save(); }
+  drawKMig();
+}
+function drawKMig(){
+  if(!KM) return;
+  const P = KM.plan, A = P.auto, Q = P.ask, G = P.groups;
+  const log = S.keyFamLog && S.keyFamLog.at && dayDiff(S.keyFamLog.at, today()) <= 30 ? S.keyFamLog : null;
+  const nPar = A.filter(x => S.par[x.k]).length + Q.filter(x => S.par[x.k]).length, nDish = A.filter(x => x.o.dish).length + Q.filter(x => x.o.dish).length;
+  const answered = Q.filter(x => +KM.sz[x.k] > 0).length + G.filter(g => KM.grp[g[0].f.id]).length;
+  const totalQ = Q.length + G.length;
+  const fuL = fu => fu === 'יח׳' ? 'יחידות' : fu;
+  const autoRow = x => `<div class="km-row"><span><b>${esc(x.p.name)}</b> <span class="muted">${S.par[x.k] ? `· במלאי ${qn(S.par[x.k].current || 0)} ${esc(uLbl(x.p.unit) || 'יח׳')}` : ''}${x.o.dishName ? ` · במנה ${esc(x.o.dishName)}` : ''}</span></span>
+      <span>${x.create ? `ייווצר מוצר שלי "${esc(cleanName(x.p.name))}"` : `"${esc(x.f.name)}"`} <span class="muted sp-num">· יחידה = ${qn(x.size)} ${esc(x.fu === 'יח׳' ? 'יח׳' : x.fu)}</span></span></div>`;
+  modal(`<div class="mhead"><h2>חיבור המלאי והתפריט ל"מוצרים שלי"</h2>${closeBtn()}</div>
+    <div class="km-safe">${ic('check','sm')}<span>הספירות, המינימום, המלאי החודשי והמנות נשארים שמורים כמו שהם. נוסף רק חיבור לכל מוצר: לאיזה מוצר שלי הוא שייך וכמה יש ביחידה. אחרי זה עלות המנות והמלאי החודשי מחושבים לפי הזול לק״ג מכל הספקים.${log ? ' אפשר להחזיר את ההעברה האחרונה עד 30 יום אחריה.' : ''}</span></div>
+    <div class="kpis">
+      <div class="kpi"><span class="k">מוצרים במלאי</span><span class="tv sp-num">${Object.keys(S.par || {}).length}</span></div>
+      <div class="kpi"><span class="k">מוצרים במנות</span><span class="tv sp-num">${[...kmKeys().values()].filter(o => o.dish).length}</span></div>
+      <div class="kpi"><span class="k">כבר מחוברים</span><span class="tv sp-num">${P.done.length}</span></div>
+      <div class="kpi"><span class="k">עוברים לבד</span><span class="tv sp-num">${A.length}</span></div>
+      <div class="kpi"><span class="k">צריכים תשובה</span><span class="tv sp-num">${totalQ - answered}</span></div>
+    </div>
+    ${A.length ? `<h3>עוברים לבד</h3><div class="km-list">${(KM.all ? A : A.slice(0, 4)).map(autoRow).join('')}</div>
+      ${A.length > 4 ? `<button class="sb sb-ghost sm" onclick="with(SP){KM.all=!KM.all;drawKMig()}">${KM.all ? 'פחות' : `הצג את כל ${A.length}`}</button>` : ''}` : ''}
+    ${totalQ ? `<h3>צריך תשובה שלך</h3><div class="mt-grid">
+      ${Q.map(x => `<div class="mt-card ${+KM.sz[x.k] > 0 ? 'ok' : ''}">
+        <div class="row between" style="flex-wrap:nowrap"><b class="mt-name">${esc(x.p.name)}</b><span class="tag ${+KM.sz[x.k] > 0 ? 'g' : 'a'}">${+KM.sz[x.k] > 0 ? 'נענה' : 'לבחור'}</span></div>
+        <span class="muted">${S.par[x.k] ? `במלאי סופרים ${qn(S.par[x.k].current || 0)} ${esc(uLbl(x.p.unit) || 'יח׳')}. ` : ''}${x.o.dishName ? `מופיע במנה "${esc(x.o.dishName)}". ` : ''}${x.f ? `שייך למוצר שלי "${esc(x.f.name)}".` : 'אין לו עדיין מוצר שלי, ייווצר.'} בשם הפריט לא כתוב כמה ${esc(fuL(x.fu))} יש ביחידה.</span>
+        <b>כמה ${esc(fuL(x.fu))} יש ביחידה אחת שאתה סופר / כותב במנה?</b>
+        <div class="chips">${(x.sizes || []).map(s => `<button class="chip" aria-pressed="${+KM.sz[x.k] === s}" onclick="with(SP){KM.sz[RGA[${rg(x.k)}]]=${s};drawKMig()}">${qn(s)} ${esc(x.fu === 'יח׳' ? 'יח׳' : x.fu)}</button>`).join('')}
+          <label class="km-in"><span class="muted">אחר:</span><input class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${KM.sz[x.k] && !(x.sizes || []).includes(+KM.sz[x.k]) ? KM.sz[x.k] : ''}" placeholder="${esc(x.fu === 'יח׳' ? 'יח׳' : x.fu)}" onchange="with(SP){KM.sz[RGA[${rg(x.k)}]]=+this.value||0;drawKMig()}"></label></div>
+      </div>`).join('')}
+      ${G.map(g => { const id = g[0].f.id, v = KM.grp[id] || '', fu = g[0].f.unit === 'יח׳' ? 'יח׳' : g[0].f.unit;
+        const szOf = x => +KM.sz[x.k] > 0 ? +KM.sz[x.k] : x.size, okAll = g.every(x => szOf(x) > 0);
+        const tot = f => r2(g.reduce((s, x) => s + (+(S.par[x.k] || {})[f] || 0) * szOf(x), 0));
+        return `<div class="mt-card ${v ? 'ok' : ''}">
+        <div class="row between" style="flex-wrap:nowrap"><b class="mt-name">${esc(g[0].f.name)}</b><span class="tag ${v ? 'g' : 'a'}">${v ? 'נענה' : 'לבחור'}</span></div>
+        <span class="muted">במלאי יש ${g.length} מוצרים שהם אותו מוצר שלי: ${g.map(x => `${esc(x.p.name)} (${qn(S.par[x.k].current || 0)} ${esc(uLbl(x.p.unit) || 'יח׳')}, מינימום ${qn(S.par[x.k].min || 0)})`).join(' · ')}</span>
+        <b>איך לספור אותם במלאי?</b>
+        <button class="km-opt ${v === 'two' ? 'on' : ''}" onclick="with(SP){KM.grp['${id}']='two';drawKMig()}"><b>להשאיר נפרד</b><span class="muted">מומלץ. לכל אחד מלאי ומינימום משלו. בהשוואה ובהזמנה הם מוצר אחד</span></button>
+        <button class="km-opt ${v === 'one' ? 'on' : ''}" onclick="with(SP){KM.grp['${id}']='one';drawKMig()}"><b>ספירה אחת</b><span class="muted sp-num">${okAll ? `ביחד ${qn(tot('current'))} ${esc(fu)}, מינימום ${qn(tot('min'))} ${esc(fu)}. ` : 'צריך קודם לענות על גודל היחידה למעלה. '}אפשר להחזיר עד 30 יום</span></button>
+      </div>`; }).join('')}
+    </div>` : ''}
+    ${P.none.length ? `<div class="km-info"><b>לידיעה</b><span>${P.none.slice(0, 6).map(x => esc(x.name) + (x.dish ? ` (במנה ${esc(x.dish)})` : '')).join(', ')}${P.none.length > 6 ? ` ועוד ${P.none.length - 6}` : ''}: לא נמצאים באף מחירון. הם נשארים כמו שהם, והעלות שלהם תחסר עד שיהיה מחיר.</span></div>` : ''}
+    <div class="row between">
+      <span class="muted">${totalQ - answered > 0 ? `נשארו ${totalQ - answered} שאלות. אפשר לבצע עכשיו: מה שלא נענה נשאר כמו היום, ותוכל לענות אחר כך.` : A.length || answered ? 'הכל מוכן.' : 'אין כרגע מה להעביר.'}</span>
+      <div class="row">
+        ${log ? `<button class="sb sb-ghost sm danger" onclick="with(SP){kmUndoAsk()}">החזר למצב הקודם</button>` : ''}
+        <button class="sb sb-ghost" onclick="with(SP){closeModal()}">אחר כך</button>
+        ${A.length || answered ? `<button class="sb" onclick="with(SP){kmApply()}">${ic('check','sm')}בצע העברה</button>` : ''}
+      </div>
+    </div>`, 'wide');
+}
+/* מבצע: כותב מיפויים, יוצר מוצרים שלי חסרים, ומאחד ספירות רק במקום שבחרת "ספירה אחת". הכל נרשם ביומן להחזרה */
+function kmApply(){
+  if(!KM) return;
+  const P = KM.plan, log = {at: today(), keys: {}, created: [], merges: [], meta: []};
+  if(!S.keyFam || typeof S.keyFam !== 'object') S.keyFam = {};
+  const put = (x, size) => {
+    let f = x.f;
+    if(!f){ const before = new Set((S.fams || []).map(y => y.id)); const r = famForKey(x.k); if(!r) return; f = r.f; if(!before.has(f.id)) log.created.push(f.id); }
+    log.keys[x.k] = S.keyFam[x.k] ? {...S.keyFam[x.k]} : null;
+    S.keyFam[x.k] = {f: f.id, size: round4(size)};
+    /* גודל שענית נרשם גם על הפריט עצמו במוצר שלי – כך גם ההשוואה וההזמנה יודעות אותו (בלי "?") */
+    const own = famRef(x.p.offers[0].supplier, x.p.offers[0].item.name);
+    if((f.items || []).includes(own)){
+      if(!f.meta || typeof f.meta !== 'object') f.meta = {};
+      const prev = f.meta[own] ? {...f.meta[own]} : null;
+      if(!(+(prev || {}).size > 0) && !(itemSize(x.p.offers[0].item, f.unit) > 0)){ log.meta.push({f: f.id, ref: own, prev}); f.meta[own] = {...(prev || {}), size: round4(size)}; }
+    }
+  };
+  P.auto.forEach(x => put(x, x.size));
+  P.ask.forEach(x => { if(+KM.sz[x.k] > 0) put(x, +KM.sz[x.k]); });
+  P.groups.forEach(g => {
+    if(KM.grp[g[0].f.id] !== 'one') return;
+    const to = g.slice().sort((a, b) => (+(S.par[b.k] || {}).current || 0) - (+(S.par[a.k] || {}).current || 0))[0];
+    const ts = +((S.keyFam[to.k] || {}).size) || to.size; if(!(ts > 0)) return;
+    g.filter(x => x !== to).forEach(x => {
+      const fs = +((S.keyFam[x.k] || {}).size) || x.size; if(!(fs > 0) || !S.par[x.k] || !S.par[to.k]) return;
+      const m = {from: x.k, to: to.k, parFrom: {...S.par[x.k]}, parTo: {...S.par[to.k]}, link: S.links[x.k] || null, repoint: Object.keys(S.links).filter(y => S.links[y] === x.k)};
+      const c = fs / ts, pt = S.par[to.k], pf = S.par[x.k];
+      ['current', 'min', 'monthly'].forEach(fl => { const v = (+pt[fl] || 0) + (+pf[fl] || 0) * c; if(v > 0 || pt[fl] !== undefined) pt[fl] = r2(v); });
+      m.c = c; m.after = {...pt};
+      delete S.par[x.k]; S.links[x.k] = to.k; m.repoint.forEach(y => { S.links[y] = to.k; });
+      log.merges.push(m);
+    });
+  });
+  S.keyFamLog = log;
+  if(!S.meta || typeof S.meta !== 'object') S.meta = {};
+  S.meta.kmDone = today();
+  save(); closeModal(); render();
+  const n = Object.keys(log.keys).length;
+  toast(`חוברו ${n} מוצרים${log.merges.length ? `, ${log.merges.length} ספירות אוחדו` : ''}`, kmUndo);
+}
+function kmUndoAsk(){
+  modal(`<div class="mhead"><h2>להחזיר את ההעברה?</h2>${closeBtn()}</div>
+    <p>החיבורים שנוצרו בהעברה מ־${heDate(S.keyFamLog.at)} יוסרו, וספירות שאוחדו יחזרו להיות נפרדות כמו שהיו. ספירות שעשית מאז על המוצר המאוחד נשארות עליו.</p>
+    <div class="row" style="justify-content:flex-end"><button class="sb sb-ghost" onclick="with(SP){openKMig()}">ביטול</button><button class="sb danger" onclick="with(SP){kmUndo();closeModal()}">כן, להחזיר</button></div>`);
+}
+/* החזרה: המיפויים חוזרים למה שהיו, ספירות שאוחדו חוזרות כמו שהיו לפני (בלי לגעת במוצר המאוחד מעבר למה שהועבר אליו). מוצרים שלי שנוצרו נשארים – הם לא מזיקים ואולי כבר בשימוש בהזמנה */
+function kmUndo(){
+  const L = S.keyFamLog; if(!L || !L.keys) return;
+  Object.entries(L.keys).forEach(([k, prev]) => { if(prev) S.keyFam[k] = prev; else delete S.keyFam[k]; });
+  (L.meta || []).forEach(m => { const f = famById(m.f); if(!f || !f.meta) return; if(m.prev) f.meta[m.ref] = m.prev; else delete f.meta[m.ref]; });
+  (L.merges || []).slice().reverse().forEach(m => {
+    const pt = S.par[m.to];
+    if(pt){
+      /* שדה שלא השתנה מאז האיחוד חוזר בדיוק למה שהיה; שדה שעודכן מאז – מורידים ממנו רק את מה שהועבר אליו */
+      ['current', 'min', 'monthly'].forEach(fl => {
+        if(pt[fl] === (m.after || {})[fl]){ if(m.parTo[fl] === undefined) delete pt[fl]; else pt[fl] = m.parTo[fl]; }
+        else if(pt[fl] !== undefined) pt[fl] = Math.max(0, r2((+pt[fl] || 0) - (+m.parFrom[fl] || 0) * (+m.c || 1)));
+      });
+      if(pt.countedAt === (m.after || {}).countedAt) pt.countedAt = m.parTo.countedAt;
+    }
+    S.par[m.from] = m.parFrom;
+    if(m.link) S.links[m.from] = m.link; else delete S.links[m.from];
+    (m.repoint || []).forEach(y => { S.links[y] = m.from; });
+  });
+  S.keyFamLog = null; save(); render(); toast('ההעברה הוחזרה');
+}
+/* באנר במלאי ובתפריט כשיש מוצרים שעוד לא חוברו */
+function kmBannerHTML(){
+  if(isCook() || !Array.isArray(S.fams) || !S.fams.length) return '';
+  const P = kmPlan(), n = P.auto.length + P.ask.length + P.groups.length;
+  if(!n) return '';
+  return `<div class="plbar"><span>${ic('link','sm')} <b class="sp-num">${n}</b> מוצרים במלאי ובתפריט עוד לא מחוברים ל"מוצרים שלי"${P.ask.length ? `, ${P.ask.length} מהם צריכים תשובה קצרה` : ''}</span><button class="sb sm" onclick="with(SP){openKMig()}">${ic('link','sm')}לחבר</button></div>`;
+}
+/* פותח את החלון פעם אחת אוטומטית, בכניסה הראשונה למלאי או לתפריט אחרי העדכון */
+function kmAutoOpen(){
+  if(isCook() || (S.meta && S.meta.kmSeen) || !Array.isArray(S.fams) || !S.fams.length) return;
+  if(synced['supplyBasket-data'] === undefined || blockedKeys['supplyBasket-data']) return;
+  const P = kmPlan(); if(!(P.auto.length + P.ask.length + P.groups.length)) return;
+  setTimeout(openKMig, 150);
+}
 
 /* ============ השוואת ספקים (דצמבר 2026) ============
    מחליף את "השוואת מחירים". משווה שני ספקים לפי המוצרים שלי (S.fams, "הסל שלי"):
@@ -26921,10 +27184,11 @@ function renderStock(){
   $('#sp-view').innerHTML = `
   <div class="sp-card">
     <div class="row between"><h2>ספירת מלאי ומינימום</h2><span class="row">${parRows.length||Object.keys(S.par).length?`<button class="sb sm" onclick="with(SP){openCount()}">${ic('count','sm')}ספירה במחסן</button>`:''}${!cook?`<button class="sb sb-soft sm" onclick="with(SP){openStockImport()}">${ic('upload','sm')}ייבוא מטבלה</button>`:''}</span></div>
+    ${kmBannerHTML()}
     <p class="muted" style="margin:0">ליד כל מוצר בוחרים אם סופרים ביחידות או בקרטונים. מלאי חודשי = כמה צריך לחודש, והשלמת המלאי מזמינה עד אליו.</p>
     <div class="chips">${[{id:'',name:'הכל'},...S.cats].map(c=>`<button class="chip" aria-pressed="${STK.cat===c.id}" onclick="with(SP){STK.cat='${c.id}';renderStock()}">${esc(c.name)}${c.id&&bmCat(c.id).length?` <span class="sp-num">(${bmCat(c.id).length})</span>`:''}</button>`).join('')}</div>
     ${!cook && mc.n ? `<div class="mcost"><span class="muted">מלאי חודשי${STK.cat?' בקטגוריה':''} · <span class="sp-num">${mc.n===1?'מוצר אחד':mc.n+' מוצרים'}</span></span><b class="sp-num">${money(mc.t)}</b><span class="muted">לפי המחיר הזול במחירונים</span></div>`:''}
-    <div>${parRows.length ? parRows.map(({k,p,prod})=>parRowHTML(k,p,prod,cook)).join('') : `<div class="sp-empty">${STK.cat?'עוד אין מוצרים במעקב בקטגוריה הזו.':'עוד אין מוצרים במעקב מלאי.'}</div>`}</div>
+    <div>${parRows.length ? parRows.map(({k,p,prod})=>parRowHTML(k,p,prod,cook,pm)).join('') : `<div class="sp-empty">${STK.cat?'עוד אין מוצרים במעקב בקטגוריה הזו.':'עוד אין מוצרים במעקב מלאי.'}</div>`}</div>
     <div class="row">
       ${!cook ? (STK.cat ? `<select style="width:auto" aria-label="הוספת מוצר למעקב" onchange="with(SP){if(this.value){S.par[this.value]={min:0,current:0,countedAt:''};STK.focus=this.value;save();renderStock()}}"><option value="">+ מוצר למעקב</option>${untracked.map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join('')}</select>` : '<span class="muted">בחר קטגוריה כדי להוסיף מוצרים למעקב</span>') : ''}
       ${!cook && STK.cat && bmCat(STK.cat).length ? `<button class="sb sm" onclick="with(SP){parToOrder('${STK.cat}')}">${ic('cart','sm')}הזמנה מהחסר (${bmCat(STK.cat).length})</button>`:''}
@@ -26951,6 +27215,7 @@ function renderStock(){
       </div>`; }).join('') : `<div class="sp-empty">אין עודפים במלאי.</div>`}
     <p class="muted">עודף שמתקרב לתוקף כדאי לשבץ בתפריט השבוע. בחישוב ההזמנה מהתפריט הוא מקוזז אוטומטית.</p>
   </div>`;
+  kmAutoOpen();
   if(STK.focus){ const el = document.getElementById('sp-par-'+parId(STK.focus)); el && el.scrollIntoView({block:'center'}); STK.focus = null; }
 }
 const parId = k => Array.from(k).map(c=>c.charCodeAt(0).toString(36)).join('');
@@ -26958,11 +27223,11 @@ const parId = k => Array.from(k).map(c=>c.charCodeAt(0).toString(36)).join('');
 function parSet(k, f, d, v){ const p = S.par[k]; if(!p) return; const dv = parDiv(p);
   const val = v!==undefined && v!==null ? num(v)*dv : r2((+p[f]||0) + d*dv);
   p[f] = val>=0 ? r2(val) : 0; if(f==='current') p.countedAt = today(); save(); renderStock(); renderTop(); }
-function parRowHTML(k, p, prod, cook){
+function parRowHTML(k, p, prod, cook, pm){
   const d = parDiv(p), u = parULbl(p, prod), base = uLbl(prod.unit) || 'יח׳';
   const low = p.min>0 && p.current < p.min, under = !low && p.monthly>0 && p.current < p.monthly;
   return `<div class="par par2" id="sp-par-${parId(k)}" ${STK.focus===k?'style="background:var(--sp-tint-a);border-radius:10px;padding-inline:8px"':''}>
-    <div class="pname"><div>${esc(prod.name)}</div><span class="muted">${esc(prod.unit)}${p.countedAt?` · נספר ${heDate(p.countedAt)}`:' · עוד לא נספר'}</span>
+    <div class="pname"><div>${esc(prod.name)}</div><span class="muted">${esc(prod.unit)}${p.countedAt?` · נספר ${heDate(p.countedAt)}`:' · עוד לא נספר'}</span>${cook ? '' : kLineHTML(k, p, pm)}
       <div class="pmode"><div class="seg small" role="group" aria-label="סופרים לפי"><button aria-pressed="${d===1}" ${cook?'disabled':''} onclick="with(SP){setParUnits('${k}')}">יח׳</button><button aria-pressed="${d>1}" ${cook?'disabled':''} onclick="with(SP){openParMode('${k}')}">קרטונים</button></div>
         ${d>1?`<button class="pkchip on" ${cook?'disabled':''} title="שינוי גודל הקרטון" onclick="with(SP){openParMode('${k}')}">${ic('box','sm')}<span class="sp-num">קרטון = ${d} ${esc(base)}</span></button>`:''}</div></div>
     <div class="pcol"><span class="plbl">יש במלאי (${u})</span>
@@ -27398,7 +27663,7 @@ function setParUnits(k){
 function doParUnits(k){ const p = S.par[k]; if(p){ p.mode = 'unit'; save(); } closeModal(); renderStock(); renderTop(); toast('נספר ביחידות'); }
 function monthlyCost(keys){
   const pm = productMap(); let t = 0, n = 0;
-  keys.forEach(k => { const p = S.par[k], prod = pm.get(k); if(prod && p && p.monthly > 0){ t += p.monthly * prod.offers[0].price; n++; } });
+  keys.forEach(k => { const p = S.par[k], prod = pm.get(k); if(prod && p && p.monthly > 0){ t += p.monthly * kPrice(k, pm).price; n++; } });
   return {t:r2(t), n};
 }
 
@@ -28665,7 +28930,24 @@ Object.defineProperties(SPX, {
 "mtAi":{get(){return mtAi},enumerable:true},
 "famHistHTML":{get(){return famHistHTML},enumerable:true},
 "famNoteFormHTML":{get(){return famNoteFormHTML},enumerable:true},
-"famAddNote":{get(){return famAddNote},enumerable:true}
+"famAddNote":{get(){return famAddNote},enumerable:true},
+"KM":{get(){return KM},set(v){KM=v},enumerable:true},
+"kInfo":{get(){return kInfo},enumerable:true},
+"kPrice":{get(){return kPrice},enumerable:true},
+"kUnitSame":{get(){return kUnitSame},enumerable:true},
+"kLineHTML":{get(){return kLineHTML},enumerable:true},
+"kmKeys":{get(){return kmKeys},enumerable:true},
+"kmPlan":{get(){return kmPlan},enumerable:true},
+"openKMig":{get(){return openKMig},enumerable:true},
+"drawKMig":{get(){return drawKMig},enumerable:true},
+"kmApply":{get(){return kmApply},enumerable:true},
+"kmUndoAsk":{get(){return kmUndoAsk},enumerable:true},
+"kmUndo":{get(){return kmUndo},enumerable:true},
+"kmBannerHTML":{get(){return kmBannerHTML},enumerable:true},
+"kmAutoOpen":{get(){return kmAutoOpen},enumerable:true},
+"drQtyF":{get(){return drQtyF},enumerable:true},
+"drStepF":{get(){return drStepF},enumerable:true},
+"drAddFam":{get(){return drAddFam},enumerable:true}
 });
 return SPX;
 })();
@@ -28676,7 +28958,7 @@ return SPX;
 <script src="users.js"></script>
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
-<script src="prolinks.js?v=20261152"></script>
+<script src="prolinks.js?v=20261153"></script>
 <script src="projects.js?v=20261151"></script>
 <script src="waiting.js?v=20261151"></script>
 <script>
