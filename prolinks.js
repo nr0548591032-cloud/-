@@ -45,24 +45,66 @@
     return ORIGIN + "/pro.html#" + t.proToken;
   };
 
+  /* הודעה קצרה לאיש מקצוע: כותרת המשימה, מקום, תאריך יעד וקישור. בלי שורת "תכתוב לי בוצע" (הקישור מחליף אותה) */
+  function code(r){ try { return tkCode(r); } catch (e) { return ""; } }   // eslint-disable-line no-undef
+  function cfg(){ try { return proMsgCfg(); } catch (e) { return { open: "שלום {שם} 👋😊", bye: "🙏 תודה רבה ובהצלחה! 💪" }; } }   // eslint-disable-line no-undef
+  function fill(str, who){ return String(str || "").replace(/\{שם\}/g, who || "").trim(); }
+  function dueTxt(r){ if (!r.due) return ""; try { return dueDateHeb(r.due) || r.due; } catch (e) { return r.due; } }   // eslint-disable-line no-undef
+  function placeTxt(r){ return r.place && String(r.place).trim() ? String(r.place).trim() : ""; }
+  var ACT = "לעדכון \"התחלתי\" / \"בוצע\" עם תמונה";
+  function shortMsg(L, urls, who){
+    var c = cfg(), nums = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"];
+    var m = "🏢 *תיק ניהול בניין*\n";
+    var open = fill(c.open, who); if (open) m += open + "\n";
+    if (L.length === 1) {
+      var r = L[0];
+      m += "יש לי משימה בשבילך:\n\n📌 *" + (r.desc || "—") + "*\n";
+      if (placeTxt(r)) m += "📍 " + placeTxt(r) + "\n";
+      if (dueTxt(r)) m += "⏰ עד " + dueTxt(r) + "\n";
+      m += "\n👇 כל הפרטים, ו" + ACT + ":\n" + urls[0] + "\n";
+    } else {
+      m += "יש לי " + L.length + " משימות בשבילך:\n\n";
+      L.forEach(function(r, i){
+        m += (nums[i] || "▪️") + " *" + (r.desc || "—") + "*\n";
+        if (placeTxt(r)) m += "📍 " + placeTxt(r) + "\n";
+        if (dueTxt(r)) m += "⏰ עד " + dueTxt(r) + "\n";
+        m += urls[i] + "\n\n";
+      });
+      m += "👆 בכל קישור – כל הפרטים, ו" + ACT + "\n";
+    }
+    var bye = fill(c.bye, who); if (bye) m += "\n" + bye;
+    return m.replace(/\n+$/, "");
+  }
+  function shortNudge(t, url){
+    var m = "שלום " + String(t.assignee || "").split(/\s+/)[0] + " 👋\nרציתי לבדוק לגבי: *" + (t.desc || "") + "*";
+    if (placeTxt(t)) m += "\n📍 " + placeTxt(t);
+    if (t.waitFor) m += "\n⏳ מחכה ל: " + t.waitFor;
+    return m + "\n\n👇 " + ACT + ":\n" + url;
+  }
+
   /* הוספת הקישור להודעות לאיש מקצוע (ההודעה הרגילה + תזכורת) */
   function hook(){
     try {
       if (typeof buildProMessage === "function" && !buildProMessage.__pro) {                        // eslint-disable-line no-undef
         var o1 = buildProMessage;                                                                    // eslint-disable-line no-undef
         buildProMessage = function(list, who){                                                       // eslint-disable-line no-global-assign, no-undef
-          var m = o1.apply(this, arguments);
-          if (!OK) return m;
+          if (!OK) return o1.apply(this, arguments);
           var L = (list || []).filter(function(r){ return r && data.tasks.indexOf(r) >= 0; });     // eslint-disable-line no-undef
-          if (!L.length) return m;
-          var links = L.map(function(r){ var u = window.proLinkFor(r); return u ? (L.length > 1 ? "🔖 " + (function(){ try { return tkCode(r); } catch (e) { return ""; } })() + ": " : "") + u : ""; }).filter(Boolean);   // eslint-disable-line no-undef
-          return links.length ? m + "\n\n📲 לעדכון \"בוצע\" ושליחת תמונה:\n" + links.join("\n") : m;
+          if (!L.length) return o1.apply(this, arguments);
+          var urls = L.map(function(r){ return window.proLinkFor(r); });
+          if (urls.some(function(u){ return !u; })) return o1.apply(this, arguments);
+          // ברירת מחדל: הודעה קצרה – הפרטים המלאים נמצאים בדף שנפתח מהקישור
+          if (!window.proMsgFullMode || !window.proMsgFullMode()) return shortMsg(L, urls, who);
+          // הודעה מלאה (לפי בחירה בחלון השליחה): כל הפרטים + הקישורים בסוף
+          var m = o1.apply(this, arguments);
+          var links = L.map(function(r, i){ return (L.length > 1 ? "🔖 " + code(r) + ": " : "") + urls[i]; });
+          return m + "\n\n📲 לעדכון \"בוצע\" ושליחת תמונה:\n" + links.join("\n");
         };
         buildProMessage.__pro = true;                                                                // eslint-disable-line no-undef
       }
       if (typeof proNudgeText === "function" && !proNudgeText.__pro) {                              // eslint-disable-line no-undef
         var o2 = proNudgeText;                                                                       // eslint-disable-line no-undef
-        proNudgeText = function(t){ var m = o2.apply(this, arguments); var u = OK ? window.proLinkFor(t) : ""; return u ? m + "\n📲 לעדכון בקישור: " + u : m; };   // eslint-disable-line no-global-assign, no-undef
+        proNudgeText = function(t){ var u = OK ? window.proLinkFor(t) : ""; return u ? shortNudge(t, u) : o2.apply(this, arguments); };   // eslint-disable-line no-global-assign, no-undef
         proNudgeText.__pro = true;                                                                   // eslint-disable-line no-undef
       }
       if (typeof dbAlerts === "function" && !dbAlerts.__pro) {                                      // eslint-disable-line no-undef

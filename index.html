@@ -588,6 +588,10 @@
   .ws-ph.add[disabled]{ opacity:.6; cursor:wait; }
   .ws-ph-to{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-soft); margin-top:8px; flex-wrap:wrap; }
   .ws-ph-to select{ width:auto; max-width:100%; font-size:12.5px; }
+  .ws-mode{ display:flex; gap:4px; padding:4px; margin-bottom:6px; background:var(--tint-b, #f3efe8); border-radius:12px; }
+  .ws-mode button{ flex:1; min-width:0; border:none; background:transparent; border-radius:9px; padding:8px 6px; font-family:inherit; font-size:13px; font-weight:700; color:var(--ink-soft); cursor:pointer; }
+  .ws-mode button.on{ background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .ws-mode-hint{ font-size:12px; color:var(--ink-soft); margin-bottom:8px; line-height:1.45; }
   .ws-tpl{ margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:0 12px; }
   .ws-tpl summary{ cursor:pointer; font-size:13px; font-weight:700; padding:10px 0; color:var(--ink); }
   .ws-tpl-body{ display:flex; flex-direction:column; gap:9px; padding-bottom:12px; }
@@ -2816,6 +2820,11 @@ button.ct-tl:hover{background:#fbf7f0}
       <div id="wsTaskList" class="ws-task-list"></div>
       <div id="wsPhotosWrap" class="ws-photos-wrap" style="display:none"></div>
       <div id="wsPreviewWrap" style="display:none;margin-top:12px">
+        <div id="wsModeRow" class="ws-mode" style="display:none" role="group" aria-label="סוג ההודעה">
+          <button type="button" id="wsModeShort" onclick="wsSetMsgMode(false)">הודעה קצרה + קישור</button>
+          <button type="button" id="wsModeFull" onclick="wsSetMsgMode(true)">הודעה מלאה</button>
+        </div>
+        <div id="wsModeHint" class="ws-mode-hint" style="display:none"></div>
         <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:4px">תצוגה מקדימה של ההודעה (ניתן לערוך לפני השליחה):</div>
         <textarea id="wsPreview" rows="8" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:13.5px;box-sizing:border-box"></textarea>
       </div>
@@ -3725,7 +3734,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261151; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261152; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -8145,6 +8154,31 @@ function dueDateHeb(iso){
   const days = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
   return `יום ${days[d.getDay()]}, ${m[3]}.${m[2]}.${m[1]}`;
 }
+/* סוג ההודעה לאיש מקצוע: קצרה עם קישור (ברירת מחדל) או מלאה. נשמר ב-uiPrefs.proMsgFull בלבד */
+function proMsgFullMode(){ return !!(data.uiPrefs && data.uiPrefs.proMsgFull === true); }
+window.proMsgFullMode = proMsgFullMode;
+function wsSetMsgMode(full){
+  data.uiPrefs = data.uiPrefs || {};
+  data.uiPrefs.proMsgFull = !!full;
+  saveUiPrefs();
+  updateWorkSlipPreview();
+}
+function wsRenderMsgMode(){
+  const row = document.getElementById("wsModeRow"), hint = document.getElementById("wsModeHint");
+  if(!row || !hint) return;
+  const on = !!window.PRO_LINKS_OK;
+  row.style.display = on ? "flex" : "none";
+  hint.style.display = on ? "block" : "none";
+  if(!on) return;
+  const full = proMsgFullMode();
+  document.getElementById("wsModeShort").classList.toggle("on", !full);
+  document.getElementById("wsModeFull").classList.toggle("on", full);
+  document.getElementById("wsModeShort").setAttribute("aria-pressed", String(!full));
+  document.getElementById("wsModeFull").setAttribute("aria-pressed", String(full));
+  hint.textContent = full
+    ? "כל פרטי המשימה כתובים בהודעה, והקישור לעדכון בסוף. מתאים למי שלא פותח קישורים."
+    : "בהודעה רק הכותרת, המקום והתאריך. כל השאר (הערות, תמונות, כפתורי \"התחלתי\" ו\"בוצע\") בדף שנפתח מהקישור.";
+}
 function buildWorkSlipText(list){
   return buildProMessage(list, document.getElementById("wsAssignee").value);
 }
@@ -8154,6 +8188,7 @@ function updateWorkSlipPreview(){
   wsRenderPhotos();
   if(!list.length){ wrap.style.display = "none"; return; }
   wrap.style.display = "block";
+  wsRenderMsgMode();
   document.getElementById("wsPreview").value = buildWorkSlipText(list);
 }
 function markWorkSlipSent(list, opts){
@@ -28641,7 +28676,7 @@ return SPX;
 <script src="users.js"></script>
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
-<script src="prolinks.js"></script>
+<script src="prolinks.js?v=20261152"></script>
 <script src="projects.js?v=20261151"></script>
 <script src="waiting.js?v=20261151"></script>
 <script>
