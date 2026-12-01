@@ -3734,7 +3734,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261153; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261154; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -25001,7 +25001,7 @@ function drawExport(){
         <button aria-pressed="${EXP.layout==='compact'}" onclick="with(SP){EXP.layout='compact';drawExport()}">מינימום עמודים</button>
         <button aria-pressed="${EXP.layout==='page'}" onclick="with(SP){EXP.layout='page';drawExport()}">עמוד לכל שבוע</button>
       </div>
-      <span class="muted">${EXP.layout==='compact' ? 'טבלה צפופה לכל שבוע (ארוחות × ימים), וכמה שבועות נכנסים יחד בעמוד.' : 'כל שבוע בעמוד משלו, באותיות גדולות – נוח לתלות במטבח.'} באקסל כל השבועות שנבחרו בגיליון אחד.</span>
+      <span class="muted">${EXP.layout==='compact' ? 'טבלה צפופה לכל שבוע (ארוחות × ימים), והאותיות מוקטנות מעט לפי הצורך כדי שהשבועות ייכנסו בכמה שפחות עמודים – סבב של 4 שבועות בעמוד אחד.' : 'כל שבוע בעמוד משלו, באותיות גדולות – נוח לתלות במטבח.'} באקסל כל השבועות שנבחרו בגיליון אחד.</span>
     </div>
     <label class="check"><input type="checkbox" ${EXP.diners?'checked':''} onchange="with(SP){EXP.diners=this.checked}"> מספר סועדים בכל ארוחה</label>
     <label class="check"><input type="checkbox" ${EXP.favs?'checked':''} onchange="with(SP){EXP.favs=this.checked}"> סימון מנות מועדפות</label>
@@ -25069,19 +25069,37 @@ const MENU_C = {ink:'#201e1d', soft:'#645c50', brand:'#c67139', line:'#e6dccb', 
 const MENU_PAGE_W = 1060, MENU_PAGE_H = Math.floor(198 * 1060 / 285);   // A4 לרוחב פחות שוליים, בפיקסלים של הדף
 const menuPage = (inner, last) => `<div style="width:${MENU_PAGE_W}px;padding:18px 20px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${MENU_C.ink};direction:rtl;letter-spacing:.01px;background:#fff">${inner}</div>${last?'':'<div class="html2pdf__page-break"></div>'}`;
 /* בלי <table>: הטבלאות באפליקציה מעוצבות ככרטיסים (CSS כללי), ולכן ה-PDF בנוי מ-grid עם עיצוב משלו */
-function menuWeekCompact(w){
-  const C = MENU_C;
-  const meals = [...MEALS_WEEK, ...MEALS_SHABBAT].filter(n => w.days.some(d=>d.meals.some(m=>m.meal===n)));
-  const cell = (d, n) => { const m = d.meals.find(x=>x.meal===n); if(!m) return '';
-    return m.groups.map(g=>`<div>${EXP.favs&&g.d.fav?`<span style="color:${C.fav}">♥</span> `:''}${esc(g.d.name)}${g.sides.length?`<span style="color:${C.soft}"> · ${g.sides.map(x=>esc(x.name)).join(', ')}</span>`:''}</div>`).join('') + (EXP.diners?`<div style="color:${C.soft};font-size:10px">${m.diners} סועדים</div>`:''); };
-  const grid = `display:grid;grid-template-columns:84px repeat(7,minmax(0,1fr));gap:2px;font-size:11.5px;line-height:1.35`;
-  const hd = (bg, html) => `<div style="background:${bg};color:#fbf7f0;padding:4px 3px;font-weight:600;text-align:center;border-radius:4px">${html}</div>`;
-  return `<div style="margin-bottom:12px">
-    <div style="margin-bottom:4px"><b style="font-size:14px;color:${C.brand}">${ltrDates(expWeekLbl(w))}</b></div>
-    <div style="${grid}">
-      ${hd('#2b2723','ארוחה')}${w.days.map(d=>hd(d.day===6?C.brand:'#2b2723', `${d.day===6?'שבת קודש':DAYS[d.day]}${d.date?`<span style="font-weight:400;opacity:.85"> ${dm(d.date)}</span>`:''}`)).join('')}
-      ${meals.length ? meals.map((n,i)=>`<div style="padding:4px;font-weight:700;color:${C.brand};background:${i%2?'#fbf8f3':C.tintB};border-radius:4px">${esc(n)}</div>${w.days.map(d=>`<div style="padding:4px;background:${d.day===6?C.tintA:(i%2?'#fbf8f3':C.tintB)};border-radius:4px;overflow-wrap:anywhere">${cell(d,n)}</div>`).join('')}`).join('')
-        : `<div style="grid-column:1 / -1;padding:6px;color:${C.soft}">אין ארוחות בשבוע הזה</div>`}
+/* s = קנה מידה (1 = רגיל). ב"מינימום עמודים" מקטינים אותיות ומרווחים עד שכל השבועות נכנסים בכמה שפחות עמודים.
+   דצמבר 2026: שורות רק לארוחות החול; שבת קודש תא אחד לאורך כל השורות, וסעודת ליל שבת בשורת הערב של שישי – בלי שורות ריקות */
+function menuWeekCompact(w, s){
+  s = s || 1; const C = MENU_C; const px = v => (v*s).toFixed(2)+'px';
+  const wk = w.days.filter(d=>d.day!==6);
+  let rows = MEALS_WEEK.filter(n => wk.some(d=>d.meals.some(m=>m.meal===n)));
+  const extra = wk.some(d=>d.meals.some(m=>!rows.includes(m.meal)));
+  if(!rows.length && (extra || w.days[6].meals.length)) rows = [''];
+  const R = rows.length;
+  const dishes = m => m.groups.map(g=>`<div>${EXP.favs&&g.d.fav?`<span style="color:${C.fav}">♥</span> `:''}${esc(g.d.name)}${g.sides.length?`<span style="color:${C.soft}"> · ${g.sides.map(x=>esc(x.name)).join(', ')}</span>`:''}</div>`).join('');
+  const labeled = m => `<div style="margin-top:${px(2)}"><div style="font-weight:700;color:${C.brand};font-size:${px(10.5)}">${esc(m.meal)}${EXP.diners?`<span style="font-weight:400;color:${C.soft}"> · ${m.diners}</span>`:''}</div>${dishes(m)}</div>`;
+  /* מספר הסועדים בכותרת השורה כשהוא זהה בכל הימים, אחרת בתוך התא */
+  const rowDiners = rows.map(n => { const v = [...new Set(wk.flatMap(d=>d.meals.filter(m=>m.meal===n).map(m=>m.diners)))]; return v.length===1 ? v[0] : null; });
+  const cell = (d, i) => {
+    const n = rows[i]; const ms = d.meals.filter(m=>m.meal===n);
+    const others = i===R-1 ? d.meals.filter(m=>!rows.includes(m.meal)) : [];
+    return ms.map(m => dishes(m) + (EXP.diners && rowDiners[i]==null ? `<div style="color:${C.soft};font-size:${px(10)}">${m.diners} סועדים</div>` : '')).join('') + others.map(labeled).join('');
+  };
+  const pad = `${px(3)} ${px(4)}`;
+  const at = (col, row, span) => `grid-column:${col};grid-row:${row}${span>1?' / span '+span:''};`;
+  const hd = (col, bg, html) => `<div style="${at(col,1)}background:${bg};color:#fbf7f0;padding:${px(3)};font-weight:600;text-align:center;border-radius:4px">${html}</div>`;
+  const sat = w.days[6];
+  return `<div style="margin-bottom:${px(10)}">
+    <div style="margin-bottom:${px(3)}"><b style="font-size:${px(14)};color:${C.brand}">${ltrDates(expWeekLbl(w))}</b></div>
+    <div style="display:grid;grid-template-columns:${px(70)} repeat(7,minmax(0,1fr));gap:${px(2)};font-size:${px(11.5)};line-height:1.3">
+      ${hd(1,'#2b2723','ארוחה')}${w.days.map(d=>hd(d.day+2, d.day===6?C.brand:'#2b2723', `${d.day===6?'שבת קודש':DAYS[d.day]}${d.date?`<span style="font-weight:400;opacity:.85"> ${dm(d.date)}</span>`:''}`)).join('')}
+      ${R ? rows.map((n,i)=>{ const bg = i%2?'#fbf8f3':C.tintB;
+          return `<div style="${at(1,i+2)}padding:${pad};font-weight:700;color:${C.brand};background:${bg};border-radius:4px">${esc(n)}${EXP.diners&&rowDiners[i]!=null?`<div style="font-weight:400;color:${C.soft};font-size:${px(10)}">${rowDiners[i]} סועדים</div>`:''}</div>`
+            + wk.map(d=>`<div style="${at(d.day+2,i+2)}padding:${pad};background:${bg};border-radius:4px;overflow-wrap:anywhere">${cell(d,i)}</div>`).join(''); }).join('')
+          + `<div style="${at(8,2,R)}padding:${pad};background:${C.tintA};border-radius:4px;overflow-wrap:anywhere">${sat.meals.map(labeled).join('')}</div>`
+        : `<div style="grid-column:1 / -1;padding:${px(6)};color:${C.soft}">אין ארוחות בשבוע הזה</div>`}
     </div></div>`;
 }
 function menuWeekFull(w){
@@ -25104,19 +25122,29 @@ function menuWeekFull(w){
     ${EXP.favs && w.days.some(d=>d.meals.some(m=>m.dishes.some(x=>x.fav))) ? `<div style="margin-top:10px;font-size:12px;color:${C.soft}"><span style="color:${C.fav}">♥</span> מנה מועדפת על הסועדים</div>`:''}`;
 }
 /* אורז את בלוקי השבועות לעמודים לפי הגובה האמיתי שלהם */
-function packMenuPages(head, blocks){
-  const box = document.createElement('div');
-  box.style.cssText = `position:absolute;left:-20000px;top:0;width:${MENU_PAGE_W}px;visibility:hidden`;
-  document.body.appendChild(box);
-  const measure = html => { box.innerHTML = menuPage(html, true); return box.firstElementChild.offsetHeight; };
+function packMenuPages(head, blocks, measure){
   const pages = []; let cur = [];
   blocks.forEach(bk => {
     const tryH = measure(head + cur.concat(bk).join(''));
     if(cur.length && tryH > MENU_PAGE_H * 0.97){ pages.push(cur); cur = [bk]; } else cur.push(bk);
   });
   if(cur.length) pages.push(cur);
-  box.remove();
   return pages;
+}
+/* "מינימום עמודים": קודם בודקים כמה עמודים יוצאים בגודל הקטן ביותר שעוד קריא,
+   ואז בוחרים את הגודל הגדול ביותר שנותן את אותו מספר עמודים (4 שבועות → עמוד אחד) */
+const MENU_SCALES = [1, .95, .9, .85, .8, .76, .72, .68, .65];
+function packMenuMin(head, ws){
+  const box = document.createElement('div');
+  box.style.cssText = `position:absolute;left:-20000px;top:0;width:${MENU_PAGE_W}px;visibility:hidden`;
+  document.body.appendChild(box);
+  const measure = html => { box.innerHTML = menuPage(html, true); return box.firstElementChild.offsetHeight; };
+  try{
+    const packAt = sc => packMenuPages(head, ws.map(w=>menuWeekCompact(w, sc)), measure);
+    const best = packAt(MENU_SCALES[MENU_SCALES.length-1]).length;
+    for(const sc of MENU_SCALES){ const pg = packAt(sc); if(pg.length <= best) return pg; }
+    return packAt(MENU_SCALES[MENU_SCALES.length-1]);
+  } finally { box.remove(); }
 }
 function menuDocHTML(){
   const ws = exportWeeks(); const C = MENU_C;
@@ -25126,7 +25154,7 @@ function menuDocHTML(){
       <div style="font-family:'Suez One',Rubik,serif;font-size:22px">${ltrDates(exportTitle())}</div>
       ${EXP.favs && ws.some(w=>w.days.some(d=>d.meals.some(m=>m.dishes.some(x=>x.fav)))) ? `<div style="font-size:11.5px;color:${C.soft}"><span style="color:${C.fav}">♥</span> מנה מועדפת על הסועדים</div>`:''}
     </div>`;
-    const groups = packMenuPages(head, ws.map(menuWeekCompact));
+    const groups = packMenuMin(head, ws);
     pages = groups.map((g,k) => menuPage(head + g.join(''), k===groups.length-1 && !EXP.qty));
   } else {
     pages = ws.map((w,k) => menuPage(menuWeekFull(w), k===ws.length-1 && !EXP.qty));
