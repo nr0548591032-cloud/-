@@ -3734,7 +3734,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261155; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261156; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -21930,6 +21930,12 @@ html.cm-open .sp-toast.spx{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .spx .cw-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sp-bg);border-radius:14px;padding:10px 12px;font-size:15px}
 .spx .cw-sum>span[aria-hidden]{color:#0e9a9a;font-weight:700;font-size:18px}
 .spx .chip:disabled{opacity:.4;cursor:default}
+.spx .def-b{display:inline-block;margin-inline-start:4px;padding:0 7px;border-radius:999px;background:#18864c;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.spx .def-c{align-items:flex-start;background:#f6fbef;border:1px solid #cfe3b3;border-radius:14px;padding:10px 12px;line-height:1.5}
+.spx .def-c input{margin-top:4px}
+.spx .day-r b{padding-top:0}
+.spx .day-tip{display:flex;gap:12px;align-items:center;flex-direction:row}
+.spx .day-tip .se-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .spx .mchip{display:inline-flex;align-items:center;background:#fff;border:1px solid var(--sp-line);border-radius:999px;padding:3px 10px;font-weight:600;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.spx .modal.drawer.dr-in,.spx .mk .bar i{animation:none}.spx .dcard,.spx .mk,.spx .dday,.spx .scard{transition:none}}
 </style>
@@ -24067,7 +24073,11 @@ function askRestoreWeek(pid){
   });
 }
 function askDelMeal(id){ const m = S.menu.find(x=>x.id===id); confirmBox(`להסיר את ארוחת ${esc(m.meal)} מהתפריט?`, ()=>{ S.menu = S.menu.filter(x=>x.id!==id); save(); renderMenu(); }); }
-function addMeal(day, meal){ const prev = mealsOf(MN.week, day).slice(-1)[0]; S.menu.push({id:uid(), week:MN.week, day, meal, diners: prev?.diners || 100, dishes:[]}); sortMenu(); save(); renderMenu(); }
+function addMeal(day, meal){ const prev = mealsOf(MN.week, day).slice(-1)[0];
+  const m = {id:uid(), week:MN.week, day, meal, diners: prev?.diners || 100, dishes:[]};
+  const df = fillFromDefault(m);   // דצמבר 2026: ארוחה קבועה לסוג הארוחה
+  S.menu.push(m); sortMenu(); save(); renderMenu();
+  if(df) toast(`ארוחת ${meal} נוספה עם "${df}"`, () => { m.dishes = []; delete m.sideOf; save(); renderMenu(); }); }
 function mealDiners(id, d, v){ const m = S.menu.find(x=>x.id===id); m.diners = Math.max(0, v!==undefined ? (parseInt(v)||0) : m.diners + d); save(); renderMenu(); }
 function mealDish(id, dish, add){
   const m = S.menu.find(x=>x.id===id); if(!m) return;
@@ -24115,13 +24125,15 @@ function setCardHtml(x, pm){
   const menu = typeof umMenu === 'function' ? umMenu([
     {label:'עריכה', icon:'edit', attrs:`onclick="with(SP){openSet('${x.id}')}"`},
     {label:'הכנסה לתפריט', icon:'calendar', attrs:`onclick="with(SP){openSetInsert('${x.id}')}"`},
+    {label: isDefaultSet(x) ? `ביטול קבועה ל${x.meal}` : `קבועה ל${x.meal}`, icon:'check', attrs:`onclick="with(SP){toggleDefault('${x.id}')}"`},
+    {label:'גרסה זולה יותר (סוכן עלויות)', icon:'cash', attrs:`onclick="with(SP){askCheaperSet('${x.id}')}"`},
     {label:'שכפול', icon:'copy', attrs:`onclick="with(SP){openSet(null,{from:'${x.id}'})}"`},
     {label:'מחיקה', icon:'trash', danger:true, attrs:`onclick="with(SP){askDelSet('${x.id}')}"`}
   ], {label:`פעולות על ${x.name}`}) : '';
   return `<article class="dcard setc">
     <div class="dc-h" style="background:${L.tint}">
       <span class="plate lg" style="background:#fff;color:${L.ac}" aria-hidden="true"><svg viewBox="0 0 24 24">${L.svg}</svg></span>
-      <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${L.ac}">★ ${esc(x.meal)}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div>${menu}
+      <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${L.ac}">★ ${esc(x.meal)}${isDefaultSet(x) ? ' <span class="def-b">קבועה</span>' : ''}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div>${menu}
     </div>
     <div class="dc-b">
       <div class="dc-stats">${pm ? `<div><span>לסועד</span><b>${cost ? money(cost) : '—'}</b></div>` : ''}<div><span>מנות</span><b>${nMain}</b></div><div><span>תוספות</span><b>${nSide}</b></div></div>
@@ -24136,34 +24148,39 @@ function setCardHtml(x, pm){
 let sQT = null;
 function sSearch(v){ MN.sq = v; clearTimeout(sQT); sQT = setTimeout(() => { renderMenu(); const e = $('#sp-sQ'); if(e){ e.focus(); const n = e.value.length; try{ e.setSelectionRange(n, n); }catch(_){} } }, 180); }
 function menuSets(){
-  const pm = productMap(), all = mealSets();
+  const pm = productMap(), all = mealSets(), days = daySets();
   const toks = String(MN.sq||'').trim().split(/\s+/).filter(Boolean);
   const f = MN.sFil || 'all';
-  const inF = x => f === 'all' ? true : f === 'שבת' ? MEALS_SHABBAT.includes(x.meal) : x.meal === f;
+  const inF = x => f === 'all' ? true : f === 'days' ? false : f === 'שבת' ? MEALS_SHABBAT.includes(x.meal) : x.meal === f;
   const cost = x => setDishes(x).reduce((s, d) => s + dishCost1(d, pm), 0);
-  let list = all.filter(inF).filter(x => toks.every(t => String(x.name).includes(t) || setDishes(x).some(d => String(d.name).includes(t))));
+  const hit = (n, ds) => toks.every(t => String(n).includes(t) || ds.some(d => String(d.name).includes(t)));
+  let list = all.filter(inF).filter(x => hit(x.name, setDishes(x)));
+  const dl = days.filter(t => f === 'all' || f === 'days' || (f === 'שבת' && t.shab)).filter(t => hit(t.name, t.meals.flatMap(setDishes)))
+    .sort((a, b) => (+!!a.shab) - (+!!b.shab) || byName(a, b));
   const s = MN.sSort || 'meal';
   if(s === 'az') list.sort(byName);
   else if(s === 'cost') list.sort((a, b) => cost(b) - cost(a) || byName(a, b));
   else list.sort((a, b) => mealOrder(a.meal) - mealOrder(b.meal) || byName(a, b));
-  const chips = [['all', `הכל · ${all.length}`], ...MEALS_WEEK.map(n => [n, `${n} · ${all.filter(x => x.meal === n).length}`]), ['שבת', `שבת · ${all.filter(x => MEALS_SHABBAT.includes(x.meal)).length}`]].filter(c => c[0] === 'all' || c[0] === f || !/ · 0$/.test(c[1]));
+  const chips = [['all', `הכל · ${all.length + days.length}`], ...MEALS_WEEK.map(n => [n, `${n} · ${all.filter(x => x.meal === n).length}`]), ['שבת', `שבת · ${all.filter(x => MEALS_SHABBAT.includes(x.meal)).length + days.filter(t => t.shab).length}`], ['days', `ימים שלמים · ${days.length}`]].filter(c => c[0] === 'all' || c[0] === f || !/ · 0$/.test(c[1]));
   let body;
-  if(!all.length) body = `<div class="sp-card set-empty">
+  if(!all.length && !days.length) body = `<div class="sp-card set-empty">
       <span class="se-ic">${ic('star')}</span>
       <div class="grow"><h3 style="margin:0">עוד אין ארוחות שלמות</h3>
         <span class="muted">ארוחה שלמה היא כמה מנות ותוספות יחד – למשל ארוחת בוקר קבועה. בונים אותה פעם אחת, ומכניסים אותה לתפריט בלחיצה, גם לכמה ימים בבת אחת.</span>
-        <span class="muted">אפשר גם לשמור ארוחה קיימת: בתפריט, בכרטיס הארוחה ← "שמירה כארוחה שלמה".</span></div>
+        <span class="muted">אפשר גם לשמור ארוחה קיימת: בתפריט, בכרטיס הארוחה ← "שמירה כארוחה שלמה". ויום שלם (למשל שבת קודש): בתפריט ← "שמירה כיום שלם".</span></div>
       <button class="sb" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה חדשה</button></div>`;
-  else if(!list.length) body = `<div class="sp-card sp-empty">לא נמצא. נסה חיפוש אחר או "הכל".</div>`;
-  else body = `<div class="dgrid">${list.map(x => setCardHtml(x, pm)).join('')}</div>`;
+  else if(!list.length && !dl.length) body = `<div class="sp-card sp-empty">לא נמצא. נסה חיפוש אחר או "הכל".</div>`;
+  else body = (list.length ? `<div class="dgrid">${list.map(x => setCardHtml(x, pm)).join('')}</div>` : '')
+    + (dl.length ? `${list.length ? '<div class="dl-h"><b>ימים שלמים</b><i></i></div>' : ''}<div class="dgrid">${dl.map(t => dayCardHtml(t, pm)).join('')}</div>` : '')
+    + (!days.length && f === 'all' && !toks.length ? `<div class="sp-card day-tip"><span class="se-ic" style="background:#e1ecfb;color:#2563c4">${ic('cal')}</span><span class="muted grow">חדש: <b style="color:var(--sp-ink)">יום שלם</b> – שומרים את כל הארוחות של יום (למשל שבת קודש) ומכניסים אותן בלחיצה. בתפריט, ליד שם היום ← "שמירה כיום שלם".</span></div>` : '');
   return `<div class="sp-card dtool">
     <div class="row1">
       <div class="search">${ic('search','sm')}<input id="sp-sQ" placeholder="חיפוש ארוחה או מנה שבתוכה" value="${esc(MN.sq||'')}" oninput="with(SP){sSearch(this.value)}" autocomplete="off" enterkeyhint="search"></div>
       <label class="row" style="gap:6px;flex-wrap:nowrap"><span class="muted">סידור</span><select aria-label="סידור" style="width:auto" onchange="with(SP){MN.sSort=this.value;renderMenu()}">${[['meal','לפי ארוחה'], ['az','א׳–ב׳'], ['cost','עלות לסועד']].map(o => `<option value="${o[0]}" ${s === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
       <button class="sb sm" onclick="with(SP){openSet()}">${ic('plus','sm')}ארוחה שלמה</button>
     </div>
-    ${all.length ? `<div class="chips">${chips.map(c => `<button class="chip" aria-pressed="${f === c[0]}" onclick="with(SP){MN.sFil='${c[0]}';renderMenu()}">${c[1]}</button>`).join('')}</div>` : ''}
-    <span class="muted" style="font-size:12.5px">כמה מנות ותוספות יחד שנכנסות לארוחה בלחיצה אחת – מכאן ("הכנסה לתפריט", גם לכמה ימים), או מ"+ מנה" בכרטיס ארוחה בתפריט.</span>
+    ${all.length || days.length ? `<div class="chips">${chips.map(c => `<button class="chip" aria-pressed="${f === c[0]}" onclick="with(SP){MN.sFil='${c[0]}';renderMenu()}">${c[1]}</button>`).join('')}</div>` : ''}
+    <span class="muted" style="font-size:12.5px">ארוחה שלמה נכנסת לתפריט בלחיצה ("הכנסה לתפריט", גם לכמה ימים). ארוחה שמסומנת <b>קבועה</b> נכנסת לבד כשמוסיפים בתפריט ארוחה חדשה מאותו סוג.</span>
   </div>
   <div class="dlist">${body}</div>`;
 }
@@ -24284,7 +24301,7 @@ function openSet(id, o){
     meal: src && [...MEALS_WEEK, ...MEALS_SHABBAT].includes(src.meal) ? src.meal : MEALS_WEEK[0],
     dishes: src ? (src.dishes||[]).filter(x => S.dishes.some(d => d.id === x)) : [],
     sideOf: src && src.sideOf && typeof src.sideOf === 'object' ? {...src.sideOf} : {},
-    q: '', target: '', dirty: !!(cp || m)
+    q: '', target: '', dirty: !!(cp || m), def: !!st && isDefaultSet(st)
   };
   /* תוספות שמוצגות בתוך מנה (גם בלי sideOf) נשמרות במפורש, כדי שהשיוך לא ישתנה */
   setGroups(MSE).forEach(g => g.sides.forEach(s => { MSE.sideOf[s] = g.main; }));
@@ -24328,8 +24345,10 @@ function drawSet(){
         <div class="search">${ic('search','sm')}<input id="sp-mseQ" placeholder="${tgt ? 'חיפוש תוספת' : 'חיפוש מנה או תוספת'}" value="${esc(MSE.q)}" oninput="with(SP){MSE.q=this.value;mseList()}" autocomplete="off" enterkeyhint="search"></div>
         <div class="dr-sl" id="sp-mseL">${mseListHtml()}</div>
       </section>
+      <label class="check def-c"><input type="checkbox" ${MSE.def ? 'checked' : ''} onchange="with(SP){MSE.def=this.checked;mseDirty()}"> <span><b>קבועה ל${esc(MSE.meal)}</b> – כל ארוחת ${esc(MSE.meal)} חדשה בתפריט תיווצר עם המנות האלה${(() => { const o = mealDefault(MSE.meal); return o && o.id !== MSE.id ? ` <span class="muted">(במקום "${esc(o.name)}")</span>` : ''; })()}</span></label>
       ${MSE.isNew ? '' : `<div class="row">
         <button class="sb sb-ghost sm" onclick="with(SP){mseCopy()}">${ic('copy','sm')}שכפול</button>
+        <button class="sb sb-ghost sm" onclick="with(SP){if(MSE.dirty){toast('קודם שמור את השינויים')}else{askCheaperSet(MSE.id)}}">${SPARK}גרסה זולה יותר</button>
         <button class="sb sb-ghost sm danger" onclick="with(SP){askDelSet('${MSE.id}')}">${ic('trash','sm')}מחיקה</button>
       </div>
       <p class="muted" style="margin:0;font-size:12.5px">מחיקת ארוחה שלמה לא מוחקת מנות ולא משנה את התפריט.</p>`}
@@ -24386,15 +24405,20 @@ function saveSet(){
   if(!dishes.length){ toast('צריך לפחות מנה אחת'); return; }
   const so = {}; Object.keys(MSE.sideOf).forEach(k => { const v = MSE.sideOf[k]; if(dishes.includes(k) && dishes.includes(v) && k !== v) so[k] = v; });
   const rec = {name:n, meal:MSE.meal, dishes, ...(Object.keys(so).length ? {sideOf:so} : {})};
-  const a = mealSets(), isNew = !MSE.id || !a.some(x => x.id === MSE.id);
+  const a = mealSets(), isNew = !MSE.id || !a.some(x => x.id === MSE.id), sid = isNew ? uid() : MSE.id;
   if(!isNew) setMealSets(a.map(x => { if(x.id !== MSE.id) return x; const y = {...x, ...rec}; if(!rec.sideOf) delete y.sideOf; return y; }));
-  else setMealSets([...a, {id:uid(), ...rec}]);
+  else setMealSets([...a, {id:sid, ...rec}]);
+  const dfo = {...mealDefaults()}; Object.keys(dfo).forEach(k => { if(dfo[k] === sid) delete dfo[k]; });
+  if(MSE.def) dfo[rec.meal] = sid;
+  if(JSON.stringify(dfo) !== JSON.stringify(mealDefaults())) setMealDefaults(dfo);
   MSE = null; MDIRTY = false; save(); closeModal(); renderMenu(); toast(isNew ? `"${n}" נשמרה כארוחה שלמה` : 'הארוחה השלמה נשמרה');
 }
 function askDelSet(id){ const st = mealSets().find(x=>x.id===id); if(!st) return;
   confirmBox(`למחוק את הארוחה השלמה "${esc(st.name)}"? המנות עצמן והתפריט לא ישתנו.`, ()=>{
-    const before = mealSets(); setMealSets(before.filter(x=>x.id!==id)); MSE = null; save(); renderMenu();
-    toast('הארוחה השלמה נמחקה', () => { setMealSets(before); save(); renderMenu(); }); }); }
+    const before = mealSets(), dfb = {...mealDefaults()}; setMealSets(before.filter(x=>x.id!==id));
+    const dfo = {...dfb}; Object.keys(dfo).forEach(k => { if(dfo[k] === id) delete dfo[k]; }); if(Object.keys(dfo).length !== Object.keys(dfb).length) setMealDefaults(dfo);
+    MSE = null; save(); renderMenu();
+    toast('הארוחה השלמה נמחקה', () => { setMealSets(before); setMealDefaults(dfb); save(); renderMenu(); }); }); }
 
 /* ---- הכנסת ארוחה שלמה לתפריט: כמה ימים בבת אחת ---- */
 let SI = null;
@@ -24452,6 +24476,172 @@ function siApply(){
     snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
     S.menu = S.menu.filter(m => !created.includes(m.id)); save(); renderMenu();
   });
+}
+
+/* ===== ארוחה קבועה לכל סוג ארוחה (דצמבר 2026) =====
+   S.meta.mealDefaults = {'בוקר': setId, ...}. ארוחה חדשה מ"+ בוקר" נוצרת מלאה במנות של הקבועה (עם "החזר") */
+function mealDefaults(){ const o = S.meta && S.meta.mealDefaults; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+function setMealDefaults(o){ if(!S.meta || typeof S.meta !== 'object' || Array.isArray(S.meta)) S.meta = {}; S.meta.mealDefaults = o; }
+function mealDefault(meal){ const id = mealDefaults()[meal]; return id ? mealSets().find(x => x.id === id) || null : null; }
+const isDefaultSet = x => !!x && mealDefaults()[x.meal] === x.id;
+function toggleDefault(sid){
+  const st = mealSets().find(x => x.id === sid); if(!st) return;
+  const o = {...mealDefaults()}, on = o[st.meal] === sid, prev = o[st.meal] ? mealSets().find(x => x.id === o[st.meal]) : null;
+  if(on) delete o[st.meal]; else o[st.meal] = sid;
+  setMealDefaults(o); save(); renderMenu();
+  toast(on ? `"${st.name}" כבר לא קבועה ל${st.meal}` : `"${st.name}" קבועה ל${st.meal}${prev ? ` (במקום "${prev.name}")` : ''}. כל ארוחת ${st.meal} חדשה תיווצר איתה`);
+}
+/* ממלא ארוחה חדשה מהקבועה. מחזיר את שם הקבועה אם מילא */
+function fillFromDefault(m){
+  const st = mealDefault(m.meal); if(!st) return '';
+  const ids = st.dishes.filter(id => S.dishes.some(x => x.id === id)); if(!ids.length) return '';
+  m.dishes = [...ids];
+  if(st.sideOf && typeof st.sideOf === 'object'){ const so = {}; ids.forEach(id => { if(st.sideOf[id] && ids.includes(st.sideOf[id])) so[id] = st.sideOf[id]; }); if(Object.keys(so).length) m.sideOf = so; }
+  return st.name;
+}
+
+/* ===== ימים שלמים (דצמבר 2026) =====
+   S.meta.daySets = [{id, name, shab, meals:[{meal, diners, dishes, sideOf?}]}] – כל הארוחות של יום, נכנסות בלחיצה */
+function daySets(){ const a = S.meta && Array.isArray(S.meta.daySets) ? S.meta.daySets : []; return a.filter(x => x && x.id && Array.isArray(x.meals)); }
+function setDaySets(a){ if(!S.meta || typeof S.meta !== 'object' || Array.isArray(S.meta)) S.meta = {}; S.meta.daySets = a; }
+const dayLbl = d => d === 6 ? 'שבת קודש' : 'יום ' + DAYS[d];
+function dayCost1(t, pm){ return t.meals.reduce((s, m) => s + m.dishes.reduce((a, id) => a + dishCost1(S.dishes.find(x => x.id === id), pm), 0), 0); }
+let DSV = null;
+function openSaveDay(d){
+  const w = MN.week, ms = mealsOf(w, d).filter(m => m.dishes.length); if(!ms.length){ toast('אין מנות ביום הזה'); return; }
+  const shab = d === 6;
+  DSV = {d, w, name: shab ? 'שבת קודש' + (multiWeek() ? ' – ' + WEEK_LBL(w) : '') : dayLbl(d) + (multiWeek() ? ' – ' + WEEK_LBL(w) : ''), into: ''};
+  drawSaveDay();
+  setTimeout(() => { const e = $('#sp-dsvName'); if(e){ e.focus(); e.select && e.select(); } }, 50);
+}
+function drawSaveDay(){
+  if(!DSV) return; const shab = DSV.d === 6, ms = mealsOf(DSV.w, DSV.d).filter(m => m.dishes.length);
+  const same = daySets().filter(t => !!t.shab === shab).sort(byName);
+  modal(`<div class="mhead"><h2>שמירה כיום שלם · ${dayLbl(DSV.d)}</h2>${closeBtn()}</div>
+    <p class="muted" style="margin:0">כל הארוחות של היום, עם המנות, התוספות ומספרי הסועדים. בפעם הבאה מכניסים את כולן בלחיצה – לכל יום${shab ? ' שבת' : ' חול'} ובכל שבוע.</p>
+    <div class="si-prev">${ms.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${setDishes(m).map(x => esc(x.name)).join(', ')}</span><span class="muted sp-num">${m.diners}</span></div>`).join('')}</div>
+    ${same.length ? `<div class="dr-sec"><h3>לשמור</h3><div class="chips" role="group" aria-label="לשמור כ">
+      <button class="chip" aria-pressed="${!DSV.into}" onclick="with(SP){dsvInto('')}">${ic('plus','sm')}יום שלם חדש</button>
+      ${same.map(t => `<button class="chip" aria-pressed="${DSV.into === t.id}" onclick="with(SP){dsvInto('${t.id}')}">במקום "${esc(t.name)}"</button>`).join('')}</div></div>` : ''}
+    <label class="f">שם<input id="sp-dsvName" value="${esc(DSV.name)}" oninput="with(SP){DSV.name=this.value}"></label>
+    <div class="row"><button class="sb" data-save onclick="with(SP){doSaveDay()}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+}
+function dsvInto(id){ if(!DSV) return; DSV.into = id; const t = id && daySets().find(x => x.id === id); if(t) DSV.name = t.name; drawSaveDay(); }
+function doSaveDay(){
+  if(!DSV) return; const n = String(DSV.name||'').trim(); if(!n){ toast('צריך שם'); $('#sp-dsvName')?.focus(); return; }
+  const meals = mealsOf(DSV.w, DSV.d).filter(m => m.dishes.length).map(m => { const ids = m.dishes.filter(id => S.dishes.some(x => x.id === id));
+    const so = {}; mealGroups(m).forEach(g => g.sides.forEach(s => { so[s] = g.main; }));
+    return {meal:m.meal, diners:+m.diners || 0, dishes:ids, ...(Object.keys(so).length ? {sideOf:so} : {})}; }).filter(m => m.dishes.length);
+  if(!meals.length){ toast('אין מנות ביום הזה'); return; }
+  const a = daySets(), rec = {name:n, shab: DSV.d === 6, meals};
+  const before = a.map(x => ({...x}));
+  if(DSV.into && a.some(x => x.id === DSV.into)) setDaySets(a.map(x => x.id === DSV.into ? {...x, ...rec} : x));
+  else setDaySets([...a, {id:uid(), ...rec}]);
+  const repl = !!DSV.into; DSV = null; MDIRTY = false; save(); closeModal(); renderMenu();
+  toast(repl ? `"${n}" עודכן מהיום הזה` : `"${n}" נשמר כיום שלם. נמצא ב"ארוחות שלמות"`, repl ? () => { setDaySets(before); save(); renderMenu(); } : undefined);
+}
+function dayCardHtml(t, pm){
+  const cost = pm ? dayCost1(t, pm) : 0, nd = t.meals.reduce((s, m) => s + m.dishes.filter(id => S.dishes.some(x => x.id === id)).length, 0);
+  const menu = typeof umMenu === 'function' ? umMenu([
+    {label:'הכנסה לתפריט', icon:'calendar', attrs:`onclick="with(SP){openDayInsert('${t.id}')}"`},
+    {label:'שינוי שם', icon:'edit', attrs:`onclick="with(SP){openRenameDay('${t.id}')}"`},
+    {label:'מחיקה', icon:'trash', danger:true, attrs:`onclick="with(SP){askDelDay('${t.id}')}"`}
+  ], {label:`פעולות על ${t.name}`}) : '';
+  const tint = t.shab ? '#e1ecfb' : '#ddf3e5', ac = t.shab ? '#2563c4' : '#18864c';
+  return `<article class="dcard setc dayc">
+    <div class="dc-h" style="background:${tint}">
+      <span class="plate lg" style="background:#fff;color:${ac}" aria-hidden="true">${ic('cal')}</span>
+      <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${ac}">יום שלם · ${t.shab ? 'שבת' : 'חול'}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openDayInsert('${t.id}')}">${esc(t.name)}</button></h3></div>${menu}
+    </div>
+    <div class="dc-b">
+      <div class="dc-stats">${pm ? `<div><span>לסועד ליום</span><b>${cost ? money(cost) : '—'}</b></div>` : ''}<div><span>ארוחות</span><b>${t.meals.length}</b></div><div><span>מנות</span><b>${nd}</b></div></div>
+      <div class="set-list">${t.meals.map(m => `<div class="set-r day-r"><span class="si-dot" style="background:${setLook(m.meal).ac};margin-top:8px"></span><div class="grow" style="min-width:0"><b>${esc(m.meal)} <span class="muted sp-num" style="font-weight:400">· ${m.diners} סועדים</span></b><span class="muted" style="font-size:13px">${setDishes(m).map(x => esc(x.name)).join(', ') || '—'}</span></div></div>`).join('')}</div>
+      <div class="set-act"><button class="sb sm" onclick="with(SP){openDayInsert('${t.id}')}">${ic('cal','sm')}הכנסה לתפריט</button></div>
+    </div>
+  </article>`;
+}
+let DI = null;
+function openDayInsert(tid, day){
+  const t = daySets().find(x => x.id === tid); if(!t) return;
+  DI = {tid, week: MN.week, days: t.shab ? [6] : [day !== undefined && day < 6 ? day : MN.day < 6 ? MN.day : 0]};
+  drawDayInsert();
+}
+function diTargets(){
+  const t = DI && daySets().find(x => x.id === DI.tid); if(!t) return [];
+  return DI.days.slice().sort((a, b) => a - b).map(day => {
+    const rows = t.meals.map(tm => { const m = mealsOf(DI.week, day).find(x => x.meal === tm.meal); const ids = tm.dishes.filter(id => S.dishes.some(x => x.id === id));
+      return {tm, m, add: ids.filter(id => !(m && m.dishes.includes(id)))}; });
+    return {day, rows, nNew: rows.filter(r => !r.m).length, nAdd: rows.reduce((s, r) => s + (r.m ? r.add.length : 0), 0)};
+  });
+}
+function drawDayInsert(){
+  const t = DI && daySets().find(x => x.id === DI.tid); if(!t){ closeModal(); return; }
+  const tg = diTargets(), go = tg.filter(x => x.nNew || x.nAdd).length;
+  modal(`<div class="mhead"><h2>הכנסה לתפריט · ${esc(t.name)}</h2>${closeBtn()}</div>
+    <div class="si-prev">${t.meals.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${setDishes(m).map(x => esc(x.name)).join(', ')}</span></div>`).join('')}</div>
+    ${multiWeek() ? `<div class="dr-sec"><h3>שבוע</h3><div class="chips" role="group" aria-label="שבוע">${activeWeeks().map(w => `<button class="chip" aria-pressed="${w === DI.week}" onclick="with(SP){diSet('week',${w})}">${WEEK_LBL(w)}</button>`).join('')}</div></div>` : ''}
+    <div class="dr-sec"><div class="row between"><h3>ימים</h3>${t.shab ? '' : `<div class="row" style="gap:6px"><button class="sb sb-ghost sm" onclick="with(SP){diSet('all',1)}">א׳–ה׳</button><button class="sb sb-ghost sm" onclick="with(SP){diSet('all',0)}">ניקוי</button></div>`}</div>
+      ${t.shab ? '<span class="muted">נכנס ליום שבת.</span>' : `<div class="chips" role="group" aria-label="ימים">${DAYS_S.slice(0, 6).map((d, i) => `<button class="chip" aria-pressed="${DI.days.includes(i)}" onclick="with(SP){diSet('day',${i})}">${d}</button>`).join('')}</div>`}</div>
+    ${tg.length ? `<div class="si-prev">${tg.map(x => `<div class="si-r"><b>${dayLbl(x.day)}</b><span class="muted grow">${!x.nNew && !x.nAdd ? 'הכל כבר שם' : [x.nNew ? `${x.nNew} ארוחות חדשות` : '', x.nAdd ? `${x.nAdd} מנות יתווספו לארוחות קיימות` : ''].filter(Boolean).join(' · ')}</span>${!x.nNew && !x.nAdd ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
+    <div class="row"><button class="sb" data-save ${go ? '' : 'disabled'} onclick="with(SP){diApply()}">${ic('check','sm')}${go > 1 ? `הכנסה ל-${go} ימים` : 'הכנסה לתפריט'}</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>
+    <p class="muted" style="margin:0;font-size:12.5px">ארוחות קיימות נשארות עם מספר הסועדים שלהן, ומנות שכבר בהן לא נכנסות פעמיים. אפשר להחזיר בלחיצה על "החזר".</p>`);
+}
+function diSet(k, v){
+  if(!DI) return;
+  if(k === 'week') DI.week = v;
+  else if(k === 'day') DI.days = DI.days.includes(v) ? DI.days.filter(x => x !== v) : [...DI.days, v];
+  else if(k === 'all') DI.days = v ? [0, 1, 2, 3, 4] : [];
+  drawDayInsert();
+}
+function diApply(){
+  const t = DI && daySets().find(x => x.id === DI.tid); if(!t) return;
+  const tg = diTargets().filter(x => x.nNew || x.nAdd); if(!tg.length){ closeModal(); return; }
+  const created = [], snap = [];
+  tg.forEach(x => x.rows.forEach(r => {
+    if(!r.add.length) return;
+    let m = r.m;
+    if(!m){ m = {id:uid(), week:DI.week, day:x.day, meal:r.tm.meal, diners:+r.tm.diners || 100, dishes:[]}; S.menu.push(m); created.push(m.id); }
+    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null});
+    m.dishes = [...m.dishes, ...r.add];
+    const so = r.tm.sideOf && typeof r.tm.sideOf === 'object' ? r.add.filter(id => r.tm.sideOf[id]) : [];
+    if(so.length){ if(!m.sideOf || typeof m.sideOf !== 'object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = r.tm.sideOf[id]; }); }
+  }));
+  sortMenu(); const n = tg.length; DI = null; save(); closeModal(); renderMenu();
+  toast(`${t.name} נכנס ל-${n === 1 ? 'יום אחד' : n + ' ימים'}`, () => {
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
+    S.menu = S.menu.filter(m => !created.includes(m.id)); save(); renderMenu();
+  });
+}
+/* בתפריט: בחירת יום שלם ליום שמוצג */
+function openDayPick(d){
+  const list = daySets().filter(t => !!t.shab === (d === 6)).sort(byName);
+  if(list.length === 1) return openDayInsert(list[0].id, d);
+  const pm = isCook() ? null : productMap();
+  modal(`<div class="mhead"><h2>יום שלם ל${dayLbl(d)}</h2>${closeBtn()}</div>
+    <div class="pk-list">${list.map(t => `<button class="pk-it" onclick="with(SP){openDayInsert('${t.id}',${d})}"><span class="plate" style="background:${t.shab ? '#e1ecfb' : '#ddf3e5'};color:${t.shab ? '#2563c4' : '#18864c'}">${ic('cal','sm')}</span><span class="grow">${esc(t.name)} <span class="muted">· ${t.meals.map(m => esc(m.meal)).join(', ')}</span></span>${pm && dayCost1(t, pm) ? `<span class="muted sp-num">${money(dayCost1(t, pm))}</span>` : ''}</button>`).join('')}</div>`);
+}
+function openRenameDay(id){
+  const t = daySets().find(x => x.id === id); if(!t) return;
+  modal(`<div class="mhead"><h2>שינוי שם · יום שלם</h2>${closeBtn()}</div>
+    <label class="f">שם<input id="sp-dayName" value="${esc(t.name)}" onkeydown="if(event.key==='Enter'){with(SP){doRenameDay('${id}')}}"></label>
+    <div class="row"><button class="sb" data-save onclick="with(SP){doRenameDay('${id}')}">${ic('check','sm')}שמירה</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>`);
+  setTimeout(() => { const e = $('#sp-dayName'); if(e){ e.focus(); e.select(); } }, 40);
+}
+function doRenameDay(id){ const n = ($('#sp-dayName')?.value || '').trim(); if(!n){ toast('צריך שם'); return; }
+  setDaySets(daySets().map(x => x.id === id ? {...x, name:n} : x)); MDIRTY = false; save(); closeModal(); renderMenu(); toast('השם עודכן'); }
+function askDelDay(id){ const t = daySets().find(x => x.id === id); if(!t) return;
+  confirmBox(`למחוק את היום השלם "${esc(t.name)}"? התפריט והמנות לא ישתנו.`, () => {
+    const before = daySets(); setDaySets(before.filter(x => x.id !== id)); save(); renderMenu();
+    toast('היום השלם נמחק', () => { setDaySets(before); save(); renderMenu(); }); }); }
+
+/* ===== גרסה זולה יותר – שאלה מוכנה לסוכן העלויות ===== */
+function askCheaperSet(sid){
+  const st = mealSets().find(x => x.id === sid); if(!st || isCook()) return;
+  const pm = productMap(), groups = setGroups(st);
+  const txt = groups.map(g => [g.main, ...g.sides].map(id => S.dishes.find(x => x.id === id)?.name).filter(Boolean).join(' + ')).join('; ');
+  const cost = setDishes(st).reduce((s, d) => s + dishCost1(d, pm), 0);
+  closeModal();
+  openAgent(`הצע גרסה זולה יותר לארוחה השלמה "${st.name}" (${st.meal}): ${txt}.${cost ? ` היום היא עולה ${money(cost)} לסועד.` : ''} אילו מנות או תוספות כדאי להחליף או להקטין, בלי לגעת במנות המועדפות, וכמה נחסוך לסועד?`);
 }
 /* ---- תוספות למנה ---- */
 function addSide(did, sid){
@@ -24654,7 +24844,7 @@ function menuWeek(){
     <span class="muted mn-dndhint">אפשר לגרור מנה לארוחה אחרת או ליום בפס הימים. עם Ctrl – העתקה במקום העברה. בטלפון: ⋮ ליד המנה.</span>
   </div>
   <div class="row between"><h2 style="margin:0">${d === 6 ? 'שבת קודש' : 'יום ' + DAYS[d]}${multi ? ` · ${WEEK_LBL(w)}` : ''}</h2>
-    <div class="row">${d > 0 && d < 6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>` : ''}${avail.map(n => `<button class="sb sb-soft sm" onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}</button>`).join('')}</div></div>
+    <div class="row">${d > 0 && d < 6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>` : ''}${!cook && daySets().some(t => !!t.shab === (d === 6)) ? `<button class="sb sb-ghost sm" onclick="with(SP){openDayPick(${d})}">${ic('cal','sm')}יום שלם</button>` : ''}${!cook && meals.some(m => m.dishes.length) ? `<button class="sb sb-ghost sm" title="שמירת כל הארוחות של היום כתבנית" onclick="with(SP){openSaveDay(${d})}">${ic('star','sm')}שמירה כיום שלם</button>` : ''}${avail.map(n => { const df = cook ? null : mealDefault(n); return `<button class="sb sb-soft sm" ${df ? `title="תיווצר עם &quot;${esc(df.name)}&quot;"` : ''} onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}${df ? ' ★' : ''}</button>`; }).join('')}</div></div>
   ${meals.length ? `<div class="mgrid">${meals.map(m => mealCardHtml(m, pm)).join('')}</div>` : `<div class="sp-card sp-empty">אין ארוחות ביום הזה. אפשר להוסיף ארוחה בכפתורים למעלה.</div>`}
   ${favOut.length ? `<div class="sp-card">
     <div class="row between"><h3>מנות מועדפות שלא מופיעות ${multi ? 'ב' + WEEK_LBL(w) : 'השבוע'}</h3><span class="muted">אפשר להוסיף אותן מ"+ מנה" בכל ארוחה</span></div>
@@ -25032,7 +25222,8 @@ function agentContext(){
   return {today: today(), current_week: WEEK_LBL(weekNumOf(today()) || 1), currency: 'ILS',
     budget: {monthly_food_budget: +cfg.budget || null, target_cost_per_diner_per_day: +cfg.target || null, food_purchases_this_month: foodSpent(ym), active_shabbatot_this_month: shab},
     price_lists: S.lists.map(l => ({supplier: l.supplier, title: l.title || '', updated: l.date || '', vat_added_in_app: !!l.vatAdded})),
-    dishes, menu};
+    dishes, menu,
+    meal_sets: mealSets().map(x => ({name:x.name, meal:x.meal, default_for_meal: isDefaultSet(x), dishes: setGroups(x).map(g => [g.main, ...g.sides].map(name).filter(Boolean).join(' + ')), cost_per_diner: r2(setDishes(x).reduce((s, d) => s + dishCost1(d, pm), 0))}))};
 }
 function openAgent(q){ if(isCook()) return; drawAgent(); if(q) agentAsk(q); else setTimeout(() => { const e = $('#sp-agQ'); if(e && window.matchMedia && matchMedia('(pointer:fine)').matches) e.focus(); }, 60); }
 function agMsgHtml(x, i){
@@ -28995,7 +29186,24 @@ Object.defineProperties(SPX, {
 "woSet":{get(){return woSet},enumerable:true},
 "drawWeekOver":{get(){return drawWeekOver},enumerable:true},
 "cwSet":{get(){return cwSet},enumerable:true},
-"drawCopyWeek":{get(){return drawCopyWeek},enumerable:true}
+"drawCopyWeek":{get(){return drawCopyWeek},enumerable:true},
+"DSV":{get(){return DSV},set(v){DSV=v},enumerable:true},
+"DI":{get(){return DI},set(v){DI=v},enumerable:true},
+"toggleDefault":{get(){return toggleDefault},enumerable:true},
+"mealDefault":{get(){return mealDefault},enumerable:true},
+"mealDefaults":{get(){return mealDefaults},enumerable:true},
+"daySets":{get(){return daySets},enumerable:true},
+"openSaveDay":{get(){return openSaveDay},enumerable:true},
+"dsvInto":{get(){return dsvInto},enumerable:true},
+"doSaveDay":{get(){return doSaveDay},enumerable:true},
+"openDayInsert":{get(){return openDayInsert},enumerable:true},
+"diSet":{get(){return diSet},enumerable:true},
+"diApply":{get(){return diApply},enumerable:true},
+"openDayPick":{get(){return openDayPick},enumerable:true},
+"openRenameDay":{get(){return openRenameDay},enumerable:true},
+"doRenameDay":{get(){return doRenameDay},enumerable:true},
+"askDelDay":{get(){return askDelDay},enumerable:true},
+"askCheaperSet":{get(){return askCheaperSet},enumerable:true}
 });
 /* עדכון רכש: דף הזמנה, קרטונים במלאי, מלאי חודשי, רכש כללי */
 Object.defineProperties(SPX, {
