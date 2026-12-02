@@ -83,6 +83,27 @@
   const qWaiting = q => !!(q && q.requestedAt && !(qPrice(q) > 0) && !q.fileUrl && !q.declined);
   const qLast = q => [String((q && q.requestedAt) || ""), String((q && q.nudgedAt) || "")].sort().pop();
   const qReal = q => q && (q.vendor || qPrice(q) > 0 || q.fileUrl || q.requestedAt || q.notes);
+  /* אותו ספק גם כשהשם כתוב קצת אחרת ("כהן נגרות בע"מ" = "כהן נגרות") – רק התאמה של מילים שלמות */
+  const vKey = s => norm(String(s || "").replace(/בע["״']?מ|\bltd\b\.?|\binc\b\.?/gi, " ")).replace(/[.,\-–()]/g, " ").replace(/\s+/g, " ").trim();
+  function sameVendor(a, b){
+    const x = vKey(a), y = vKey(b); if (!x || !y) return false; if (x === y) return true;
+    const s = x.length <= y.length ? x : y, l = s === x ? y : x;
+    return s.length >= 3 && (" " + l + " ").includes(" " + s + " ");
+  }
+  const qStamp = q => String((q && (q.receivedAt || q.date)) || "") + "|" + String(1e15 + (Number(q && q.id) || 0));
+  /* ההצעה הקיימת של אותו ספק בפרויקט: קודם שורה שממתינה למחיר, אחרת ההצעה האחרונה שהתקבלה */
+  function vendorQuote(p, vendor, exceptId){
+    if (!vendor) return null;
+    const qs = (p.quotes || []).filter(q => q && !q.declined && String(q.id) !== String(exceptId) && sameVendor(q.vendor, vendor));
+    return qs.find(qWaiting) || qs.filter(q => qPrice(q) > 0 || q.fileUrl).sort((a, b) => qStamp(b).localeCompare(qStamp(a)))[0] || null;
+  }
+  /* גרסה קודמת של הצעה – נשמרת בכרטיס לפני שמעדכנים אותה מקובץ חדש. שום מידע לא נזרק */
+  const qSnap = q => ({ at: today(), price: qPrice(q), vat: q.vat || "", date: q.date || "", validUntil: q.validUntil || "", items: Array.isArray(q.items) ? q.items.slice() : [], subject: q.subject || "", notes: q.notes || "", fileUrl: q.fileUrl || "" });
+  function keepVersion(q){
+    if (!q || !(qPrice(q) > 0 || q.fileUrl)) return false;
+    q.versions = (Array.isArray(q.versions) ? q.versions : []).concat([qSnap(q)]).slice(-20);
+    return true;
+  }
   function calc(p){
     const quotes = (p.quotes || []).filter(qReal);
     const recv = quotes.filter(q => qPrice(q) > 0 && !q.declined);
@@ -463,6 +484,8 @@
     const per = Array.isArray(a.quotes) ? a.quotes : [];
     const qs = Array.isArray(a.questions) ? a.questions : [];
     return `<div class="ct-box pj-ai"><h4>ניתוח AI · ${fdate(p.ai.at)}</h4>
+      ${stale ? `<div class="ct-alert"><span class="ic w">${ic("alert", 18)}</span><div class="tx">הניתוח הזה ישן – ההצעות השתנו מאז<small>הוא עדיין מתייחס להצעות כפי שהיו ב-${fdate(p.ai.at)} (למשל הצעה קודמת של ספק שעודכנה). לניתוח נכון לוחצים "ניתוח מחדש".</small></div>${ed ? `<button type="button" class="ct-btn pri" style="flex:0 0 auto;background:#6c4fd8;border-color:#6c4fd8" data-pj="ai-compare" data-id="${p.id}">${ic("spark", 15)}ניתוח מחדש</button>` : ""}</div>` : ""}
+      <div style="display:flex;flex-direction:column;gap:10px${stale ? ";opacity:.55" : ""}">
       ${a.summary ? `<div style="font-size:14px;line-height:1.55">${esc(a.summary)}</div>` : ""}
       ${a.recommendation && a.recommendation.vendor ? `<div class="pj-rec"><b>המלצה: ${esc(a.recommendation.vendor)}</b><br>${esc(a.recommendation.reason || "")}</div>` : ""}
       ${(a.warnings || []).length ? `<div><b style="font-size:13px">שים לב</b><ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
@@ -473,7 +496,8 @@
           ${(x.cons || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px">👎 ${esc(x.cons.join(" · "))}</div>` : ""}</div>`).join("")}</details>` : ""}
       ${qs.length ? `<div><b style="font-size:13px">שאלות לספקים לפני החלטה</b>${qs.map((x, i) => `<div class="pj-ask"><div>${esc(x.question || "")}<small>${esc(x.vendor || "")}</small></div>${ed && x.vendor ? `<button type="button" class="ct-act" data-pj="ask" data-id="${p.id}" data-i="${i}">${ic("wa", 14)}שאל</button>` : ""}</div>`).join("")}</div>` : ""}
       ${a.next_step ? `<div class="ct-soft"><b>הצעד הבא:</b> ${esc(a.next_step)}</div>` : ""}
-      ${ed ? `<button type="button" class="ct-lnk" style="align-self:flex-start" data-pj="ai-compare" data-id="${p.id}">${stale ? "ההצעות השתנו מאז – ניתוח מחדש" : "ניתוח מחדש"}</button>` : ""}
+      </div>
+      ${ed && !stale ? `<button type="button" class="ct-lnk" style="align-self:flex-start" data-pj="ai-compare" data-id="${p.id}">ניתוח מחדש</button>` : ""}
       <div class="pj-hint">הניתוח הוא עזרה בלבד. ההחלטה ובדיקת המסמכים – שלך.</div></div>`;
   }
 
@@ -503,6 +527,15 @@
       q.declined ? `<span class="ct-tag both">הספק לא מגיש</span>` : ""
     ].filter(Boolean).join("");
     const items = Array.isArray(q.items) && q.items.length ? `<details class="pj-items"><summary>${q.items.length} סעיפים בהצעה</summary>${q.items.map(x => `<div><span>${esc(x.text || "")}</span><b>${num(x.amount) ? money(x.amount) : ""}</b></div>`).join("")}</details>` : "";
+    /* גרסאות קודמות של אותה הצעה (כשהספק שלח הצעה מעודכנת) */
+    const vers = Array.isArray(q.versions) ? q.versions : [];
+    const vGross = v => v.vat === "ex" ? Math.round(num(v.price) * (1 + VAT()) * 100) / 100 : num(v.price);
+    const versHtml = vers.length ? `<details class="pj-items"><summary>${vers.length === 1 ? "גרסה קודמת" : vers.length + " גרסאות קודמות"}${num(vers[vers.length - 1].price) ? " · קודם " + money(vGross(vers[vers.length - 1])) : ""}</summary>${vers.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => `<div style="align-items:center;flex-wrap:wrap">
+        <span>${num(v.price) ? `<b>${money(vGross(v))}</b> ` : ""}${v.date ? "הצעה מ-" + fdate(v.date) : ""}${v.at ? ` <small style="color:#645c50">(הוחלפה ${fdate(v.at)})</small>` : ""}${(v.items || []).length ? ` · ${v.items.length} סעיפים` : ""}</span>
+        <span style="display:flex;gap:6px;flex:0 0 auto">${v.fileUrl ? `<button type="button" class="ct-act" data-pj="v-file" data-id="${p.id}" data-q="${q.id}" data-v="${i}">${ic("doc", 13)}קובץ</button>` : ""}${ed ? `<button type="button" class="ct-act" data-pj="v-split" data-id="${p.id}" data-q="${q.id}" data-v="${i}" title="אם זו לא הייתה גרסה קודמת אלא הצעה נוספת – מחזירים אותה כהצעה נפרדת">להצעה נפרדת</button>` : ""}</span></div>`).join("")}</details>` : "";
+    /* כפילות מאותו ספק (נוצרה לפני התיקון) – אפשר לאחד: הישנה עוברת לגרסאות של החדשה */
+    const older = ed && !wait && !q.declined ? c.quotes.find(o => o !== q && !qWaiting(o) && !o.declined && (qPrice(o) > 0 || o.fileUrl) && sameVendor(o.vendor, q.vendor) && qStamp(o) < qStamp(q)) : null;
+    const dupHtml = older ? `<div class="pj-hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:0">יש עוד הצעה מ${esc(older.vendor)}${qPrice(older) ? " (" + money(qGross(older)) + ")" : ""}. אם זו הגרסה המעודכנת שלה – מאחדים, והישנה נשמרת כאן בגרסאות.</span><button type="button" class="ct-act" data-pj="v-merge" data-id="${p.id}" data-q="${q.id}" data-v="${older.id}">איחוד</button></div>` : "";
     const acts = [];
     const strip = wait && window.wtStrip ? window.wtStrip("q" + p.id + "_" + q.id) : "";
     const hasStrip = strip.indexOf('class="wt-strip') !== -1;
@@ -525,6 +558,8 @@
       ${q.subject ? `<div class="ct-soft">${esc(q.subject)}</div>` : ""}
       ${q.notes ? `<div class="ct-note-fixed">${esc(q.notes)}</div>` : ""}
       ${items}
+      ${versHtml}
+      ${dupHtml}
       ${hasStrip ? strip : ""}
       ${acts.length ? `<div class="pj-qa ct-acts">${acts.join("")}</div>` : ""}
     </div>`;
@@ -637,18 +672,32 @@
   }
 
   /* ---------- הצעה: חדשה / עריכה ---------- */
-  function editQuote(pid, qid, preset){
+  /* upd = { url, name, ai }: קובץ חדש של ספק שכבר יש לו הצעה – הטופס נפתח עם מה שהסוכן קרא מהקובץ החדש */
+  function editQuote(pid, qid, preset, upd){
     if (!canEdit()) return;
     const p = getP(pid); if (!p) return;
     const q = qid != null ? (p.quotes || []).find(x => String(x.id) === String(qid)) : null;
-    const f = q || Object.assign({ vendor: "", price: "", vat: "", date: today(), validUntil: "", notes: "", items: [], fileUrl: "" }, preset || {});
+    let f = q || Object.assign({ vendor: "", price: "", vat: "", date: today(), validUntil: "", notes: "", items: [], fileUrl: "" }, preset || {});
+    const newVer = !!(q && upd && (qPrice(q) > 0 || q.fileUrl));
+    if (q && upd) {
+      const a = upd.ai || {};
+      f = Object.assign({}, q, { fileUrl: upd.url || q.fileUrl, aiCheck: !!upd.ai, aiUnc: (a.aiUnc || []).slice() });
+      if (upd.ai) {
+        /* מה שהסוכן קרא מחליף את הישן. מה שלא נמצא בקובץ החדש נשאר מהישן ומסומן לבדיקה */
+        [["price", "total", a.price > 0 ? a.price : null], ["vat", "total_includes_vat", a.vat || null], ["date", "date", a.date || null],
+         ["validUntil", "valid_until", a.validUntil || null], ["items", "line_items", (a.items || []).length ? a.items : null], ["subject", "subject", a.subject || null]]
+          .forEach(([k, uk, v]) => { if (v != null) f[k] = v; else if (newVer && f[k] && (!Array.isArray(f[k]) || f[k].length) && !f.aiUnc.includes(uk)) f.aiUnc.push(uk); });
+      }
+    }
     const unc = (f.aiUnc || []).map(String);
     const u = k => unc.includes(k) ? "pj-unc" : "";
     const names = [...new Set((D().contacts || []).filter(c => c && !c.archived).map(c => c.name).filter(Boolean))].sort((a, b) => a.localeCompare(b, "he"));
-    MD = { kind: "quote", pid: p.id, qid: q ? q.id : null, fileUrl: f.fileUrl || "", aiData: preset && preset.aiData };
+    MD = { kind: "quote", pid: p.id, qid: q ? q.id : null, fileUrl: f.fileUrl || "", aiData: (preset && preset.aiData) || (upd && upd.ai) || null, newVer, subject: upd && upd.ai ? (upd.ai.subject || "") : "" };
     const items = (Array.isArray(f.items) ? f.items : []).map(x => `${x.text || ""}${num(x.amount) ? " | " + num(x.amount) : ""}`).join("\n");
-    modal(mh(q ? "עריכת הצעת מחיר" : "הצעת מחיר חדשה", p.name || "") + `<div class="ct-modal-b">
-      ${f.aiCheck || unc.length ? `<div class="ct-alert" style="background:#f4efff"><span class="ic i">${ic("spark", 18)}</span><div class="tx">הסוכן מילא את הפרטים מהקובץ<small>${unc.length ? "שדות בצהוב היה קשה לקרוא – כדאי לבדוק" : "כדאי לעבור במהירות ולוודא"}</small></div></div>` : ""}
+    const prevTxt = newVer ? [qPrice(q) ? money(qGross(q)) : "", q.date ? "מ-" + fdate(q.date) : ""].filter(Boolean).join(" ") : "";
+    modal(mh(newVer ? "הצעה מעודכנת" : q ? "עריכת הצעת מחיר" : "הצעת מחיר חדשה", p.name || "") + `<div class="ct-modal-b">
+      ${newVer ? `<div class="ct-alert" style="background:#e1ecfb"><span class="ic i">${ic("doc", 18)}</span><div class="tx">זו גרסה חדשה של ההצעה של ${esc(q.vendor || "הספק")}<small>הפרטים למטה מהקובץ החדש. ההצעה הקודמת${prevTxt ? " (" + esc(prevTxt) + ")" : ""} נשמרת בכרטיס תחת "גרסאות קודמות".</small></div></div>` : ""}
+      ${f.aiCheck || unc.length ? `<div class="ct-alert" style="background:#f4efff"><span class="ic i">${ic("spark", 18)}</span><div class="tx">הסוכן מילא את הפרטים מהקובץ<small>${unc.length ? (newVer ? "שדות בצהוב – קשה היה לקרוא, או שלא נמצאו בקובץ החדש ונשארו מהקודם. כדאי לבדוק" : "שדות בצהוב היה קשה לקרוא – כדאי לבדוק") : "כדאי לעבור במהירות ולוודא"}</small></div></div>` : ""}
       <label class="ct-f">ספק *<input type="text" id="pjqVendor" class="${u("supplier")}" list="pjqVendors" value="${esc(f.vendor || "")}" placeholder="שם הספק / בעל המקצוע" autofocus><datalist id="pjqVendors">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist></label>
       <div class="ct-g2">
         <label class="ct-f">סכום ההצעה (₪)<input type="number" id="pjqPrice" class="${u("total")}" inputmode="decimal" min="0" step="any" value="${qPrice(f) || ""}" placeholder="0"></label>
@@ -661,9 +710,9 @@
       <label class="ct-f">הערות (מה כלול, אחריות, זמן ביצוע)<textarea id="pjqNotes" rows="3" style="min-height:72px">${esc(f.notes || "")}</textarea></label>
       <label class="ct-f">סעיפים בהצעה – שורה לכל סעיף, אפשר "תיאור | סכום"<textarea id="pjqItems" rows="3" style="min-height:72px" placeholder="פירוק המזגן הישן | 400">${esc(items)}</textarea></label>
       <div class="ct-box" style="padding:12px"><h4>קובץ ההצעה</h4>
-        <div id="pjqFileNow">${MD.fileUrl ? `<div class="ct-doc"><span class="dot f">${ic("doc", 15)}</span><span class="t">יש קובץ מצורף</span><button type="button" class="ct-act" data-pj="m-file">פתיחה</button><button type="button" class="ct-lnk red" data-pj="m-file-rm">הסרה</button></div>` : ""}</div>
-        <label class="ct-f">${MD.fileUrl ? "החלפת הקובץ" : "צירוף קובץ (PDF או תמונה)"}<input type="file" id="pjqFile" accept="image/*,application/pdf"></label>
-        ${isAdmin() && window.aiRead ? `<label class="ct-check"><input type="checkbox" id="pjqAi" checked> הסוכן ימלא את השדות מהקובץ (רק שדות ריקים)</label>` : ""}
+        <div id="pjqFileNow">${MD.fileUrl ? `<div class="ct-doc"><span class="dot f">${ic("doc", 15)}</span><span class="t">${upd && upd.name ? esc(upd.name) + " – הקובץ החדש" : "יש קובץ מצורף"}</span><button type="button" class="ct-act" data-pj="m-file">פתיחה</button><button type="button" class="ct-lnk red" data-pj="m-file-rm">הסרה</button></div>` : ""}</div>
+        <label class="ct-f">${MD.fileUrl ? "החלפת הקובץ (הצעה מעודכנת)" : "צירוף קובץ (PDF או תמונה)"}<input type="file" id="pjqFile" accept="image/*,application/pdf"></label>
+        ${isAdmin() && window.aiRead ? `<label class="ct-check"><input type="checkbox" id="pjqAi" checked> ${q ? "הסוכן יקרא את הקובץ החדש ויעדכן את ההצעה (מה ששינית כאן ידנית נשאר, והגרסה הקודמת נשמרת)" : "הסוכן ימלא את השדות מהקובץ (מה שכתבת ידנית נשאר)"}</label>` : ""}
         <div class="pj-hint" id="pjqStat"></div>
       </div>
       ${q ? `<label class="ct-check"><input type="checkbox" id="pjqDecl" ${q.declined ? "checked" : ""}> הספק לא מגיש הצעה</label>` : ""}
@@ -672,6 +721,8 @@
       <button type="button" class="ct-btn" data-pj="m-close">ביטול</button><span class="ct-flex"></span>
       ${q ? `<button type="button" class="ct-lnk red" data-pj="q-del">מחיקת ההצעה</button>` : ""}
     </div>`, "sm");
+    /* הערכים שהטופס נפתח איתם – כך יודעים מה המשתמש שינה ידנית ומה אפשר לעדכן מהקובץ */
+    MD.init = { vendor: val("pjqVendor"), price: val("pjqPrice"), vat: val("pjqVat"), date: val("pjqDate"), valid: val("pjqValid"), items: val("pjqItems") };
   }
   async function uploadFile(file){
     const ref = storage.ref().child(`uploads/project-quotes/${Date.now()}_${file.name}`);   // eslint-disable-line no-undef
@@ -716,9 +767,29 @@
         if (useAi) {
           try { ai = await aiReadQuote(file, t => { stat.textContent = t; }); } catch (e) { stat.textContent = "הסוכן לא הצליח לקרוא: " + e.message + ". הקובץ נשמר, אפשר למלא ידנית."; }
           if (ai) {
-            if (!vendor) vendor = ai.vendor; if (!(price > 0)) price = ai.price; if (!vat) vat = ai.vat;
-            if (!valid) valid = ai.validUntil; if (!items.length) items = ai.items;
-            if (!date || (date === today() && ai.date)) date = ai.date || date;
+            /* קובץ חדש = ההצעה העדכנית. מה שהסוכן קרא מחליף את מה שהיה בטופס,
+               חוץ משדות שהמשתמש שינה בעצמו בחלון הזה. שדה שלא נמצא בקובץ – נשאר ומסומן לבדיקה */
+            const I = MD.init || {}, unc = (ai.aiUnc || []).slice(), q0 = MD.qid != null;
+            const flag = uk => { if (q0 && !unc.includes(uk)) unc.push(uk); };
+            const mine = (k, cur) => String(cur == null ? "" : cur) !== String(I[k] == null ? "" : I[k]);
+            const take = (k, uk, cur, v, has) => {
+              if (mine(k, cur) && has(cur)) return cur;   // המשתמש שינה בחלון הזה – שלו קובע
+              if (has(v)) return v;                       // מה שכתוב בקובץ החדש
+              if (has(cur)) flag(uk);                     // לא נמצא בקובץ החדש – נשאר מהקודם, לבדיקה
+              return cur;
+            };
+            const hasS = x => !!String(x || "").trim(), hasN = x => num(x) > 0, hasA = x => Array.isArray(x) && x.length > 0;
+            if (!vendor) vendor = ai.vendor;
+            price = num(take("price", "total", val("pjqPrice"), ai.price > 0 ? String(ai.price) : "", hasN));
+            vat = take("vat", "total_includes_vat", vat, ai.vat, hasS);
+            date = take("date", "date", date, ai.date, hasS);
+            valid = take("valid", "valid_until", valid, ai.validUntil, hasS);
+            const itTxt = val("pjqItems");
+            if (!(mine("items", itTxt) && itTxt)) {
+              if (hasA(ai.items)) items = ai.items;
+              else if (items.length) flag("line_items");
+            }
+            ai.aiUnc = unc;
           }
         }
       } catch (e) { btn.disabled = false; stat.textContent = "שגיאה בהעלאה: " + e.message; return; }
@@ -726,20 +797,29 @@
     }
     if (!vendor) { toast("יש למלא שם ספק"); const n = document.getElementById("pjqVendor"); if (n) n.focus(); if (file && fileUrl) { MD.fileUrl = fileUrl; } return; }
     let q = MD.qid != null ? (p.quotes || []).find(x => String(x.id) === String(MD.qid)) : null;
-    /* הצעה חדשה מספק שכבר מחכים לו – ממלאים את השורה הממתינה במקום ליצור כפילות */
-    if (!q) q = (p.quotes || []).find(x => qWaiting(x) && norm(x.vendor) && norm(x.vendor) === norm(vendor)) || null;
+    /* הצעה חדשה מספק שכבר מחכים לו – ממלאים את השורה הממתינה במקום ליצור כפילות.
+       ואם כבר יש ממנו הצעה ועכשיו הגיע קובץ חדש – זו גרסה מעודכנת של אותה הצעה (הקודמת נשמרת) */
+    let viaVendor = false;
+    if (!q) { const s = vendorQuote(p, vendor); if (s && (qWaiting(s) || file)) { q = s; viaVendor = !qWaiting(s); } }
     const wasWaiting = q && qWaiting(q);
-    const fields = { vendor, price, vat, date, validUntil: valid, notes, items, fileUrl };
+    const replacing = !!(q && !wasWaiting && (MD.newVer || viaVendor || (file && q.fileUrl && fileUrl !== q.fileUrl)));
+    const prevGross = q ? qGross(q) : 0;
+    const fields = { vendor: viaVendor ? q.vendor : vendor, price, vat, date, validUntil: valid, notes: viaVendor && !notes ? (q.notes || "") : notes, items, fileUrl };
     if (ai && ai.subject) fields.subject = ai.subject;
+    else if (MD.subject) fields.subject = MD.subject;
     if (ai) { fields.aiCheck = true; fields.aiUnc = ai.aiUnc; }
     if (MD.aiData) { fields.aiCheck = true; }
     const decl = document.getElementById("pjqDecl");
     if (q) {
+      if (replacing) keepVersion(q);
       Object.assign(q, fields);
       if (decl) q.declined = decl.checked;
       if (q.aiCheck && !ai && !MD.aiData) { q.aiCheck = false; q.aiUnc = []; }   // המשתמש עבר ושמר – נבדק
-      if (price > 0 && !q.receivedAt) q.receivedAt = today();
-      log(p, wasWaiting && price > 0 ? `התקבלה הצעה מ${vendor}: ${money(qGross(q))}` : `הצעה של ${vendor} עודכנה`);
+      if (price > 0 && (!q.receivedAt || replacing)) q.receivedAt = today();
+      log(p, wasWaiting && price > 0 ? `התקבלה הצעה מ${q.vendor}: ${money(qGross(q))}`
+        : replacing ? `התקבלה הצעה מעודכנת מ${q.vendor}${prevGross ? ": " + money(prevGross) + " ← " + money(qGross(q)) : ""} (הקודמת נשמרה בגרסאות)`
+        : `הצעה של ${q.vendor} עודכנה`);
+      if (replacing) toast(`ההצעה של ${q.vendor} עודכנה לגרסה החדשה. הקודמת נשמרה בכרטיס`, 3500);
     } else {
       q = Object.assign({ id: newId(15000), receivedAt: price > 0 ? today() : "" }, MD.aiData ? { aiUnc: MD.aiData.aiUnc || [] } : {}, fields);
       p.quotes = (p.quotes || []).concat([q]);
@@ -758,6 +838,34 @@
       log(p, `ההצעה של ${q.vendor || "ספק"} נמחקה`);
       save(); closeModal(); render(); refreshOthers();
     });
+  }
+
+  /* גרסה קודמת שבעצם הייתה הצעה נפרדת – מחזירים אותה לרשימה (שום דבר לא נמחק) */
+  function splitVersion(pid, qid, i){
+    const p = getP(pid); const q = p && (p.quotes || []).find(x => String(x.id) === String(qid)); const v = q && (q.versions || [])[i];
+    if (!v || !canEdit()) return;
+    const nq = { id: newId(15000), vendor: q.vendor, price: num(v.price), vat: v.vat || "", date: v.date || "", validUntil: v.validUntil || "", notes: v.notes || "",
+      items: Array.isArray(v.items) ? v.items.slice() : [], subject: v.subject || "", fileUrl: v.fileUrl || "", receivedAt: v.date || v.at || today() };
+    q.versions = q.versions.filter((_, k) => k !== i);
+    p.quotes = (p.quotes || []).concat([nq]);
+    log(p, `גרסה קודמת של ${q.vendor} הוחזרה כהצעה נפרדת${nq.price ? ": " + money(qGross(nq)) : ""}`);
+    save(); render(); if (U.openId != null) { U.tab = "quotes"; renderDrawer(); } refreshOthers();
+    toast("ההצעה חזרה כהצעה נפרדת");
+  }
+  /* שתי הצעות מאותו ספק: הישנה עוברת לגרסאות של החדשה (שום דבר לא נמחק, ואפשר להחזיר) */
+  function mergeAsVersion(pid, newQid, oldQid){
+    const p = getP(pid); if (!p || !canEdit()) return;
+    const nq = (p.quotes || []).find(x => String(x.id) === String(newQid)), oq = (p.quotes || []).find(x => String(x.id) === String(oldQid));
+    if (!nq || !oq || nq === oq) return;
+    const before = (Array.isArray(oq.versions) ? oq.versions : []).concat([Object.assign(qSnap(oq), { at: String(nq.receivedAt || nq.date || today()).slice(0, 10) })]);
+    nq.versions = before.concat(Array.isArray(nq.versions) ? nq.versions : []).slice(-20);
+    if (!nq.notes && oq.notes) nq.notes = oq.notes;
+    if (!nq.requestedAt && oq.requestedAt) nq.requestedAt = oq.requestedAt;
+    if (String(p.chosenQuoteId) === String(oq.id)) p.chosenQuoteId = nq.id;
+    p.quotes = (p.quotes || []).filter(x => x !== oq);
+    log(p, `ההצעה הקודמת של ${nq.vendor}${qPrice(oq) ? " (" + money(qGross(oq)) + ")" : ""} אוחדה כגרסה קודמת של ההצעה המעודכנת${qPrice(nq) ? " (" + money(qGross(nq)) + ")" : ""}`);
+    save(); render(); if (U.openId != null) { U.tab = "quotes"; renderDrawer(); } refreshOthers();
+    toast(`אוחד – ההצעה של ${nq.vendor} מעודכנת, והקודמת נשמרה בגרסאות`, 3500);
   }
 
   /* ---------- העלאת כמה קבצים בבת אחת – הסוכן קורא כל אחד ---------- */
@@ -785,12 +893,25 @@
         const q = { id: newId(15000), vendor: (ai && ai.vendor) || files[i].name.replace(/\.[a-z0-9]{2,5}$/i, ""), price: (ai && ai.price) || 0, vat: (ai && ai.vat) || "",
           date: (ai && ai.date) || today(), validUntil: (ai && ai.validUntil) || "", notes: "", items: (ai && ai.items) || [], subject: (ai && ai.subject) || "",
           fileUrl: url, aiCheck: true, aiUnc: (ai && ai.aiUnc) || [], receivedAt: today() };
-        const same = (p.quotes || []).find(x => qWaiting(x) && norm(x.vendor) && norm(x.vendor) === norm(q.vendor));
-        if (same) { Object.assign(same, q, { id: same.id, requestedAt: same.requestedAt }); }
-        else p.quotes = (p.quotes || []).concat([q]);
-        log(p, `נקלטה הצעה מקובץ: ${q.vendor}${q.price ? " · " + money(qGross(q)) : ""}`);
+        /* ספק שכבר יש לו הצעה בפרויקט: הקובץ החדש מעדכן את ההצעה שלו (הקודמת נשמרת בגרסאות), במקום הצעה כפולה */
+        const same = ai && ai.vendor ? vendorQuote(p, ai.vendor) : null;
+        if (same && qWaiting(same)) {
+          Object.assign(same, q, { id: same.id, vendor: same.vendor, requestedAt: same.requestedAt });
+          log(p, `נקלטה הצעה מקובץ: ${same.vendor}${q.price ? " · " + money(qGross(same)) : ""}`);
+          set(`✓ ${same.vendor}${q.price ? " · " + money(qGross(same)) : ""}`);
+        } else if (same) {
+          const prev = qGross(same);
+          keepVersion(same);
+          if (!q.price && qPrice(same)) { q.price = same.price; q.vat = q.vat || same.vat; q.aiUnc = q.aiUnc.concat(["total"]); }   // הסכום לא נקרא – נשאר הקודם, מסומן לבדיקה
+          Object.assign(same, q, { id: same.id, vendor: same.vendor, notes: same.notes || "", requestedAt: same.requestedAt });
+          log(p, `התקבלה הצעה מעודכנת מ${same.vendor}${prev ? ": " + money(prev) + " ← " + money(qGross(same)) : ""} (הקודמת נשמרה בגרסאות)`);
+          set(`✓ עודכנה ההצעה של ${same.vendor}${same.price ? " · " + money(qGross(same)) : ""} (הקודמת נשמרה)`);
+        } else {
+          p.quotes = (p.quotes || []).concat([q]);
+          log(p, `נקלטה הצעה מקובץ: ${q.vendor}${q.price ? " · " + money(qGross(q)) : ""}`);
+          if (ai) set(`✓ ${q.vendor}${q.price ? " · " + money(qGross(q)) : ""}`);
+        }
         ok++;
-        if (ai) set(`✓ ${q.vendor}${q.price ? " · " + money(qGross(q)) : ""}`);
         save();
       } catch (e) { set("שגיאה: " + e.message); }
     }
@@ -1011,7 +1132,8 @@
   }
 
   /* ---------- ניתוח AI השוואתי ---------- */
-  function aiSig(p){ return (p.quotes || []).filter(qReal).map(q => [q.id, qPrice(q), q.vat, (q.items || []).length, q.declined ? 1 : 0].join(":")).join("|"); }
+  /* חתימת ההצעות – כשמשהו משתנה (כולל גרסה חדשה של הצעה) הניתוח מסומן כישן */
+  function aiSig(p){ return (p.quotes || []).filter(qReal).map(q => [q.id, qPrice(q), q.vat, (q.items || []).length, q.declined ? 1 : 0].join(":") + (Array.isArray(q.versions) && q.versions.length ? ":v" + q.versions.length : "")).join("|"); }
   async function aiCompare(pid){
     const p = getP(pid); if (!p || !window.aiCall || U.aiBusy) return;
     const c = calc(p);
@@ -1100,7 +1222,7 @@
   }
   function pickProject(file, ai, err){
     const act = visible().filter(p => !isArch(p));
-    const guess = ai ? act.map(p => ({ p, s: (norm(ai.subject).split(" ").filter(w => w.length > 2 && norm([p.name, p.desc].join(" ")).includes(w)).length) + ((p.quotes || []).some(q => qWaiting(q) && norm(q.vendor) === norm(ai.vendor)) ? 5 : 0) })).sort((a, b) => b.s - a.s) : act.map(p => ({ p, s: 0 }));
+    const guess = ai ? act.map(p => ({ p, s: (norm(ai.subject).split(" ").filter(w => w.length > 2 && norm([p.name, p.desc].join(" ")).includes(w)).length) + (vendorQuote(p, ai.vendor) ? 5 : 0) })).sort((a, b) => b.s - a.s) : act.map(p => ({ p, s: 0 }));
     MD = { kind: "pick", file, ai };
     modal(mh("לאיזה פרויקט להוסיף?", ai ? `${ai.vendor || "ספק"}${ai.price ? " · " + money(ai.vat === "ex" ? ai.price * (1 + VAT()) : ai.price) : ""}` : file.name) + `<div class="ct-modal-b">
       ${err ? `<div class="ct-alert"><span class="ic w">${ic("alert", 18)}</span><div class="tx">הסוכן לא הצליח לקרוא<small>${esc(err)} · הקובץ יישמר ותמלא ידנית</small></div></div>` : ""}
@@ -1117,14 +1239,12 @@
       modal(mh("שומר את הקובץ", file.name) + `<div class="ct-modal-b"><div class="ct-soft">מעלה…</div></div>`, "sm");
       let url = "";
       try { url = await uploadFile(file); } catch (e) { closeModal(); toast("שגיאה בהעלאה: " + e.message, 4000); return; }
-      const same = ai && (p.quotes || []).find(q => qWaiting(q) && norm(q.vendor) === norm(ai.vendor));
+      /* ספק שכבר יש לו הצעה (או שממתינים לו) – הקובץ מעדכן את ההצעה שלו. הפרטים מהקובץ החדש גוברים על הישנים */
+      const same = ai && vendorQuote(p, ai.vendor);
       const preset = Object.assign({ fileUrl: url, aiCheck: !!ai, aiData: ai }, ai ? { vendor: ai.vendor, price: ai.price, vat: ai.vat, date: ai.date || today(), validUntil: ai.validUntil, items: ai.items, aiUnc: ai.aiUnc, subject: ai.subject } : { vendor: "", date: today() });
       if (U.openId == null) open(p.id, "quotes"); else { U.openId = p.id; U.tab = "quotes"; renderDrawer(); }
-      editQuote(p.id, same ? same.id : null, same ? null : preset);
-      if (same) { MD.fileUrl = url; MD.aiData = ai; const s = (id, v) => { const e = document.getElementById(id); if (e && v && !e.value) e.value = v; };
-        s("pjqPrice", ai.price); s("pjqDate", ai.date); s("pjqValid", ai.validUntil); if (ai.vat) document.getElementById("pjqVat").value = ai.vat;
-        s("pjqItems", (ai.items || []).map(x => x.text + (x.amount ? " | " + x.amount : "")).join("\n"));
-        const fn = document.getElementById("pjqFileNow"); if (fn) fn.innerHTML = `<div class="ct-doc"><span class="dot f">${ic("doc", 15)}</span><span class="t">${esc(file.name)} – נשמר</span></div>`; }
+      if (same) editQuote(p.id, same.id, null, { url, name: file.name, ai });
+      else editQuote(p.id, null, preset);
     };
     if (r.value === "new") {
       closeModal();
@@ -1189,6 +1309,9 @@
       case "q-del": deleteQuote(); break;
       case "q-files": uploadMany(id); break;
       case "q-file": { const p = getP(id); const x = p && (p.quotes || []).find(z => String(z.id) === String(q)); if (x && x.fileUrl) { try { openFileViewer(x.fileUrl, { title: "הצעת מחיר – " + (x.vendor || ""), meta: p.name }); } catch (er) { window.open(x.fileUrl, "_blank", "noopener"); } } break; } // eslint-disable-line no-undef
+      case "v-file": { const p = getP(id); const x = p && (p.quotes || []).find(z => String(z.id) === String(q)); const vv = x && (x.versions || [])[Number(v)]; if (vv && vv.fileUrl) { try { openFileViewer(vv.fileUrl, { title: "גרסה קודמת – " + (x.vendor || ""), meta: p.name }); } catch (er) { window.open(vv.fileUrl, "_blank", "noopener"); } } break; } // eslint-disable-line no-undef
+      case "v-split": splitVersion(id, q, Number(v)); break;
+      case "v-merge": mergeAsVersion(id, q, v); break;
       case "m-file": if (MD && MD.fileUrl) { try { openFileViewer(MD.fileUrl, { title: "הצעת מחיר" }); } catch (er) { window.open(MD.fileUrl, "_blank", "noopener"); } } break; // eslint-disable-line no-undef
       case "m-file-rm": if (MD) { MD.fileUrl = ""; const n = document.getElementById("pjqFileNow"); if (n) n.innerHTML = `<div class="pj-hint">הקובץ יוסר מההצעה בשמירה (הוא נשאר באחסון)</div>`; } break;
       case "m-close": closeModal(); break;

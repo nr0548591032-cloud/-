@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261162; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261163; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -24087,7 +24087,13 @@ function impAi(d, name, partial){
   if(!IMP) return;
   const rows = window.aiPriceRows(d || {});
   if(rows.length < 2){ IMP.aiNotes = ['הסוכן לא מצא שורות מוצרים בקובץ. נסה קובץ אחר או "טקסט חופשי".']; drawImport(); return; }
-  if(!IMP.supplier && d.supplier) IMP.supplier = String(d.supplier).trim();
+  if(!IMP.supplier && d.supplier){
+    /* הסוכן קורא את שם הספק כפי שמודפס ("וגשל בע\"מ") – מצמידים לשם הספק שכבר קיים אצלך,
+       כדי שהמחירון החדש יעדכן את המחירון הקיים ולא ייפתח מחירון נפרד ליד הישן */
+    IMP.supplier = supSnap(String(d.supplier).trim());
+    const own = S.lists.find(l => l.supplier === IMP.supplier);
+    if(own && !IMP.targetList && !S.lists.some(l => l.catId === IMP.catId && l.supplier === IMP.supplier)) IMP.catId = own.catId;
+  }
   if(typeof d.prices_include_vat === 'boolean'){ IMP.vat = d.prices_include_vat === false; IMP.vatSet = true; }
   IMP.aiNotes = (d.items||[]).filter(it => it && it.confidence === 'low' && it.question).slice(0, 12).map(it => `${it.name}: ${it.question}`);
   if(partial) IMP.aiNotes.unshift('שים לב: ' + partial + '. כדאי לבדוק שלא חסרים פריטים.');
@@ -24104,6 +24110,15 @@ function impAiNotesHTML(){
     ${n.length ? `<span class="muted">שאלות של הסוכן – כדאי לבדוק בתצוגה ובחלון הבדיקה:</span>${n.map(q => `<span class="sp-num">• ${esc(q)}</span>`).join('')}` : `<span class="muted">כל השורות נקראו ברורות. בדוק בכל זאת את התצוגה המקדימה לפני הייבוא.</span>`}</div>`;
 }
 function onImpRows(rows){ IMP.fix = {}; IMP.plStart = 0; IMP.rows = rows; IMP.header = findHeader(rows); IMP.map = guessMap(rows, IMP.header, IMP_FIELDS); IMP.basis = 'unit'; IMP.basisSet = false; IMP.basisAuto = false; drawImport(); }
+/* שם ספק שהסוכן קרא → השם הקיים אצלך (גם כשכתוב בע"מ / רווחים / סימנים אחרים). רק כשיש התאמה אחת ברורה */
+function supSnap(name){
+  const k = s => String(s||'').replace(/בע["״']?מ|\bltd\b\.?/gi,' ').replace(/["'״׳`.,\-–()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  const x = k(name); if(!x) return name;
+  const sups = [...new Set(S.lists.map(l => l.supplier).filter(Boolean))];
+  const exact = sups.find(s => k(s) === x); if(exact) return exact;
+  const hits = sups.filter(s => { const y = k(s); if(!y) return false; const a = x.length <= y.length ? x : y, b = a === x ? y : x; return a.length >= 3 && (' '+b+' ').includes(' '+a+' '); });
+  return hits.length === 1 ? hits[0] : name;
+}
 function sameSupList(){ const sup=(IMP.supplier||'').trim(); return sup && IMP.catId!=='__new' && S.lists.some(l=>l.catId===IMP.catId && l.supplier===sup); }
 function importTarget(){
   if(IMP.mode==='new') return null;
@@ -30663,7 +30678,7 @@ return SPX;
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js?v=20261153"></script>
-<script src="projects.js?v=20261151"></script>
+<script src="projects.js?v=20261163"></script>
 <script src="waiting.js?v=20261151"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
