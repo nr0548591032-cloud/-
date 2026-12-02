@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261158; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261159; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -15197,21 +15197,22 @@ function snDocHtml(c, opt){
     .sign{ text-align:left; font-size:${word ? "13pt" : "18px"}; line-height:1.6; margin-top:${word ? "12pt" : "6mm"}; padding-left:${word ? "0" : "6mm"}; }
     .sign b{ font-family:${fontHead}; font-size:${word ? "16pt" : "23px"}; color:${NAVY}; }
     .small{ ${word ? "" : "position:absolute; right:16mm; left:16mm; bottom:14mm;"} text-align:center; font-size:${word ? "11pt" : "14px"}; color:#5b5f6b; border-top:1px solid #e3d6bb; padding-top:${word ? "5pt" : "3mm"}; margin-top:${word ? "16pt" : "0"}; }
-    .pb{ ${word ? "" : "padding:9mm 9mm 8mm;"} }
+    .pb{ ${word ? "" : "padding:9mm 9mm 8mm; min-height:0;"} }   /* דף הטפסים לא כופה גובה A4 – כך מדפסת עם שוליים לא יוצרת דפים ריקים */
     .cut{ text-align:center; font-size:12px; color:#7a7f8c; margin-bottom:${word ? "6pt" : "3mm"}; }
     .slips td.slip{ width:50%; border:1.2px dashed #9aa0ab; padding:${word ? "6pt" : "4mm"}; vertical-align:top; }
-    .slips.per4 td.slip{ height:${word ? "11.6cm" : "134mm"}; }
-    .slips.per2 td.slip{ height:${word ? "23.5cm" : "272mm"}; }
+    .slips.per4 td.slip{ height:${word ? "11.6cm" : "124mm"}; }
+    .slips tr{ page-break-inside:avoid; break-inside:avoid; }
+    .slips.per2 td.slip{ height:${word ? "23.5cm" : "238mm"}; }
     .s-h{ background:${NAVY}; color:#fff; text-align:center; font-family:${fontHead}; font-weight:900; font-size:${word ? "13pt" : "18px"}; padding:${word ? "5pt" : "3mm"}; ${word ? "" : "border-radius:2.5mm;"} }
     .s-sub{ text-align:center; font-size:${word ? "10.5pt" : "13.5px"}; font-weight:700; color:#8a5c12; margin:${word ? "4pt 0 2pt" : "2mm 0 1mm"}; }
-    .s-f th{ text-align:right; font-size:${word ? "11pt" : "14.5px"}; color:${NAVY}; font-weight:700; white-space:nowrap; padding:${word ? "9pt 0 2pt 6pt" : (String(c.per) === "2" ? "11mm" : "6.4mm") + " 0 1mm 3mm"}; vertical-align:bottom; width:1%; }
+    .s-f th{ text-align:right; font-size:${word ? "11pt" : "14.5px"}; color:${NAVY}; font-weight:700; white-space:nowrap; padding:${word ? "9pt 0 2pt 6pt" : (String(c.per) === "2" ? "11mm" : "5.2mm") + " 0 1mm 3mm"}; vertical-align:bottom; width:1%; }
     .s-f td.ln{ border-bottom:1.2px solid #59606e; vertical-align:bottom; padding-bottom:1mm; }
     .s-f td.dg{ vertical-align:bottom; padding-bottom:0.5mm; }
     .hint{ font-size:${word ? "8.5pt" : "10px"}; color:#9aa0ab; }
     .digits td{ width:${word ? "16pt" : "7mm"}; height:${word ? "18pt" : "8mm"}; border:1.2px solid #59606e; background:#fff; }
     .lbl2{ font-size:${word ? "11pt" : "13.5px"}; color:${NAVY}; font-weight:700; padding:0 ${word ? "8pt" : "4mm"}; white-space:nowrap; vertical-align:bottom; }
     .s-due{ color:${NAVY}; font-size:${word ? "10.5pt" : "13px"}; white-space:nowrap; }
-    .s-ft{ line-height:1.5; margin-top:${word ? "8pt" : "6mm"}; text-align:center; font-size:${word ? "10pt" : "12px"}; color:#5b5f6b; background:${CREAM}; padding:${word ? "3pt" : "1.6mm"}; ${word ? "" : "border-radius:2mm;"} }
+    .s-ft{ line-height:1.5; margin-top:${word ? "8pt" : "4mm"}; text-align:center; font-size:${word ? "10pt" : "12px"}; color:#5b5f6b; background:${CREAM}; padding:${word ? "3pt" : "1.6mm"}; ${word ? "" : "border-radius:2mm;"} }
   `;
   const fonts = word ? "" : `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">`;
   const head = word
