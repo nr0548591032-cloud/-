@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261161; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261162; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -22721,6 +22721,12 @@ html.cm-open .sp-toast.spx{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .spx .mp-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#0a7373}
 .spx .mp-chips{display:flex;flex-wrap:wrap;gap:5px}
 .spx .mp-chip{background:#fff;border-radius:999px;padding:3px 10px;font-size:13px}.spx .mp-chip span{color:#4c7f7f;font-size:12px}
+.spx .mp-r.on{outline:2px solid #0a7373}
+.spx .mp-lk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--sp-amber-bg,#fff4dc);color:#7a4b00;border-radius:10px;padding:5px 9px;font-size:12.5px}
+.spx .mp-lk.ok{background:#fff;color:#0a7373}
+.spx .mp-u{width:auto;min-height:32px;font-size:13px;padding:2px 6px}
+.spx .mp-free{color:#7a4b00;font-size:11.5px}
+.spx .mp-freeb{background:#e1f4f4}
 .spx .mc-adds{display:flex;gap:6px}.spx .mc-adds .mc-add{flex:1 1 0;min-width:0}
 .spx .mse-r .plate{width:32px;height:32px;flex:none}.spx .mse-r .plate svg{width:18px;height:18px}
 .spx .mse-r b{font-size:15px;min-width:0;overflow-wrap:anywhere}
@@ -24991,6 +24997,7 @@ function menuSets(){
     </div>
     ${all.length || days.length ? `<div class="chips">${chips.map(c => `<button class="chip" aria-pressed="${f === c[0]}" onclick="with(SP){MN.sFil='${c[0]}';renderMenu()}">${c[1]}</button>`).join('')}</div>` : ''}
     <span class="muted" style="font-size:12.5px">ארוחה שלמה נכנסת לתפריט בלחיצה ("הכנסה לתפריט", גם לכמה ימים). ארוחה שמסומנת <b>קבועה</b> נכנסת לבד כשמוסיפים בתפריט ארוחה חדשה מאותו סוג.</span>
+    ${mpUnlinkedBar()}
   </div>
   <div class="dlist">${body}</div>`;
 }
@@ -25114,7 +25121,7 @@ function openSet(id, o){
     meal: src && [...MEALS_WEEK, ...MEALS_SHABBAT].includes(src.meal) ? src.meal : MEALS_WEEK[0],
     dishes: src ? (src.dishes||[]).filter(x => S.dishes.some(d => d.id === x)) : [],
     sideOf: src && src.sideOf && typeof src.sideOf === 'object' ? {...src.sideOf} : {},
-    prods: src ? mprods(src).map(p => ({...p})) : [], pq: '', fromMeal: m ? m.id : '',
+    prods: src ? mprods(src).map(p => ({...p})) : [], pq: '', linkI: -1, fromMeal: m ? m.id : '',
     q: '', target: '', dirty: !!(cp || m), def: !!st && isDefaultSet(st)
   };
   /* תוספות שמוצגות בתוך מנה (גם בלי sideOf) נשמרות במפורש, כדי שהשיוך לא ישתנה */
@@ -25341,13 +25348,69 @@ function mpQty(p, diners){
   return p.rule === 'per' ? round4(n * d) : p.rule === 'every' ? round4(d / n) : p.rule === 'fix' ? n : 0;
 }
 function mpUnit(k, pm){ const p = (pm || productMap()).get(resolve(k || '')); return p ? (uLbl(p.unit) || 'יח׳') : 'יח׳'; }
+/* ---- מוצר חופשי (דצמבר 2026): מוצר שעוד לא נמצא במחירונים. key = '~' + השם, ו-p.u = היחידה שבחרת.
+   כשהמוצר ייכנס למחירון הוא מתחבר לבד אם השם זהה, או בקישור ידני. הקישור נשמר פעם אחת ב-S.meta.mpLinks
+   ומשפיע על כל הארוחות והתבניות שבהן המוצר – בלי לשנות אותן */
+const MP_UNITS = ['יח׳', 'ק״ג', 'ליטר', 'חבילה', 'קרטון'];
+const isFreeKey = k => String(k || '').charAt(0) === '~';
+function mpLinks(){ const o = S.meta && S.meta.mpLinks; return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+function setMpLinks(o){ if(!S.meta || typeof S.meta !== 'object' || Array.isArray(S.meta)) S.meta = {}; S.meta.mpLinks = o; }
+/* המפתח שלפיו מחשבים: מוצר רגיל – המפתח שלו. חופשי – הקישור, או מוצר במחירון / מוצר שלי באותו שם בדיוק, ואם אין – נשאר חופשי */
+function mpKey(p, pm){
+  const k = p && p.key; if(!isFreeKey(k)) return resolve(k || '');
+  pm = pm || productMap();
+  const l = mpLinks()[k]; if(l && pm.has(resolve(l))) return resolve(l);
+  const nn = k.slice(1), r = resolve(nn); if(pm.has(r)) return r;
+  const f = (S.fams || []).find(x => norm(x.name) === nn);
+  if(f){ const x = famRows(f).filter(y => y.known).sort((a, b) => a.ppu - b.ppu)[0]; if(x){ const kk = resolve(norm(x.it.name)); if(pm.has(kk)) return kk; } }
+  return k;
+}
+const mpLinked = (p, pm) => !isFreeKey(mpKey(p, pm));
+function mpUnitP(p, pm){ pm = pm || productMap(); const k = mpKey(p, pm); return isFreeKey(k) ? (p.u || 'יח׳') : mpUnit(k, pm); }
+/* המפתח של מוצר שלי – הפריט הזול בו, עם מיפוי גודל (כמו מרכיב במנה) */
+function famKeyOf(fid){
+  const f = famById(fid); if(!f) return '';
+  const rows = famRows(f).filter(x => x.known).sort((a, b) => a.ppu - b.ppu), x = rows[0]; if(!x) return '';
+  const key = resolve(norm(x.it.name)), p = productMap().get(key); if(!p) return '';
+  if(!S.keyFam || typeof S.keyFam !== 'object') S.keyFam = {};
+  const e = S.keyFam[key];
+  if(!(e && e.f === f.id && +e.size > 0)){ const own = famRows(f).find(r => r.ref === famRef(p.offers[0].supplier, p.offers[0].item.name)); S.keyFam[key] = {f: f.id, size: own && own.known ? round4(own.size) : round4(x.size)}; save(); }
+  return key;
+}
+/* רשימת תוצאות: מוצרים שלי ואז פריטים מהמחירונים. onKey / onFam מחזירים את ה-onclick */
+function mpOptsHtml(q, have, onKey, onFam){
+  const cook = isCook(), idx = itemIndex();
+  const fams = cook ? [] : (S.fams || []).filter(f => norm(f.name).includes(q) || (f.words || []).some(w => norm(w).includes(q))).slice(0, 6)
+    .map(f => { const rows = famRows(f, idx).filter(x => x.known), best = rows.slice().sort((a, b) => a.ppu - b.ppu)[0]; return best ? {f, best, n: new Set(rows.map(x => x.sup)).size} : null; }).filter(Boolean);
+  const res = products().filter(p => !have.has(p.key) && norm([p.name, ...p.aliases].join(' ')).includes(q)).sort(byName).slice(0, 8);
+  const fu = f => f.unit === 'יח׳' ? 'יח׳' : f.unit;
+  return fams.map(o => `<button class="res" onclick="${onFam(o.f.id)}">${ic('plus','sm')}<span class="grow"><b>${esc(o.f.name)}</b> <span class="muted">· מוצר שלי · ${o.n === 1 ? esc(o.best.sup) : o.n + ' ספקים'}</span></span><span class="muted sp-num">${money(o.best.ppu)} ל${esc(fu(o.f))}</span></button>`).join('')
+    + res.map(p => `<button class="res" onclick="${onKey(p.key)}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(uLbl(p.unit) || '')}</span></button>`).join('');
+}
+/* כל המוצרים החופשיים שעוד לא מחוברים, בתבניות ובתפריט */
+function mpUnlinked(){
+  const pm = productMap(), out = new Map();
+  const add = (p, where) => { if(!isFreeKey(p.key) || mpLinked(p, pm)) return; const o = out.get(p.key) || {key: p.key, name: p.name, u: p.u || 'יח׳', sets: 0, meals: 0}; o[where]++; out.set(p.key, o); };
+  mealSets().forEach(x => mprods(x).forEach(p => add(p, 'sets')));
+  S.menu.forEach(m => mprods(m).forEach(p => add(p, 'meals')));
+  daySets().forEach(t => t.meals.forEach(m => mprods(m).forEach(p => add(p, 'sets'))));
+  return [...out.values()].sort(byName);
+}
+/* קישור מוצר חופשי למוצר במחירון – לכל המקומות */
+function mpDoLink(fk, key, name){
+  const pm = productMap(), pr = pm.get(resolve(key)); if(!isFreeKey(fk) || !pr) return false;
+  setMpLinks({...mpLinks(), [fk]: resolve(key)}); save();
+  toast(`"${name}" חובר ל${pr.name}. כל הארוחות עם המוצר מחושבות עכשיו לפי המחירון – בדוק שהכמות מתאימה ל${uLbl(pr.unit) || 'יח׳'}`);
+  return true;
+}
+function mpUnlink(fk){ const o = {...mpLinks()}; if(!o[fk]) return; delete o[fk]; setMpLinks(o); save(); }
 /* עלות לסועד של כל המוצרים בארוחה. בלי מספר סועדים – חישוב ל-100 */
 function mpCost1(list, diners, pm){
   const d = +diners > 0 ? +diners : 100; pm = pm || productMap();
-  return mpReady(list).reduce((s, p) => { const pr = kPrice(p.key, pm).price; return s + (pr > 0 ? pr * mpQty(p, d) / d : 0); }, 0);
+  return mpReady(list).reduce((s, p) => { const k = mpKey(p, pm); const pr = isFreeKey(k) ? 0 : kPrice(k, pm).price; return s + (pr > 0 ? pr * mpQty(p, d) / d : 0); }, 0);
 }
 const mpSame = (a, b) => !!a && !!b && a.rule === b.rule && Math.abs((+a.n || 0) - (+b.n || 0)) < 1e-9;
-const mpCopy = list => mpReady(list).map(p => ({key: p.key, name: p.name, rule: p.rule, n: +p.n}));
+const mpCopy = list => mpReady(list).map(p => ({key: p.key, name: p.name, rule: p.rule, n: +p.n, ...(isFreeKey(p.key) && p.u ? {u: p.u} : {})}));
 /* מוסיף לארוחה מוצרים מתבנית. מוצר שכבר נמצא בארוחה לא נכנס פעמיים. מחזיר כמה נוספו */
 function mpMerge(m, list){
   const have = new Set(mprods(m).map(p => resolve(p.key)));
@@ -25358,7 +25421,7 @@ function mpMerge(m, list){
 function mpCalcTxt(p, diners, u, pm){
   const q = mpQty(p, diners);
   if(!(+p.n > 0)) return '<span class="mp-warn">חסרה כמות</span>';
-  const c = isCook() ? 0 : kPrice(p.key, pm).price * q;
+  const k = mpKey(p, pm), c = isCook() || isFreeKey(k) ? 0 : kPrice(k, pm).price * q;
   return `= <b class="sp-num">${qn(q)}</b> ${esc(u)}${c > 0 ? ` <span class="muted">· ${money(c)}</span>` : ''}`;
 }
 
@@ -25376,11 +25439,16 @@ function mpSecHtml(ctx, pm){
   const st = mpSt(ctx); if(!st) return '';
   const list = st.prods, din = mpDin(ctx), cook = isCook();
   const rows = list.map((p, i) => {
-    const u = mpUnit(p.key, pm);
+    const u = mpUnitP(p, pm), free = isFreeKey(p.key), lk = free ? mpKey(p, pm) : '', linked = free && !isFreeKey(lk);
     const lbl = p.rule === 'per' ? `${esc(u)} לכל סועד` : p.rule === 'every' ? 'סועדים' : `${esc(u)} לכל הארוחה`;
-    return `<div class="mp-r">
+    const linkRow = !free ? '' : linked
+      ? `<div class="mp-lk ok">${ic('link','sm')}<span class="grow">מחובר למחירון: <b>${esc((pm.get(lk) || {}).name || '')}</b></span>${mpLinks()[p.key] ? `<button class="kl-f" onclick="with(SP){mpUnlinkI('${ctx}',${i})}">ניתוק</button>` : ''}</div>`
+      : `<div class="mp-lk">${ic('alert','sm')}<span class="grow">עוד לא במחירון – נכנס להזמנה בלי מחיר</span><button class="kl-f" onclick="with(SP){mpLinkStart('${ctx}',${i})}">קישור למוצר</button></div>`;
+    return `<div class="mp-r${st.linkI === i ? ' on' : ''}">
       <div class="mp-top"><span class="mp-ic" aria-hidden="true">${ic('box','sm')}</span><b class="grow">${esc(p.name)} <span class="muted" style="font-weight:400">${esc(u)}</span></b>
+        ${free && !linked ? `<select class="mp-u" aria-label="יחידה של ${esc(p.name)}" onchange="with(SP){mpU('${ctx}',${i},this.value)}">${MP_UNITS.map(x => `<option ${x === (p.u || 'יח׳') ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
         <button class="sb icon sb-ghost danger" aria-label="הסרת ${esc(p.name)}" onclick="with(SP){mpDel('${ctx}',${i})}">${ic('x','sm')}</button></div>
+      ${linkRow}
       <div class="mp-q">
         <select aria-label="איך לחשב את ${esc(p.name)}" onchange="with(SP){mpRule('${ctx}',${i},this.value)}">${MP_RULES.map(r => `<option value="${r[0]}" ${p.rule === r[0] ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>
         ${p.rule === 'every' ? `<span>1 ${esc(u)} לכל</span>` : ''}
@@ -25394,23 +25462,23 @@ function mpSecHtml(ctx, pm){
   return `<section class="dr-sec mp-sec">
     <div class="row between"><h3>${ic('box','sm')} מוצרים מהמחסן${list.length ? ` · <span class="sp-num">${list.length}</span>` : ''}</h3><span class="muted" style="font-size:12.5px">${ctx === 'mse' ? 'הכמויות מחושבות לדוגמה ל-100 סועדים' : `ל-${din} סועדים`}${c1 ? ` · ${money(c1)} לסועד` : ''}</span></div>
     ${list.length ? rows : '<div class="mp-empty">לחם, גבינות, מעדנים וכל מה שמוגש כמו שהוא, בלי מתכון. מחפשים למטה ומוסיפים – החלון נשאר פתוח.</div>'}
-    <div class="search">${ic('search','sm')}<input id="sp-mpQ" placeholder="הוספת מוצר: לחם, גבינה, מעדן…" value="${esc(st.pq || '')}" oninput="with(SP){mpSearch('${ctx}',this.value)}" autocomplete="off" enterkeyhint="search"></div>
+    ${st.linkI >= 0 && st.prods[st.linkI] ? `<div class="row between"><b style="color:#0a7373">קישור "${esc(st.prods[st.linkI].name)}" למוצר במחירון</b><button class="sb sb-ghost sm" onclick="with(SP){mpLinkCancel('${ctx}')}">ביטול</button></div>` : ''}
+    <div class="search">${ic('search','sm')}<input id="sp-mpQ" placeholder="${st.linkI >= 0 ? 'חיפוש המוצר במחירונים' : 'הוספת מוצר: לחם, גבינה, מעדן…'}" value="${esc(st.pq || '')}" oninput="with(SP){mpSearch('${ctx}',this.value)}" onkeydown="if(event.key==='Enter'){with(SP){mpEnter('${ctx}')}}" autocomplete="off" enterkeyhint="search"></div>
     <div class="dr-sl mp-res" id="sp-mpRes">${mpResHtml(ctx)}</div>
   </section>`;
 }
 function mpResHtml(ctx){
   const st = mpSt(ctx); if(!st) return '';
   const q = norm(st.pq || ''); if(!q) return '';
+  if(st.linkI >= 0){
+    const h = mpOptsHtml(q, new Set(), k => `with(SP){mpLinkTo('${ctx}','${k}')}`, f => `with(SP){mpLinkFam('${ctx}','${f}')}`);
+    return h || '<div class="muted" style="padding:8px">לא נמצא במחירונים. כשתעלה מחירון עם המוצר, אפשר לקשר אותו כאן או במסך "ארוחות".</div>';
+  }
+  const raw = String(st.pq || '').trim(), dup = st.prods.some(p => norm(p.name) === q);
+  const freeBtn = raw && !dup ? `<button class="res mp-freeb" onclick="with(SP){mpAddFree('${ctx}')}">${ic('plus','sm')}<span class="grow">הוספת "<b>${esc(raw)}</b>" <span class="muted">· גם אם עוד לא במחירון</span></span></button>` : '';
   const have = new Set(st.prods.map(p => resolve(p.key)));
-  const cook = isCook(), idx = itemIndex(), pm = productMap();
-  /* קודם המוצרים שלי (כל הספקים יחד), אחר כך פריטים מהמחירונים – כמו בהוספת מרכיב למנה */
-  const fams = cook ? [] : (S.fams || []).filter(f => norm(f.name).includes(q) || (f.words || []).some(w => norm(w).includes(q))).slice(0, 6)
-    .map(f => { const rows = famRows(f, idx).filter(x => x.known), best = rows.slice().sort((a, b) => a.ppu - b.ppu)[0]; return best ? {f, best, n: new Set(rows.map(x => x.sup)).size} : null; }).filter(Boolean);
-  const res = products().filter(p => !have.has(p.key) && norm([p.name, ...p.aliases].join(' ')).includes(q)).sort(byName).slice(0, 8);
-  const fu = f => f.unit === 'יח׳' ? 'יח׳' : f.unit;
-  const html = fams.map(o => `<button class="res" onclick="with(SP){mpAddFam('${ctx}','${o.f.id}')}">${ic('plus','sm')}<span class="grow"><b>${esc(o.f.name)}</b> <span class="muted">· מוצר שלי · ${o.n === 1 ? esc(o.best.sup) : o.n + ' ספקים'}</span></span><span class="muted sp-num">${money(o.best.ppu)} ל${esc(fu(o.f))}</span></button>`).join('')
-    + res.map(p => `<button class="res" onclick="with(SP){mpAdd('${ctx}','${p.key}')}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(uLbl(p.unit) || '')}</span></button>`).join('');
-  return html || `<div class="muted" style="padding:8px">לא נמצא במחירונים. מוצר צריך להופיע במחירון של ספק כדי שיחושב בהזמנה.</div>`;
+  const opts = mpOptsHtml(q, have, k => `with(SP){mpAdd('${ctx}','${k}')}`, f => `with(SP){mpAddFam('${ctx}','${f}')}`);
+  return freeBtn + opts;
 }
 let mpQT = null;
 function mpSearch(ctx, v){ const st = mpSt(ctx); if(!st) return; st.pq = v; clearTimeout(mpQT); mpQT = setTimeout(() => { const b = $('#sp-mpRes'); if(b) b.innerHTML = mpResHtml(ctx); }, 150); }
@@ -25424,20 +25492,32 @@ function mpAdd(ctx, key, name){
 /* מוצר שלי: נשמר לפי המפתח של הפריט הזול בו (כמו מרכיב במנה), עם השם שלך למוצר */
 function mpAddFam(ctx, fid){
   const f = famById(fid); if(!f || !mpSt(ctx)) return;
-  const rows = famRows(f).filter(x => x.known).sort((a, b) => a.ppu - b.ppu), x = rows[0]; if(!x) return;
-  const key = resolve(norm(x.it.name)), p = productMap().get(key); if(!p) return;
-  if(!S.keyFam || typeof S.keyFam !== 'object') S.keyFam = {};
-  const e = S.keyFam[key];
-  if(!(e && e.f === f.id && +e.size > 0)){ const own = famRows(f).find(r => r.ref === famRef(p.offers[0].supplier, p.offers[0].item.name)); S.keyFam[key] = {f: f.id, size: own && own.known ? round4(own.size) : round4(x.size)}; save(); }
+  const key = famKeyOf(fid); if(!key) return;
   mpAdd(ctx, key, f.name);
 }
-function mpDel(ctx, i){ const st = mpSt(ctx); if(!st || !st.prods[i]) return; st.prods = st.prods.filter((_, j) => j !== i); mpDirty(ctx); mpRedraw(ctx); }
+function mpAddFree(ctx){
+  const st = mpSt(ctx); if(!st) return;
+  const name = String(st.pq || '').trim().replace(/\s+/g, ' '); if(!name){ toast('כתוב את שם המוצר'); return; }
+  const key = '~' + norm(name);
+  if(st.prods.some(p => p.key === key || norm(p.name) === norm(name))){ toast('המוצר כבר בארוחה'); return; }
+  st.prods = [...st.prods, {key, name, rule: 'per', n: 0, u: 'יח׳'}]; st.pq = '';
+  mpDirty(ctx); mpRedraw(ctx); mpFocusN(st.prods.length - 1);
+}
+/* Enter בחיפוש: אם אין תוצאה אחת ברורה – מוסיף כמוצר חופשי */
+function mpEnter(ctx){ const st = mpSt(ctx); if(!st || st.linkI >= 0) return; const b = $('#sp-mpRes'); const r = b ? b.querySelectorAll('button.res') : []; if(r.length === 2 && r[0].classList.contains('mp-freeb')) r[1].click(); else if(r.length) r[0].click(); }
+function mpU(ctx, i, v){ const st = mpSt(ctx); if(!st || !st.prods[i] || !MP_UNITS.includes(v)) return; st.prods = st.prods.map((p, j) => j === i ? {...p, u: v} : p); mpDirty(ctx); mpRedraw(ctx); }
+function mpLinkStart(ctx, i){ const st = mpSt(ctx); if(!st || !st.prods[i]) return; st.linkI = i; st.pq = st.prods[i].name; mpRedraw(ctx); setTimeout(() => { const e = $('#sp-mpQ'); if(e){ e.focus(); e.select && e.select(); e.scrollIntoView({block:'center', behavior:'smooth'}); } }, 50); }
+function mpLinkCancel(ctx){ const st = mpSt(ctx); if(!st) return; st.linkI = -1; st.pq = ''; mpRedraw(ctx); }
+function mpLinkTo(ctx, key){ const st = mpSt(ctx); const p = st && st.prods[st.linkI]; if(!p) return; if(mpDoLink(p.key, key, p.name)){ st.linkI = -1; st.pq = ''; mpRedraw(ctx); } }
+function mpLinkFam(ctx, fid){ const k = famKeyOf(fid); if(k) mpLinkTo(ctx, k); }
+function mpUnlinkI(ctx, i){ const st = mpSt(ctx); const p = st && st.prods[i]; if(!p) return; mpUnlink(p.key); mpRedraw(ctx); toast(`"${p.name}" נותק מהמחירון`); }
+function mpDel(ctx, i){ const st = mpSt(ctx); if(!st || !st.prods[i]) return; st.prods = st.prods.filter((_, j) => j !== i); st.linkI = -1; mpDirty(ctx); mpRedraw(ctx); }
 function mpRule(ctx, i, v){ const st = mpSt(ctx); if(!st || !st.prods[i] || !mpRuleOk(v)) return; st.prods = st.prods.map((p, j) => j === i ? {...p, rule: v, n: 0} : p); mpDirty(ctx); mpRedraw(ctx); mpFocusN(i); }
 function mpN(ctx, i, v){
   const st = mpSt(ctx); if(!st || !st.prods[i]) return;
   const n = num(v); st.prods = st.prods.map((p, j) => j === i ? {...p, n: n > 0 ? round4(n) : 0} : p);
   mpDirty(ctx);
-  const c = $('#sp-mpC' + i), pm = productMap(); if(c) c.innerHTML = mpCalcTxt(st.prods[i], mpDin(ctx), mpUnit(st.prods[i].key, pm), pm);
+  const c = $('#sp-mpC' + i), pm = productMap(); if(c) c.innerHTML = mpCalcTxt(st.prods[i], mpDin(ctx), mpUnitP(st.prods[i], pm), pm);
 }
 /* לפני שמירה: מוצר בלי כמות לא נשמר בשקט – מבקשים להשלים */
 function mpCheck(ctx){
@@ -25447,18 +25527,45 @@ function mpCheck(ctx){
   toast(`חסרה כמות ל${st.prods[i].name}`); mpFocusN(i); return false;
 }
 
+/* ---------- מסך קישור: כל המוצרים החופשיים שעוד לא במחירון ---------- */
+let MPL = null;
+function mpUnlinkedBar(){
+  if(isCook()) return ''; const u = mpUnlinked(); if(!u.length) return '';
+  return `<div class="mp-lk" style="padding:8px 10px">${ic('alert','sm')}<span class="grow">${u.length === 1 ? `"${esc(u[0].name)}" עוד לא במחירון` : `${u.length} מוצרים בארוחות עוד לא במחירון`} – נכנסים להזמנה בלי מחיר. אחרי שתעלה מחירון, מקשרים פעם אחת וכל הארוחות מתעדכנות.</span><button class="sb sm" onclick="with(SP){openMpLinks()}">${ic('link','sm')}קישור</button></div>`;
+}
+function openMpLinks(){ MPL = {sel: '', pq: ''}; drawMpLinks(); }
+function drawMpLinks(){
+  if(!MPL) return; const u = mpUnlinked();
+  if(MPL.sel && !u.some(x => x.key === MPL.sel)) MPL.sel = '';
+  const cur = u.find(x => x.key === MPL.sel);
+  modal(`<div class="mhead"><h2>מוצרים שעוד לא במחירון</h2>${closeBtn()}</div>
+    <p class="muted" style="margin:0;font-size:13px">בוחרים מוצר, ומקשרים אותו למוצר במחירון או ל"מוצר שלי". הקישור חל על כל הארוחות, התבניות והימים השלמים שבהם הוא נמצא.</p>
+    ${u.length ? `<div class="pk-list">${u.map(x => `<button class="pk-it" aria-pressed="${x.key === MPL.sel}" onclick="with(SP){mplSel('${x.key}')}"><span class="mp-ic">${ic('box','sm')}</span><span class="grow">${esc(x.name)} <span class="muted">· ${esc(x.u)} · ${[x.sets ? x.sets + ' תבניות' : '', x.meals ? x.meals + ' ארוחות בתפריט' : ''].filter(Boolean).join(' · ')}</span></span>${x.key === MPL.sel ? ic('check','sm') : ''}</button>`).join('')}</div>`
+      : '<div class="km-safe">' + ic('check','sm') + '<span>כל המוצרים בארוחות מחוברים למחירונים.</span></div>'}
+    ${cur ? `<div class="dr-sec"><h3>קישור "${esc(cur.name)}"</h3>
+      <div class="search">${ic('search','sm')}<input id="sp-mplQ" placeholder="חיפוש במחירונים" value="${esc(MPL.pq)}" oninput="with(SP){mplSearch(this.value)}" autocomplete="off" enterkeyhint="search"></div>
+      <div class="dr-sl" id="sp-mplRes">${mplResHtml()}</div></div>` : ''}`);
+}
+function mplResHtml(){ if(!MPL || !MPL.sel) return ''; const q = norm(MPL.pq || ''); if(!q) return '';
+  return mpOptsHtml(q, new Set(), k => `with(SP){mplTo('${k}')}`, f => `with(SP){mplFam('${f}')}`) || '<div class="muted" style="padding:8px">לא נמצא במחירונים.</div>'; }
+function mplSel(k){ if(!MPL) return; const x = mpUnlinked().find(y => y.key === k); MPL.sel = k; MPL.pq = x ? x.name : ''; drawMpLinks(); setTimeout(() => { const e = $('#sp-mplQ'); if(e){ e.focus(); e.select && e.select(); } }, 50); }
+let mplQT = null;
+function mplSearch(v){ if(!MPL) return; MPL.pq = v; clearTimeout(mplQT); mplQT = setTimeout(() => { const b = $('#sp-mplRes'); if(b) b.innerHTML = mplResHtml(); }, 150); }
+function mplTo(key){ if(!MPL || !MPL.sel) return; const x = mpUnlinked().find(y => y.key === MPL.sel); if(!x) return; if(mpDoLink(x.key, key, x.name)){ MPL.sel = ''; MPL.pq = ''; renderMenu(); drawMpLinks(); } }
+function mplFam(fid){ const k = famKeyOf(fid); if(k) mplTo(k); }
+
 /* ---------- בתפריט: המוצרים בכרטיס הארוחה, ועריכה בחלון צד ---------- */
 function mpCardHtml(m, pm){
   const ps = mprods(m); if(!ps.length) return '';
   pm = pm || productMap(); const d = +m.diners || 0;
   return `<button class="mp-card" onclick="with(SP){openMealProds('${m.id}')}" aria-label="עריכת המוצרים מהמחסן בארוחת ${esc(m.meal)}">
     <span class="mp-h">${ic('box','sm')}מוצרים מהמחסן</span>
-    <span class="mp-chips">${ps.map(p => `<span class="mp-chip">${esc(p.name)}${+p.n > 0 ? ` <b class="sp-num">${qn(mpQty(p, d))}</b> <span>${esc(mpUnit(p.key, pm))}</span>` : ' <span class="mp-warn">חסרה כמות</span>'}</span>`).join('')}</span>
+    <span class="mp-chips">${ps.map(p => `<span class="mp-chip">${esc(p.name)}${+p.n > 0 ? ` <b class="sp-num">${qn(mpQty(p, d))}</b> <span>${esc(mpUnitP(p, pm))}</span>` : ' <span class="mp-warn">חסרה כמות</span>'}${mpLinked(p, pm) ? '' : ' <span class="mp-free">לא במחירון</span>'}</span>`).join('')}</span>
   </button>`;
 }
 function openMealProds(mid){
   const m = S.menu.find(x => x.id === mid); if(!m) return;
-  MPE = {mid, prods: mprods(m).map(p => ({...p})), pq: '', dirty: false};
+  MPE = {mid, prods: mprods(m).map(p => ({...p})), pq: '', linkI: -1, dirty: false};
   drawMpe();
   if(!MPE.prods.length) setTimeout(() => { const e = $('#sp-mpQ'); if(e) e.focus(); }, 60);
 }
@@ -25541,7 +25648,7 @@ function runSync(){
     ps = ps.filter(p => { const k = resolve(p.key); return !(df.pDel.includes(k) && mpSame(p, df.op.get(k))); });
     ps = ps.map(p => { const k = resolve(p.key); return df.pChg.includes(k) && mpSame(p, df.op.get(k)) ? {...p, rule: df.np.get(k).rule, n: +df.np.get(k).n} : p; });
     const have = new Set(ps.map(p => resolve(p.key)));
-    df.pAdd.filter(k => !have.has(k)).forEach(k => { const p = df.np.get(k); ps.push({key: p.key, name: p.name, rule: p.rule, n: +p.n}); });
+    df.pAdd.filter(k => !have.has(k)).forEach(k => { const p = df.np.get(k); ps.push({key: p.key, name: p.name, rule: p.rule, n: +p.n, ...(p.u ? {u: p.u} : {})}); });
     if(ps.length) m.prods = ps; else delete m.prods;
   });
   const n = snap.length; SYN = null; save(); closeModal(); renderMenu();
@@ -26402,9 +26509,9 @@ function computeNeeds(cntOverride, deduct){
         if(!need.has(k)) need.set(k, {key:k, name: p?.name || g.name, unit: p?.unit || '', catId: p?.catId || '', qty:0, from:new Set(), price: p ? kPrice(k, pm).price : 0});
         const n = need.get(k); n.qty += q; n.from.add(d.name); }); });
     /* דצמבר 2026: מוצרים מהמחסן שבארוחה (לחם, גבינות…) */
-    mpReady(mprods(m)).forEach(p => { const k = resolve(p.key); const q = mpQty(p, m.diners) * times; if(!q) return;
-      const pr = pm.get(k);
-      if(!need.has(k)) need.set(k, {key:k, name: pr?.name || p.name, unit: pr?.unit || '', catId: pr?.catId || '', qty:0, from:new Set(), price: pr ? kPrice(k, pm).price : 0});
+    mpReady(mprods(m)).forEach(p => { const k = mpKey(p, pm); const q = mpQty(p, m.diners) * times; if(!q) return;
+      const pr = isFreeKey(k) ? null : pm.get(k);
+      if(!need.has(k)) need.set(k, {key:k, name: pr?.name || p.name, unit: pr?.unit || (isFreeKey(k) ? p.u || 'יח׳' : ''), catId: pr?.catId || '', qty:0, from:new Set(), price: pr ? kPrice(k, pm).price : 0});
       const n = need.get(k); n.qty += q; n.from.add('ארוחת ' + m.meal); });
   });
   const rows = [...need.values()].map(n => {
@@ -26444,7 +26551,7 @@ function menuCalc(){
   </div>
   ${rows.length ? [...byCat.entries()].map(([cid, rs]) => { const c = catById(cid); const tot = rs.reduce((s,r)=>s+r.toOrder*r.price,0); const n = rs.filter(r=>r.toOrder>0).length;
     return `<div class="sp-card">
-      <div class="row between"><h2>${c?esc(c.name):'מוצרים שלא נמצאו במחירונים'}</h2>
+      <div class="row between"><h2>${c?esc(c.name):'מוצרים שלא נמצאו במחירונים'}</h2>${!c && !cook && mpUnlinked().length ? `<button class="sb sm" onclick="with(SP){openMpLinks()}">${ic('link','sm')}קישור למחירון</button>` : ''}
         ${c && n ? (cook ? `<button class="sb sm" onclick="with(SP){calcToRequests('${cid}')}">${ic('inbox','sm')}לבקש מהמנהל (${n})</button>` : `<button class="sb sm" onclick="with(SP){calcToOrder('${cid}')}">${ic('cart','sm')}יצירת הזמנה (${n})</button>`):''}</div>
       <div class="calc h"><span>מוצר</span><span>נדרש</span><span>במלאי</span>${cook?'':'<span>להזמין</span>'}</div>
       ${rs.sort((a,b)=>b.toOrder-a.toOrder).map(r=>`<div class="calc">
@@ -30088,7 +30195,7 @@ Object.defineProperties(SPX, {
 "askDelMeal":{get(){return askDelMeal},enumerable:true},
 "addMeal":{get(){return addMeal},enumerable:true},
 "mealDiners":{get(){return mealDiners},enumerable:true},
-"mealDish":{get(){return mealDish},enumerable:true},"openSidePick":{get(){return openSidePick},enumerable:true},"mealGroups":{get(){return mealGroups},enumerable:true},"drawSidePick":{get(){return drawSidePick},enumerable:true},"spkToggle":{get(){return spkToggle},enumerable:true},"spkNew":{get(){return spkNew},enumerable:true},"spkSave":{get(){return spkSave},enumerable:true},"SPK":{get(){return SPK},set(v){SPK=v},enumerable:true},"mealSets":{get(){return mealSets},enumerable:true},"applySet":{get(){return applySet},enumerable:true},"saveAsSet":{get(){return saveAsSet},enumerable:true},"doSaveSet":{get(){return doSaveSet},enumerable:true},"openSet":{get(){return openSet},enumerable:true},"drawSet":{get(){return drawSet},enumerable:true},"saveSet":{get(){return saveSet},enumerable:true},"askDelSet":{get(){return askDelSet},enumerable:true},"addSide":{get(){return addSide},enumerable:true},"delSide":{get(){return delSide},enumerable:true},"setSideFlag":{get(){return setSideFlag},enumerable:true},"mealPick":{get(){return mealPick},enumerable:true},"MSE":{get(){return MSE},set(v){MSE=v},enumerable:true},"MPE":{get(){return MPE},set(v){MPE=v},enumerable:true},"SYN":{get(){return SYN},set(v){SYN=v},enumerable:true},"mpSearch":{get(){return mpSearch},enumerable:true},"mpAdd":{get(){return mpAdd},enumerable:true},"mpAddFam":{get(){return mpAddFam},enumerable:true},"mpDel":{get(){return mpDel},enumerable:true},"mpRule":{get(){return mpRule},enumerable:true},"mpN":{get(){return mpN},enumerable:true},"openMealProds":{get(){return openMealProds},enumerable:true},"drawMpe":{get(){return drawMpe},enumerable:true},"saveMpe":{get(){return saveMpe},enumerable:true},"runSync":{get(){return runSync},enumerable:true},"mprods":{get(){return mprods},enumerable:true},"mpQty":{get(){return mpQty},enumerable:true},
+"mealDish":{get(){return mealDish},enumerable:true},"openSidePick":{get(){return openSidePick},enumerable:true},"mealGroups":{get(){return mealGroups},enumerable:true},"drawSidePick":{get(){return drawSidePick},enumerable:true},"spkToggle":{get(){return spkToggle},enumerable:true},"spkNew":{get(){return spkNew},enumerable:true},"spkSave":{get(){return spkSave},enumerable:true},"SPK":{get(){return SPK},set(v){SPK=v},enumerable:true},"mealSets":{get(){return mealSets},enumerable:true},"applySet":{get(){return applySet},enumerable:true},"saveAsSet":{get(){return saveAsSet},enumerable:true},"doSaveSet":{get(){return doSaveSet},enumerable:true},"openSet":{get(){return openSet},enumerable:true},"drawSet":{get(){return drawSet},enumerable:true},"saveSet":{get(){return saveSet},enumerable:true},"askDelSet":{get(){return askDelSet},enumerable:true},"addSide":{get(){return addSide},enumerable:true},"delSide":{get(){return delSide},enumerable:true},"setSideFlag":{get(){return setSideFlag},enumerable:true},"mealPick":{get(){return mealPick},enumerable:true},"MSE":{get(){return MSE},set(v){MSE=v},enumerable:true},"MPE":{get(){return MPE},set(v){MPE=v},enumerable:true},"SYN":{get(){return SYN},set(v){SYN=v},enumerable:true},"mpSearch":{get(){return mpSearch},enumerable:true},"mpAdd":{get(){return mpAdd},enumerable:true},"mpAddFam":{get(){return mpAddFam},enumerable:true},"mpDel":{get(){return mpDel},enumerable:true},"mpAddFree":{get(){return mpAddFree},enumerable:true},"mpEnter":{get(){return mpEnter},enumerable:true},"mpU":{get(){return mpU},enumerable:true},"mpLinkStart":{get(){return mpLinkStart},enumerable:true},"mpLinkCancel":{get(){return mpLinkCancel},enumerable:true},"mpLinkTo":{get(){return mpLinkTo},enumerable:true},"mpLinkFam":{get(){return mpLinkFam},enumerable:true},"mpUnlinkI":{get(){return mpUnlinkI},enumerable:true},"openMpLinks":{get(){return openMpLinks},enumerable:true},"drawMpLinks":{get(){return drawMpLinks},enumerable:true},"mplSel":{get(){return mplSel},enumerable:true},"mplSearch":{get(){return mplSearch},enumerable:true},"mplTo":{get(){return mplTo},enumerable:true},"mplFam":{get(){return mplFam},enumerable:true},"MPL":{get(){return MPL},set(v){MPL=v},enumerable:true},"mpRule":{get(){return mpRule},enumerable:true},"mpN":{get(){return mpN},enumerable:true},"openMealProds":{get(){return openMealProds},enumerable:true},"drawMpe":{get(){return drawMpe},enumerable:true},"saveMpe":{get(){return saveMpe},enumerable:true},"runSync":{get(){return runSync},enumerable:true},"mprods":{get(){return mprods},enumerable:true},"mpQty":{get(){return mpQty},enumerable:true},
 "copyDay":{get(){return copyDay},enumerable:true},
 "newDish":{get(){return newDish},enumerable:true},
 "createDish":{get(){return createDish},enumerable:true},
