@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261160; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261161; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -22706,6 +22706,22 @@ html.cm-open .sp-toast.spx{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .spx .mse-g{background:#fff;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent;transition:border-color .15s}
 .spx .mse-g.on{border-color:#18864c;background:#f6fbef}
 .spx .mse-r{display:flex;align-items:center;gap:9px}
+/* מוצרים מהמחסן בארוחה (דצמבר 2026) */
+.spx .mp-sec h3{display:flex;align-items:center;gap:6px;color:#0a7373}
+.spx .mp-r{background:#e1f4f4;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.spx .mp-top{display:flex;align-items:center;gap:8px}.spx .mp-top b{font-size:14.5px;color:#064f4f;min-width:0}
+.spx .mp-ic{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:#0a7373;display:inline-flex;align-items:center;justify-content:center}
+.spx .mp-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:#064f4f}
+.spx .mp-q select{width:auto;max-width:100%}.spx .mp-q input{width:78px}
+.spx .mp-calc{margin-inline-start:auto;white-space:nowrap}
+.spx .mp-warn{color:var(--sp-amber);font-weight:700;font-size:12.5px}
+.spx .mp-empty{background:#e1f4f4;color:#064f4f;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.spx .mp-card{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;text-align:right;background:#e1f4f4;border:0;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:#064f4f}
+.spx .mp-card:hover{background:#d2eded}
+.spx .mp-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#0a7373}
+.spx .mp-chips{display:flex;flex-wrap:wrap;gap:5px}
+.spx .mp-chip{background:#fff;border-radius:999px;padding:3px 10px;font-size:13px}.spx .mp-chip span{color:#4c7f7f;font-size:12px}
+.spx .mc-adds{display:flex;gap:6px}.spx .mc-adds .mc-add{flex:1 1 0;min-width:0}
 .spx .mse-r .plate{width:32px;height:32px;flex:none}.spx .mse-r .plate svg{width:18px;height:18px}
 .spx .mse-r b{font-size:15px;min-width:0;overflow-wrap:anywhere}
 .spx .mse-g .md-sides{padding-inline-start:41px}
@@ -24871,7 +24887,7 @@ function addMeal(day, meal){ const prev = mealsOf(MN.week, day).slice(-1)[0];
   const m = {id:uid(), week:MN.week, day, meal, diners: prev?.diners || 100, dishes:[]};
   const df = fillFromDefault(m);   // דצמבר 2026: ארוחה קבועה לסוג הארוחה
   S.menu.push(m); sortMenu(); save(); renderMenu();
-  if(df) toast(`ארוחת ${meal} נוספה עם "${df}"`, () => { m.dishes = []; delete m.sideOf; save(); renderMenu(); }); }
+  if(df) toast(`ארוחת ${meal} נוספה עם "${df}"`, () => { m.dishes = []; delete m.sideOf; delete m.prods; delete m.fromSet; save(); renderMenu(); }); }
 function mealDiners(id, d, v){ const m = S.menu.find(x=>x.id===id); m.diners = Math.max(0, v!==undefined ? (parseInt(v)||0) : m.diners + d); save(); renderMenu(); }
 function mealDish(id, dish, add){
   const m = S.menu.find(x=>x.id===id); if(!m) return;
@@ -24912,8 +24928,8 @@ function dishGroupHtml(m, g){
   return `<span class="dish-grp">${favChip(d, m.id)}${sides.length?'<span class="sd-sep">·</span>':''}${sides.map(x=>`<span class="side-chip">${esc(x.name)}<button aria-label="הסרת התוספת ${esc(x.name)}" onclick="with(SP){mealDish('${m.id}','${x.id}',false)}">${ic('x','sm')}</button></span>`).join('')}<button class="side-add" onclick="with(SP){openSidePick('${m.id}','${d.id}')}">+ תוספת</button></span>`;
 }
 function setCardHtml(x, pm){
-  const L = setLook(x.meal), ds = setDishes(x), groups = setGroups(x);
-  const cost = pm ? ds.reduce((s, d) => s + dishCost1(d, pm), 0) : 0;
+  const L = setLook(x.meal), ds = setDishes(x), groups = setGroups(x), ps = mprods(x);
+  const cost = pm ? ds.reduce((s, d) => s + dishCost1(d, pm), 0) + mpCost1(ps, 100, pm) : 0;
   const nMain = ds.filter(d => !d.side).length, nSide = ds.length - nMain;
   const noQ = pm ? ds.filter(d => dishNoQty(d, pm)).length : 0;
   const menu = typeof umMenu === 'function' ? umMenu([
@@ -24930,10 +24946,10 @@ function setCardHtml(x, pm){
       <div class="grow" style="min-width:0"><span class="dc-cat" style="color:${L.ac}">★ ${esc(x.meal)}${isDefaultSet(x) ? ' <span class="def-b">קבועה</span>' : ''}</span><h3 style="margin:2px 0 0"><button class="dc-name" onclick="with(SP){openSet('${x.id}')}">${esc(x.name)}</button></h3></div>${menu}
     </div>
     <div class="dc-b">
-      <div class="dc-stats">${pm ? `<div><span>לסועד</span><b>${cost ? money(cost) : '—'}</b></div>` : ''}<div><span>מנות</span><b>${nMain}</b></div><div><span>תוספות</span><b>${nSide}</b></div></div>
+      <div class="dc-stats">${pm ? `<div><span>לסועד</span><b>${cost ? money(cost) : '—'}</b></div>` : ''}<div><span>מנות</span><b>${nMain}</b></div><div><span>תוספות</span><b>${nSide}</b></div>${ps.length ? `<div><span>מוצרים</span><b>${ps.length}</b></div>` : ''}</div>
       <div class="set-list">${groups.map(g => { const d = S.dishes.find(y => y.id === g.main); if(!d) return '';
         const sides = g.sides.map(id => S.dishes.find(y => y.id === id)).filter(Boolean);
-        return `<div class="set-r">${PLATE(dCat(d))}<div class="grow" style="min-width:0"><b>${esc(d.name)}</b>${sides.length ? `<div class="md-sides">${sides.map(s => `<span class="spill" style="padding-left:9px">${esc(s.name)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('') || '<span class="muted">אין מנות בארוחה</span>'}</div>
+        return `<div class="set-r">${PLATE(dCat(d))}<div class="grow" style="min-width:0"><b>${esc(d.name)}</b>${sides.length ? `<div class="md-sides">${sides.map(s => `<span class="spill" style="padding-left:9px">${esc(s.name)}</span>`).join('')}</div>` : ''}</div></div>`; }).join('')}${ps.length ? `<div class="set-r" style="background:#e1f4f4"><span class="mp-ic" aria-hidden="true">${ic('box','sm')}</span><div class="grow" style="min-width:0"><b style="color:#064f4f">מוצרים מהמחסן</b><div class="md-sides">${ps.map(p => `<span class="spill" style="padding-left:9px">${esc(p.name)}</span>`).join('')}</div></div></div>` : ''}${!groups.length && !ps.length ? '<span class="muted">אין מנות בארוחה</span>' : ''}</div>
       ${noQ ? `<div class="row"><span class="tag a">${ic('alert','sm')}${noQ} בלי כמויות או מחיר</span></div>` : ''}
       <div class="set-act"><button class="sb sm" onclick="with(SP){openSetInsert('${x.id}')}">${ic('cal','sm')}הכנסה לתפריט</button><button class="sb sb-soft sm" onclick="with(SP){openSet('${x.id}')}">${ic('edit','sm')}עריכה</button></div>
     </div>
@@ -24946,9 +24962,9 @@ function menuSets(){
   const toks = String(MN.sq||'').trim().split(/\s+/).filter(Boolean);
   const f = MN.sFil || 'all';
   const inF = x => f === 'all' ? true : f === 'days' ? false : f === 'שבת' ? MEALS_SHABBAT.includes(x.meal) : x.meal === f;
-  const cost = x => setDishes(x).reduce((s, d) => s + dishCost1(d, pm), 0);
+  const cost = x => setDishes(x).reduce((s, d) => s + dishCost1(d, pm), 0) + mpCost1(mprods(x), 100, pm);
   const hit = (n, ds) => toks.every(t => String(n).includes(t) || ds.some(d => String(d.name).includes(t)));
-  let list = all.filter(inF).filter(x => hit(x.name, setDishes(x)));
+  let list = all.filter(inF).filter(x => hit(x.name, [...setDishes(x), ...mprods(x)]));
   const dl = days.filter(t => f === 'all' || f === 'days' || (f === 'שבת' && t.shab)).filter(t => hit(t.name, t.meals.flatMap(setDishes)))
     .sort((a, b) => (+!!a.shab) - (+!!b.shab) || byName(a, b));
   const s = MN.sSort || 'meal';
@@ -25067,10 +25083,13 @@ function mealPick(mid, v){
 function applySet(mid, sid){
   const m = S.menu.find(x=>x.id===mid), st = mealSets().find(x=>x.id===sid); if(!m || !st) return;
   const add = st.dishes.filter(id => S.dishes.some(x=>x.id===id) && !m.dishes.includes(id));
+  const before = {dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf==='object' ? {...m.sideOf} : null, prods: Array.isArray(m.prods) ? m.prods.map(p=>({...p})) : null, fromSet: m.fromSet};
   m.dishes = [...m.dishes, ...add];
-  if(st.sideOf && typeof st.sideOf==='object'){ if(!m.sideOf || typeof m.sideOf!=='object') m.sideOf = {}; add.forEach(id => { if(st.sideOf[id]) m.sideOf[id] = st.sideOf[id]; }); }
+  if(st.sideOf && typeof st.sideOf==='object'){ const so = add.filter(id => st.sideOf[id]); if(so.length){ if(!m.sideOf || typeof m.sideOf!=='object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = st.sideOf[id]; }); } }
+  const np = mpMerge(m, mprods(st)); m.fromSet = st.id;
   save(); renderMenu();
-  toast(add.length ? `${st.name}: נוספו ${add.length} מנות` : 'כל המנות של הארוחה כבר נמצאות כאן');
+  const parts = [add.length ? `${add.length} מנות` : '', np ? `${np} מוצרים` : ''].filter(Boolean);
+  toast(parts.length ? `${st.name}: נוספו ${parts.join(' ו-')}` : 'כל מה שבארוחה כבר נמצא כאן', parts.length ? () => { m.dishes = before.dishes; if(before.sideOf) m.sideOf = before.sideOf; else delete m.sideOf; if(before.prods) m.prods = before.prods; else delete m.prods; if(before.fromSet) m.fromSet = before.fromSet; else delete m.fromSet; save(); renderMenu(); } : undefined);
 }
 function saveAsSet(mid){ if(S.menu.some(x=>x.id===mid)) openSet(null, {fromMeal: mid}); }
 function doSaveSet(){ saveSet(); }
@@ -25095,6 +25114,7 @@ function openSet(id, o){
     meal: src && [...MEALS_WEEK, ...MEALS_SHABBAT].includes(src.meal) ? src.meal : MEALS_WEEK[0],
     dishes: src ? (src.dishes||[]).filter(x => S.dishes.some(d => d.id === x)) : [],
     sideOf: src && src.sideOf && typeof src.sideOf === 'object' ? {...src.sideOf} : {},
+    prods: src ? mprods(src).map(p => ({...p})) : [], pq: '', fromMeal: m ? m.id : '',
     q: '', target: '', dirty: !!(cp || m), def: !!st && isDefaultSet(st)
   };
   /* תוספות שמוצגות בתוך מנה (גם בלי sideOf) נשמרות במפורש, כדי שהשיוך לא ישתנה */
@@ -25108,7 +25128,7 @@ function drawSet(){
   if(!MSE) return;
   const L = setLook(MSE.meal), pm = productMap();
   const groups = setGroups(MSE);
-  const cost = MSE.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0);
+  const cost = MSE.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0) + mpCost1(MSE.prods, 100, pm);
   const tgt = MSE.target ? S.dishes.find(x => x.id === MSE.target) : null;
   if(MSE.target && (!tgt || !MSE.dishes.includes(MSE.target))) MSE.target = '';
   const rows = groups.map(g => { const d = S.dishes.find(x => x.id === g.main); if(!d) return '';
@@ -25130,16 +25150,18 @@ function drawSet(){
     <div class="dr-body">
       <div class="dr-sec"><h3>בדרך כלל ל</h3>
         <div class="chips" role="group" aria-label="לאיזו ארוחה">${[...MEALS_WEEK, ...MEALS_SHABBAT].map(n => `<button class="chip" aria-pressed="${MSE.meal === n}" onclick="with(SP){mseMeal('${n}')}">${n}</button>`).join('')}</div></div>
+      ${cost && !isCook() ? `<div class="row between"><span class="muted">עלות הארוחה</span><span class="muted">סה״כ <b class="sp-num" style="color:var(--sp-ink)">${money(cost)}</b> לסועד</span></div>` : ''}
+      ${mpSecHtml('mse', pm)}
       <section class="dr-sec">
-        <div class="row between"><h3>מה בארוחה${MSE.dishes.length ? ` · <span class="sp-num">${MSE.dishes.length}</span>` : ''}</h3>${cost ? `<span class="muted">סה״כ <b class="sp-num" style="color:var(--sp-ink)">${money(cost)}</b> לסועד</span>` : ''}</div>
-        ${rows || '<div class="mse-empty">עוד אין מנות. בוחרים מהרשימה למטה – אפשר כמה ברצף, החלון נשאר פתוח.</div>'}
+        <div class="row between"><h3>מנות ותוספות${MSE.dishes.length ? ` · <span class="sp-num">${MSE.dishes.length}</span>` : ''}</h3>${MSE.prods.length && !MSE.dishes.length ? '<span class="muted" style="font-size:12.5px">לא חובה</span>' : ''}</div>
+        ${rows || `<div class="mse-empty">${MSE.prods.length ? 'אין מנות מבושלות – לא חובה. אפשר להוסיף מהרשימה למטה.' : 'עוד אין מנות. בוחרים מהרשימה למטה – אפשר כמה ברצף, החלון נשאר פתוח.'}</div>`}
       </section>
       <section class="dr-sec mse-add">
         <div class="row between"><h3>${tgt ? `תוספות ל${esc(tgt.name)}` : 'הוספת מנות ותוספות'}</h3>${tgt ? `<button class="sb sb-ghost sm" onclick="with(SP){mseTarget('')}">סיום התוספות</button>` : '<span class="muted" style="font-size:12.5px">מנה עם תוספות קבועות נכנסת איתן</span>'}</div>
         <div class="search">${ic('search','sm')}<input id="sp-mseQ" placeholder="${tgt ? 'חיפוש תוספת' : 'חיפוש מנה או תוספת'}" value="${esc(MSE.q)}" oninput="with(SP){MSE.q=this.value;mseList()}" autocomplete="off" enterkeyhint="search"></div>
         <div class="dr-sl" id="sp-mseL">${mseListHtml()}</div>
       </section>
-      <label class="check def-c"><input type="checkbox" ${MSE.def ? 'checked' : ''} onchange="with(SP){MSE.def=this.checked;mseDirty()}"> <span><b>קבועה ל${esc(MSE.meal)}</b> – כל ארוחת ${esc(MSE.meal)} חדשה בתפריט תיווצר עם המנות האלה${(() => { const o = mealDefault(MSE.meal); return o && o.id !== MSE.id ? ` <span class="muted">(במקום "${esc(o.name)}")</span>` : ''; })()}</span></label>
+      <label class="check def-c"><input type="checkbox" ${MSE.def ? 'checked' : ''} onchange="with(SP){MSE.def=this.checked;mseDirty()}"> <span><b>קבועה ל${esc(MSE.meal)}</b> – כל ארוחת ${esc(MSE.meal)} חדשה בתפריט תיווצר עם המנות והמוצרים האלה${(() => { const o = mealDefault(MSE.meal); return o && o.id !== MSE.id ? ` <span class="muted">(במקום "${esc(o.name)}")</span>` : ''; })()}</span></label>
       ${MSE.isNew ? '' : `<div class="row">
         <button class="sb sb-ghost sm" onclick="with(SP){mseCopy()}">${ic('copy','sm')}שכפול</button>
         <button class="sb sb-ghost sm" onclick="with(SP){if(MSE.dirty){toast('קודם שמור את השינויים')}else{askCheaperSet(MSE.id)}}">${SPARK}גרסה זולה יותר</button>
@@ -25196,16 +25218,22 @@ function saveSet(){
   if(!MSE) return;
   const n = String(MSE.name||'').trim(); if(!n){ toast('צריך שם לארוחה'); $('#sp-mseName')?.focus(); return; }
   const dishes = MSE.dishes.filter(id => S.dishes.some(x => x.id === id));
-  if(!dishes.length){ toast('צריך לפחות מנה אחת'); return; }
+  if(!mpCheck('mse')) return;
+  const prods = mpCopy(MSE.prods);
+  if(!dishes.length && !prods.length){ toast('צריך לפחות מנה אחת או מוצר אחד'); return; }
   const so = {}; Object.keys(MSE.sideOf).forEach(k => { const v = MSE.sideOf[k]; if(dishes.includes(k) && dishes.includes(v) && k !== v) so[k] = v; });
-  const rec = {name:n, meal:MSE.meal, dishes, ...(Object.keys(so).length ? {sideOf:so} : {})};
+  const rec = {name:n, meal:MSE.meal, dishes, ...(Object.keys(so).length ? {sideOf:so} : {}), ...(prods.length ? {prods} : {})};
   const a = mealSets(), isNew = !MSE.id || !a.some(x => x.id === MSE.id), sid = isNew ? uid() : MSE.id;
-  if(!isNew) setMealSets(a.map(x => { if(x.id !== MSE.id) return x; const y = {...x, ...rec}; if(!rec.sideOf) delete y.sideOf; return y; }));
+  const oldS = isNew ? null : JSON.parse(JSON.stringify(a.find(x => x.id === MSE.id)));
+  if(!isNew) setMealSets(a.map(x => { if(x.id !== MSE.id) return x; const y = {...x, ...rec}; if(!rec.sideOf) delete y.sideOf; if(!rec.prods) delete y.prods; return y; }));
   else setMealSets([...a, {id:sid, ...rec}]);
+  /* ארוחה שנשמרה מהתפריט נקשרת לתבנית החדשה */
+  if(isNew && MSE.fromMeal){ const fm = S.menu.find(x => x.id === MSE.fromMeal); if(fm && !fm.fromSet) fm.fromSet = sid; }
   const dfo = {...mealDefaults()}; Object.keys(dfo).forEach(k => { if(dfo[k] === sid) delete dfo[k]; });
   if(MSE.def) dfo[rec.meal] = sid;
   if(JSON.stringify(dfo) !== JSON.stringify(mealDefaults())) setMealDefaults(dfo);
   MSE = null; MDIRTY = false; save(); closeModal(); renderMenu(); toast(isNew ? `"${n}" נשמרה כארוחה שלמה` : 'הארוחה השלמה נשמרה');
+  if(oldS) offerSync(sid, oldS);
 }
 function askDelSet(id){ const st = mealSets().find(x=>x.id===id); if(!st) return;
   confirmBox(`למחוק את הארוחה השלמה "${esc(st.name)}"? המנות עצמן והתפריט לא ישתנו.`, ()=>{
@@ -25227,22 +25255,23 @@ function siTargets(){
   const ids = st.dishes.filter(id => S.dishes.some(x => x.id === id));
   return SI.days.slice().sort((a, b) => a - b).map(day => {
     const m = mealsOf(SI.week, day).find(x => x.meal === SI.meal);
-    return {day, m, add: ids.filter(id => !(m && m.dishes.includes(id)))};
+    const hp = new Set(m ? mprods(m).map(p => resolve(p.key)) : []);
+    return {day, m, add: ids.filter(id => !(m && m.dishes.includes(id))), addP: mpReady(mprods(st)).filter(p => !hp.has(resolve(p.key)))};
   });
 }
 function drawSetInsert(){
   const st = SI && mealSets().find(x => x.id === SI.sid); if(!st){ closeModal(); return; }
   const shab = MEALS_SHABBAT.includes(SI.meal), L = setLook(SI.meal);
-  const tg = siTargets(), n = tg.filter(t => t.add.length).length;
+  const tg = siTargets(), n = tg.filter(t => t.add.length || t.addP.length).length;
   modal(`<div class="mhead"><h2>הכנסה לתפריט · ${esc(st.name)}</h2>${closeBtn()}</div>
-    <div class="md-sides">${setDishes(st).map(d => `<span class="${d.side ? 'spill' : 'mchip'}" style="padding-left:9px">${esc(d.name)}</span>`).join('')}</div>
+    <div class="md-sides">${setDishes(st).map(d => `<span class="${d.side ? 'spill' : 'mchip'}" style="padding-left:9px">${esc(d.name)}</span>`).join('')}${mprods(st).map(p => `<span class="mp-chip">${esc(p.name)}</span>`).join('')}</div>
     ${multiWeek() ? `<div class="dr-sec"><h3>שבוע</h3><div class="chips" role="group" aria-label="שבוע">${activeWeeks().map(w => `<button class="chip" aria-pressed="${w === SI.week}" onclick="with(SP){siSet('week',${w})}">${WEEK_LBL(w)}</button>`).join('')}</div></div>` : ''}
     <div class="dr-sec"><h3>ארוחה</h3><div class="chips" role="group" aria-label="ארוחה">${[...MEALS_WEEK, ...MEALS_SHABBAT].map(m => `<button class="chip" aria-pressed="${m === SI.meal}" onclick="with(SP){siSet('meal','${m}')}">${m}</button>`).join('')}</div></div>
     <div class="dr-sec"><div class="row between"><h3>ימים</h3>${shab ? '' : `<div class="row" style="gap:6px"><button class="sb sb-ghost sm" onclick="with(SP){siSet('all',1)}">א׳–ה׳</button><button class="sb sb-ghost sm" onclick="with(SP){siSet('all',0)}">ניקוי</button></div>`}</div>
       ${shab ? '<span class="muted">ארוחות שבת נכנסות ליום שבת.</span>' : `<div class="chips" role="group" aria-label="ימים">${DAYS_S.slice(0, 6).map((d, i) => `<button class="chip" aria-pressed="${SI.days.includes(i)}" onclick="with(SP){siSet('day',${i})}">${d}</button>`).join('')}</div>`}</div>
-    ${tg.length ? `<div class="si-prev">${tg.map(t => `<div class="si-r"><span class="si-dot" style="background:${L.ac}"></span><b>${t.day === 6 ? 'שבת' : 'יום ' + DAYS[t.day]}</b><span class="muted grow">${!t.m ? 'ארוחה חדשה תיווצר' : !t.add.length ? 'כל המנות כבר שם' : `יש בה ${t.m.dishes.length} מנות · יתווספו ${t.add.length}`}</span>${t.m && !t.add.length ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
+    ${tg.length ? `<div class="si-prev">${tg.map(t => `<div class="si-r"><span class="si-dot" style="background:${L.ac}"></span><b>${t.day === 6 ? 'שבת' : 'יום ' + DAYS[t.day]}</b><span class="muted grow">${!t.m ? 'ארוחה חדשה תיווצר' : !t.add.length && !t.addP.length ? 'הכל כבר שם' : `יש בה ${t.m.dishes.length} מנות · יתווספו ${[t.add.length ? t.add.length + ' מנות' : '', t.addP.length ? t.addP.length + ' מוצרים' : ''].filter(Boolean).join(' ו-')}`}</span>${t.m && !t.add.length && !t.addP.length ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
     <div class="row"><button class="sb" data-save ${n ? '' : 'disabled'} onclick="with(SP){siApply()}">${ic('check','sm')}${n > 1 ? `הכנסה ל-${n} ימים` : 'הכנסה לתפריט'}</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>
-    <p class="muted" style="margin:0;font-size:12.5px">מנות שכבר נמצאות בארוחה לא נכנסות פעמיים. אפשר להחזיר בלחיצה על "החזר".</p>`);
+    <p class="muted" style="margin:0;font-size:12.5px">מנות ומוצרים שכבר נמצאים בארוחה לא נכנסים פעמיים. אם תשנה אחר כך את "${esc(st.name)}", אפשר יהיה לעדכן גם את הימים האלה. אפשר להחזיר בלחיצה על "החזר".</p>`);
 }
 function siSet(k, v){
   if(!SI) return;
@@ -25255,19 +25284,20 @@ function siSet(k, v){
 }
 function siApply(){
   const st = SI && mealSets().find(x => x.id === SI.sid); if(!st) return;
-  const tg = siTargets().filter(t => t.add.length); if(!tg.length){ closeModal(); return; }
+  const tg = siTargets().filter(t => t.add.length || t.addP.length); if(!tg.length){ closeModal(); return; }
   const created = [], snap = [];
   const guessDin = () => (S.menu.find(m => (m.week||1) === SI.week && m.meal === SI.meal) || S.menu.find(m => m.meal === SI.meal) || {}).diners || 100;
   tg.forEach(t => {
     let m = t.m;
     if(!m){ m = {id:uid(), week:SI.week, day:t.day, meal:SI.meal, diners:guessDin(), dishes:[]}; S.menu.push(m); created.push(m.id); }
-    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null});
+    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null, prods: Array.isArray(m.prods) ? m.prods.map(p => ({...p})) : null, fromSet: m.fromSet});
     m.dishes = [...m.dishes, ...t.add];
     if(st.sideOf && typeof st.sideOf === 'object'){ const so = t.add.filter(id => st.sideOf[id]); if(so.length){ if(!m.sideOf || typeof m.sideOf !== 'object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = st.sideOf[id]; }); } }
+    mpMerge(m, t.addP); m.fromSet = st.id;
   });
   sortMenu(); const days = tg.length; SI = null; save(); closeModal(); renderMenu();
   toast(`${st.name} נכנסה ל-${days === 1 ? 'יום אחד' : days + ' ימים'}`, () => {
-    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; if(s.prods) s.m.prods = s.prods; else delete s.m.prods; if(s.fromSet) s.m.fromSet = s.fromSet; else delete s.m.fromSet; });
     S.menu = S.menu.filter(m => !created.includes(m.id)); save(); renderMenu();
   });
 }
@@ -25288,10 +25318,237 @@ function toggleDefault(sid){
 /* ממלא ארוחה חדשה מהקבועה. מחזיר את שם הקבועה אם מילא */
 function fillFromDefault(m){
   const st = mealDefault(m.meal); if(!st) return '';
-  const ids = st.dishes.filter(id => S.dishes.some(x => x.id === id)); if(!ids.length) return '';
-  m.dishes = [...ids];
+  const ids = st.dishes.filter(id => S.dishes.some(x => x.id === id)); if(!ids.length && !mpReady(mprods(st)).length) return '';
+  m.dishes = [...ids]; mpMerge(m, mprods(st)); m.fromSet = st.id;
   if(st.sideOf && typeof st.sideOf === 'object'){ const so = {}; ids.forEach(id => { if(st.sideOf[id] && ids.includes(st.sideOf[id])) so[id] = st.sideOf[id]; }); if(Object.keys(so).length) m.sideOf = so; }
   return st.name;
+}
+
+/* ===== מוצרים מהמחסן בתוך ארוחה (דצמבר 2026) =====
+   ארוחה (בתפריט, S.menu) וארוחה שלמה (S.meta.mealSets) יכולות להכיל, חוץ מהמנות, גם מוצרים שמוגשים כמו שהם: לחם, גבינות, מעדנים.
+   x.prods = [{key, name, rule, n}] – key הוא מפתח המוצר (כמו מרכיב במנה), ו-rule אומר איך לחשב:
+     'per'   = n ליחידה לכל סועד (למשל מעדן 1 לסועד)
+     'every' = יחידה אחת לכל n סועדים (למשל כיכר לחם ל-8 סועדים)
+     'fix'   = n יחידות לכל הארוחה, בלי קשר למספר הסועדים
+   השדה חדש ונוסף לרשומות קיימות בלי לשנות שום שדה אחר. ארוחה שהוכנסה מארוחה שלמה מסומנת m.fromSet, כדי לעדכן אותה כשהתבנית משתנה */
+const MP_RULES = [['per', 'לכל סועד'], ['every', 'אחד לכמה סועדים'], ['fix', 'כמות קבועה לארוחה']];
+const mpRuleOk = r => MP_RULES.some(x => x[0] === r);
+function mprods(x){ return x && Array.isArray(x.prods) ? x.prods.filter(p => p && p.key && mpRuleOk(p.rule)) : []; }
+const mpReady = list => (list || []).filter(p => p && p.key && mpRuleOk(p.rule) && +p.n > 0);
+const mHas = m => !!m && ((m.dishes || []).some(id => S.dishes.some(x => x.id === id)) || mpReady(mprods(m)).length > 0);
+function mpQty(p, diners){
+  const n = +p.n || 0, d = Math.max(0, +diners || 0); if(!(n > 0)) return 0;
+  return p.rule === 'per' ? round4(n * d) : p.rule === 'every' ? round4(d / n) : p.rule === 'fix' ? n : 0;
+}
+function mpUnit(k, pm){ const p = (pm || productMap()).get(resolve(k || '')); return p ? (uLbl(p.unit) || 'יח׳') : 'יח׳'; }
+/* עלות לסועד של כל המוצרים בארוחה. בלי מספר סועדים – חישוב ל-100 */
+function mpCost1(list, diners, pm){
+  const d = +diners > 0 ? +diners : 100; pm = pm || productMap();
+  return mpReady(list).reduce((s, p) => { const pr = kPrice(p.key, pm).price; return s + (pr > 0 ? pr * mpQty(p, d) / d : 0); }, 0);
+}
+const mpSame = (a, b) => !!a && !!b && a.rule === b.rule && Math.abs((+a.n || 0) - (+b.n || 0)) < 1e-9;
+const mpCopy = list => mpReady(list).map(p => ({key: p.key, name: p.name, rule: p.rule, n: +p.n}));
+/* מוסיף לארוחה מוצרים מתבנית. מוצר שכבר נמצא בארוחה לא נכנס פעמיים. מחזיר כמה נוספו */
+function mpMerge(m, list){
+  const have = new Set(mprods(m).map(p => resolve(p.key)));
+  const add = mpCopy(list).filter(p => !have.has(resolve(p.key)));
+  if(add.length) m.prods = [...mprods(m), ...add];
+  return add.length;
+}
+function mpCalcTxt(p, diners, u, pm){
+  const q = mpQty(p, diners);
+  if(!(+p.n > 0)) return '<span class="mp-warn">חסרה כמות</span>';
+  const c = isCook() ? 0 : kPrice(p.key, pm).price * q;
+  return `= <b class="sp-num">${qn(q)}</b> ${esc(u)}${c > 0 ? ` <span class="muted">· ${money(c)}</span>` : ''}`;
+}
+
+/* ---------- עריכה: אותו רכיב בארוחה שלמה (ctx 'mse') ובארוחה בתפריט (ctx 'mpe') ---------- */
+let MPE = null;
+const mpSt = ctx => ctx === 'mse' ? MSE : MPE;
+const mpDin = ctx => { if(ctx === 'mse') return 100; const m = MPE && S.menu.find(x => x.id === MPE.mid); return m ? (+m.diners || 0) : 0; };
+function mpDirty(ctx){
+  if(ctx === 'mse'){ mseDirty(); return; }
+  if(!MPE) return; MPE.dirty = true; markDirty();
+  const s = $('#sp-mpeSt'); if(s){ s.className = 'dr-st w'; s.textContent = '● יש שינויים שלא נשמרו'; }
+}
+function mpRedraw(ctx){ if(ctx === 'mse') drawSet(); else drawMpe(); }
+function mpSecHtml(ctx, pm){
+  const st = mpSt(ctx); if(!st) return '';
+  const list = st.prods, din = mpDin(ctx), cook = isCook();
+  const rows = list.map((p, i) => {
+    const u = mpUnit(p.key, pm);
+    const lbl = p.rule === 'per' ? `${esc(u)} לכל סועד` : p.rule === 'every' ? 'סועדים' : `${esc(u)} לכל הארוחה`;
+    return `<div class="mp-r">
+      <div class="mp-top"><span class="mp-ic" aria-hidden="true">${ic('box','sm')}</span><b class="grow">${esc(p.name)} <span class="muted" style="font-weight:400">${esc(u)}</span></b>
+        <button class="sb icon sb-ghost danger" aria-label="הסרת ${esc(p.name)}" onclick="with(SP){mpDel('${ctx}',${i})}">${ic('x','sm')}</button></div>
+      <div class="mp-q">
+        <select aria-label="איך לחשב את ${esc(p.name)}" onchange="with(SP){mpRule('${ctx}',${i},this.value)}">${MP_RULES.map(r => `<option value="${r[0]}" ${p.rule === r[0] ? 'selected' : ''}>${r[1]}</option>`).join('')}</select>
+        ${p.rule === 'every' ? `<span>1 ${esc(u)} לכל</span>` : ''}
+        <input id="sp-mpN${i}" class="sp-num" type="number" min="0" step="any" inputmode="decimal" value="${+p.n > 0 ? p.n : ''}" placeholder="${p.rule === 'every' ? '8' : p.rule === 'fix' ? '3' : '1'}" aria-label="כמות של ${esc(p.name)}" oninput="with(SP){mpN('${ctx}',${i},this.value)}">
+        <span>${lbl}</span>
+        <span class="mp-calc" id="sp-mpC${i}">${mpCalcTxt(p, din, u, pm)}</span>
+      </div>
+    </div>`;
+  }).join('');
+  const c1 = cook ? 0 : mpCost1(list, din, pm);
+  return `<section class="dr-sec mp-sec">
+    <div class="row between"><h3>${ic('box','sm')} מוצרים מהמחסן${list.length ? ` · <span class="sp-num">${list.length}</span>` : ''}</h3><span class="muted" style="font-size:12.5px">${ctx === 'mse' ? 'הכמויות מחושבות לדוגמה ל-100 סועדים' : `ל-${din} סועדים`}${c1 ? ` · ${money(c1)} לסועד` : ''}</span></div>
+    ${list.length ? rows : '<div class="mp-empty">לחם, גבינות, מעדנים וכל מה שמוגש כמו שהוא, בלי מתכון. מחפשים למטה ומוסיפים – החלון נשאר פתוח.</div>'}
+    <div class="search">${ic('search','sm')}<input id="sp-mpQ" placeholder="הוספת מוצר: לחם, גבינה, מעדן…" value="${esc(st.pq || '')}" oninput="with(SP){mpSearch('${ctx}',this.value)}" autocomplete="off" enterkeyhint="search"></div>
+    <div class="dr-sl mp-res" id="sp-mpRes">${mpResHtml(ctx)}</div>
+  </section>`;
+}
+function mpResHtml(ctx){
+  const st = mpSt(ctx); if(!st) return '';
+  const q = norm(st.pq || ''); if(!q) return '';
+  const have = new Set(st.prods.map(p => resolve(p.key)));
+  const cook = isCook(), idx = itemIndex(), pm = productMap();
+  /* קודם המוצרים שלי (כל הספקים יחד), אחר כך פריטים מהמחירונים – כמו בהוספת מרכיב למנה */
+  const fams = cook ? [] : (S.fams || []).filter(f => norm(f.name).includes(q) || (f.words || []).some(w => norm(w).includes(q))).slice(0, 6)
+    .map(f => { const rows = famRows(f, idx).filter(x => x.known), best = rows.slice().sort((a, b) => a.ppu - b.ppu)[0]; return best ? {f, best, n: new Set(rows.map(x => x.sup)).size} : null; }).filter(Boolean);
+  const res = products().filter(p => !have.has(p.key) && norm([p.name, ...p.aliases].join(' ')).includes(q)).sort(byName).slice(0, 8);
+  const fu = f => f.unit === 'יח׳' ? 'יח׳' : f.unit;
+  const html = fams.map(o => `<button class="res" onclick="with(SP){mpAddFam('${ctx}','${o.f.id}')}">${ic('plus','sm')}<span class="grow"><b>${esc(o.f.name)}</b> <span class="muted">· מוצר שלי · ${o.n === 1 ? esc(o.best.sup) : o.n + ' ספקים'}</span></span><span class="muted sp-num">${money(o.best.ppu)} ל${esc(fu(o.f))}</span></button>`).join('')
+    + res.map(p => `<button class="res" onclick="with(SP){mpAdd('${ctx}','${p.key}')}">${ic('plus','sm')}<span class="grow">${esc(p.name)}</span><span class="muted">${esc(uLbl(p.unit) || '')}</span></button>`).join('');
+  return html || `<div class="muted" style="padding:8px">לא נמצא במחירונים. מוצר צריך להופיע במחירון של ספק כדי שיחושב בהזמנה.</div>`;
+}
+let mpQT = null;
+function mpSearch(ctx, v){ const st = mpSt(ctx); if(!st) return; st.pq = v; clearTimeout(mpQT); mpQT = setTimeout(() => { const b = $('#sp-mpRes'); if(b) b.innerHTML = mpResHtml(ctx); }, 150); }
+function mpFocusN(i){ setTimeout(() => { const e = $('#sp-mpN' + i); if(e){ e.focus(); e.select && e.select(); } }, 40); }
+function mpAdd(ctx, key, name){
+  const st = mpSt(ctx); const p = productMap().get(key); if(!st || !p) return;
+  if(st.prods.some(x => resolve(x.key) === resolve(key))){ toast('המוצר כבר בארוחה'); return; }
+  st.prods = [...st.prods, {key, name: name || p.name, rule: 'per', n: 0}]; st.pq = '';
+  mpDirty(ctx); mpRedraw(ctx); mpFocusN(st.prods.length - 1);
+}
+/* מוצר שלי: נשמר לפי המפתח של הפריט הזול בו (כמו מרכיב במנה), עם השם שלך למוצר */
+function mpAddFam(ctx, fid){
+  const f = famById(fid); if(!f || !mpSt(ctx)) return;
+  const rows = famRows(f).filter(x => x.known).sort((a, b) => a.ppu - b.ppu), x = rows[0]; if(!x) return;
+  const key = resolve(norm(x.it.name)), p = productMap().get(key); if(!p) return;
+  if(!S.keyFam || typeof S.keyFam !== 'object') S.keyFam = {};
+  const e = S.keyFam[key];
+  if(!(e && e.f === f.id && +e.size > 0)){ const own = famRows(f).find(r => r.ref === famRef(p.offers[0].supplier, p.offers[0].item.name)); S.keyFam[key] = {f: f.id, size: own && own.known ? round4(own.size) : round4(x.size)}; save(); }
+  mpAdd(ctx, key, f.name);
+}
+function mpDel(ctx, i){ const st = mpSt(ctx); if(!st || !st.prods[i]) return; st.prods = st.prods.filter((_, j) => j !== i); mpDirty(ctx); mpRedraw(ctx); }
+function mpRule(ctx, i, v){ const st = mpSt(ctx); if(!st || !st.prods[i] || !mpRuleOk(v)) return; st.prods = st.prods.map((p, j) => j === i ? {...p, rule: v, n: 0} : p); mpDirty(ctx); mpRedraw(ctx); mpFocusN(i); }
+function mpN(ctx, i, v){
+  const st = mpSt(ctx); if(!st || !st.prods[i]) return;
+  const n = num(v); st.prods = st.prods.map((p, j) => j === i ? {...p, n: n > 0 ? round4(n) : 0} : p);
+  mpDirty(ctx);
+  const c = $('#sp-mpC' + i), pm = productMap(); if(c) c.innerHTML = mpCalcTxt(st.prods[i], mpDin(ctx), mpUnit(st.prods[i].key, pm), pm);
+}
+/* לפני שמירה: מוצר בלי כמות לא נשמר בשקט – מבקשים להשלים */
+function mpCheck(ctx){
+  const st = mpSt(ctx); if(!st) return true;
+  const i = st.prods.findIndex(p => !(+p.n > 0));
+  if(i < 0) return true;
+  toast(`חסרה כמות ל${st.prods[i].name}`); mpFocusN(i); return false;
+}
+
+/* ---------- בתפריט: המוצרים בכרטיס הארוחה, ועריכה בחלון צד ---------- */
+function mpCardHtml(m, pm){
+  const ps = mprods(m); if(!ps.length) return '';
+  pm = pm || productMap(); const d = +m.diners || 0;
+  return `<button class="mp-card" onclick="with(SP){openMealProds('${m.id}')}" aria-label="עריכת המוצרים מהמחסן בארוחת ${esc(m.meal)}">
+    <span class="mp-h">${ic('box','sm')}מוצרים מהמחסן</span>
+    <span class="mp-chips">${ps.map(p => `<span class="mp-chip">${esc(p.name)}${+p.n > 0 ? ` <b class="sp-num">${qn(mpQty(p, d))}</b> <span>${esc(mpUnit(p.key, pm))}</span>` : ' <span class="mp-warn">חסרה כמות</span>'}</span>`).join('')}</span>
+  </button>`;
+}
+function openMealProds(mid){
+  const m = S.menu.find(x => x.id === mid); if(!m) return;
+  MPE = {mid, prods: mprods(m).map(p => ({...p})), pq: '', dirty: false};
+  drawMpe();
+  if(!MPE.prods.length) setTimeout(() => { const e = $('#sp-mpQ'); if(e) e.focus(); }, 60);
+}
+function drawMpe(){
+  const m = MPE && S.menu.find(x => x.id === MPE.mid); if(!m){ MPE = null; closeModal(); return; }
+  const L = setLook(m.meal), pm = productMap();
+  const st = m.fromSet ? mealSets().find(x => x.id === m.fromSet) : null;
+  modal(`<div class="dr-head" style="background:${L.tint}">
+      <span class="plate lg" style="background:#fff;color:${L.ac}" aria-hidden="true"><svg viewBox="0 0 24 24">${L.svg}</svg></span>
+      <div class="grow" style="min-width:0"><span class="dr-kick" style="color:${L.ac}">מוצרים מהמחסן · ${m.day === 6 ? 'שבת' : 'יום ' + DAYS[m.day]}${multiWeek() ? ' · ' + WEEK_LBL(m.week || 1) : ''}</span><div class="dr-name" style="cursor:default">ארוחת ${esc(m.meal)}</div></div>
+      <button class="dr-x" aria-label="סגירה" onclick="with(SP){tryClose()}">${ic('x')}</button>
+    </div>
+    <div class="dr-body">
+      ${mpSecHtml('mpe', pm)}
+      ${st ? `<p class="muted" style="margin:0;font-size:12.5px">${ic('star','sm')} הארוחה הוכנסה מ"${esc(st.name)}". שינוי כאן הוא רק ליום הזה – התבנית לא משתנה.</p>` : ''}
+    </div>
+    <div class="dr-foot">
+      <span id="sp-mpeSt" class="dr-st ${MPE.dirty ? 'w' : ''}">${MPE.dirty ? '● יש שינויים שלא נשמרו' : '✓ שמור בענן'}</span>
+      <button class="sb" data-save onclick="with(SP){saveMpe()}">${ic('check','sm')}שמירה וסגירה</button>
+    </div>`, 'drawer');
+}
+function saveMpe(){
+  const m = MPE && S.menu.find(x => x.id === MPE.mid); if(!m){ MPE = null; closeModal(); return; }
+  if(!mpCheck('mpe')) return;
+  const list = mpCopy(MPE.prods);
+  if(list.length) m.prods = list; else delete m.prods;
+  MPE = null; MDIRTY = false; save(); closeModal(); renderMenu();
+  toast(list.length ? `המוצרים נשמרו לארוחת ${m.meal}` : 'המוצרים הוסרו מהארוחה');
+}
+
+/* ---------- עדכון ימים בתפריט כשארוחה שלמה משתנה ----------
+   נוגע רק בארוחות שהוכנסו מהתבנית (m.fromSet). מוצר שהכמות שלו שונתה ידנית ביום מסוים – לא משתנה. אפשר להחזיר */
+let SYN = null;
+function setDiff(oldS, newS){
+  const od = (oldS.dishes || []), nd = (newS.dishes || []);
+  const op = new Map(mprods(oldS).map(p => [resolve(p.key), p])), np = new Map(mprods(newS).map(p => [resolve(p.key), p]));
+  return {
+    dAdd: nd.filter(id => !od.includes(id)), dDel: od.filter(id => !nd.includes(id)),
+    pAdd: [...np.keys()].filter(k => !op.has(k)), pDel: [...op.keys()].filter(k => !np.has(k)),
+    pChg: [...np.keys()].filter(k => op.has(k) && !mpSame(op.get(k), np.get(k))), op, np
+  };
+}
+const diffN = x => x.dAdd.length + x.dDel.length + x.pAdd.length + x.pDel.length + x.pChg.length;
+function offerSync(sid, oldS){
+  const st = mealSets().find(x => x.id === sid); if(!st || !oldS) return;
+  const linked = S.menu.filter(m => m.fromSet === sid); if(!linked.length) return;
+  const df = setDiff(oldS, st); if(!diffN(df)) return;
+  SYN = {sid, oldS};
+  const dn = id => (S.dishes.find(x => x.id === id) || {}).name || '';
+  const pn = (mp, k) => (mp.get(k) || {}).name || k;
+  const lines = [
+    ...df.dAdd.map(id => `<span class="tag g">+ ${esc(dn(id))}</span>`),
+    ...df.pAdd.map(k => `<span class="tag g">+ ${esc(pn(df.np, k))}</span>`),
+    ...df.pChg.map(k => `<span class="tag a">${esc(pn(df.np, k))} – כמות חדשה</span>`),
+    ...df.dDel.map(id => `<span class="tag r">− ${esc(dn(id))}</span>`),
+    ...df.pDel.map(k => `<span class="tag r">− ${esc(pn(df.op, k))}</span>`)
+  ];
+  const days = [...new Set(linked.map(m => (multiWeek() ? WEEK_LBL(m.week || 1) + ' · ' : '') + (m.day === 6 ? 'שבת' : 'יום ' + DAYS[m.day])))];
+  modal(`<div class="mhead"><h2>לעדכן גם בתפריט?</h2>${closeBtn()}</div>
+    <p style="margin:0">"${esc(st.name)}" נמצאת בתפריט ב-${linked.length === 1 ? 'ארוחה אחת' : linked.length + ' ארוחות'}. לעדכן גם שם את השינויים?</p>
+    <div class="md-sides">${lines.join('')}</div>
+    <span class="muted" style="font-size:12.5px">${days.slice(0, 12).map(esc).join(' · ')}${days.length > 12 ? ' …' : ''}</span>
+    <div class="row"><button class="sb" data-save onclick="with(SP){runSync()}">${ic('check','sm')}כן, לעדכן בכל הימים</button><button class="sb sb-ghost" onclick="with(SP){SYN=null;closeModal()}">לא, רק מעכשיו והלאה</button></div>
+    <p class="muted" style="margin:0;font-size:12.5px">מוצר שהכמות שלו שונתה ידנית ביום מסוים נשאר כמו שהוא. אפשר להחזיר בלחיצה על "החזר".</p>`);
+}
+function runSync(){
+  const st = SYN && mealSets().find(x => x.id === SYN.sid); if(!st){ SYN = null; closeModal(); return; }
+  const df = setDiff(SYN.oldS, st), snap = [];
+  S.menu.filter(m => m.fromSet === st.id).forEach(m => {
+    snap.push({m, dishes: [...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null, prods: Array.isArray(m.prods) ? m.prods.map(p => ({...p})) : null});
+    /* מנות */
+    if(df.dDel.length){ m.dishes = m.dishes.filter(id => !df.dDel.includes(id)); if(m.sideOf) df.dDel.forEach(id => { delete m.sideOf[id]; }); }
+    const add = df.dAdd.filter(id => S.dishes.some(x => x.id === id) && !m.dishes.includes(id));
+    if(add.length){ m.dishes = [...m.dishes, ...add];
+      const so = st.sideOf && typeof st.sideOf === 'object' ? add.filter(id => st.sideOf[id]) : [];
+      if(so.length){ if(!m.sideOf || typeof m.sideOf !== 'object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = st.sideOf[id]; }); } }
+    if(m.sideOf && typeof m.sideOf === 'object'){ Object.keys(m.sideOf).forEach(k => { if(!m.dishes.includes(k) || !m.dishes.includes(m.sideOf[k])) delete m.sideOf[k]; }); if(!Object.keys(m.sideOf).length) delete m.sideOf; }
+    /* מוצרים: רק מה שעדיין שווה לתבנית הישנה */
+    let ps = mprods(m).map(p => ({...p}));
+    ps = ps.filter(p => { const k = resolve(p.key); return !(df.pDel.includes(k) && mpSame(p, df.op.get(k))); });
+    ps = ps.map(p => { const k = resolve(p.key); return df.pChg.includes(k) && mpSame(p, df.op.get(k)) ? {...p, rule: df.np.get(k).rule, n: +df.np.get(k).n} : p; });
+    const have = new Set(ps.map(p => resolve(p.key)));
+    df.pAdd.filter(k => !have.has(k)).forEach(k => { const p = df.np.get(k); ps.push({key: p.key, name: p.name, rule: p.rule, n: +p.n}); });
+    if(ps.length) m.prods = ps; else delete m.prods;
+  });
+  const n = snap.length; SYN = null; save(); closeModal(); renderMenu();
+  toast(`עודכנו ${n === 1 ? 'ארוחה אחת' : n + ' ארוחות'} בתפריט`, () => {
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; if(s.prods) s.m.prods = s.prods; else delete s.m.prods; });
+    save(); renderMenu();
+  });
 }
 
 /* ===== ימים שלמים (דצמבר 2026) =====
@@ -25299,21 +25556,21 @@ function fillFromDefault(m){
 function daySets(){ const a = S.meta && Array.isArray(S.meta.daySets) ? S.meta.daySets : []; return a.filter(x => x && x.id && Array.isArray(x.meals)); }
 function setDaySets(a){ if(!S.meta || typeof S.meta !== 'object' || Array.isArray(S.meta)) S.meta = {}; S.meta.daySets = a; }
 const dayLbl = d => d === 6 ? 'שבת קודש' : 'יום ' + DAYS[d];
-function dayCost1(t, pm){ return t.meals.reduce((s, m) => s + m.dishes.reduce((a, id) => a + dishCost1(S.dishes.find(x => x.id === id), pm), 0), 0); }
+function dayCost1(t, pm){ return t.meals.reduce((s, m) => s + m.dishes.reduce((a, id) => a + dishCost1(S.dishes.find(x => x.id === id), pm), 0) + (mprods(m).length ? mpCost1(mprods(m), m.diners, pm) : 0), 0); }
 let DSV = null;
 function openSaveDay(d){
-  const w = MN.week, ms = mealsOf(w, d).filter(m => m.dishes.length); if(!ms.length){ toast('אין מנות ביום הזה'); return; }
+  const w = MN.week, ms = mealsOf(w, d).filter(mHas); if(!ms.length){ toast('אין מנות ביום הזה'); return; }
   const shab = d === 6;
   DSV = {d, w, name: shab ? 'שבת קודש' + (multiWeek() ? ' – ' + WEEK_LBL(w) : '') : dayLbl(d) + (multiWeek() ? ' – ' + WEEK_LBL(w) : ''), into: ''};
   drawSaveDay();
   setTimeout(() => { const e = $('#sp-dsvName'); if(e){ e.focus(); e.select && e.select(); } }, 50);
 }
 function drawSaveDay(){
-  if(!DSV) return; const shab = DSV.d === 6, ms = mealsOf(DSV.w, DSV.d).filter(m => m.dishes.length);
+  if(!DSV) return; const shab = DSV.d === 6, ms = mealsOf(DSV.w, DSV.d).filter(mHas);
   const same = daySets().filter(t => !!t.shab === shab).sort(byName);
   modal(`<div class="mhead"><h2>שמירה כיום שלם · ${dayLbl(DSV.d)}</h2>${closeBtn()}</div>
     <p class="muted" style="margin:0">כל הארוחות של היום, עם המנות, התוספות ומספרי הסועדים. בפעם הבאה מכניסים את כולן בלחיצה – לכל יום${shab ? ' שבת' : ' חול'} ובכל שבוע.</p>
-    <div class="si-prev">${ms.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${setDishes(m).map(x => esc(x.name)).join(', ')}</span><span class="muted sp-num">${m.diners}</span></div>`).join('')}</div>
+    <div class="si-prev">${ms.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${[...setDishes(m), ...mprods(m)].map(x => esc(x.name)).join(', ')}</span><span class="muted sp-num">${m.diners}</span></div>`).join('')}</div>
     ${same.length ? `<div class="dr-sec"><h3>לשמור</h3><div class="chips" role="group" aria-label="לשמור כ">
       <button class="chip" aria-pressed="${!DSV.into}" onclick="with(SP){dsvInto('')}">${ic('plus','sm')}יום שלם חדש</button>
       ${same.map(t => `<button class="chip" aria-pressed="${DSV.into === t.id}" onclick="with(SP){dsvInto('${t.id}')}">במקום "${esc(t.name)}"</button>`).join('')}</div></div>` : ''}
@@ -25323,9 +25580,9 @@ function drawSaveDay(){
 function dsvInto(id){ if(!DSV) return; DSV.into = id; const t = id && daySets().find(x => x.id === id); if(t) DSV.name = t.name; drawSaveDay(); }
 function doSaveDay(){
   if(!DSV) return; const n = String(DSV.name||'').trim(); if(!n){ toast('צריך שם'); $('#sp-dsvName')?.focus(); return; }
-  const meals = mealsOf(DSV.w, DSV.d).filter(m => m.dishes.length).map(m => { const ids = m.dishes.filter(id => S.dishes.some(x => x.id === id));
-    const so = {}; mealGroups(m).forEach(g => g.sides.forEach(s => { so[s] = g.main; }));
-    return {meal:m.meal, diners:+m.diners || 0, dishes:ids, ...(Object.keys(so).length ? {sideOf:so} : {})}; }).filter(m => m.dishes.length);
+  const meals = mealsOf(DSV.w, DSV.d).filter(mHas).map(m => { const ids = m.dishes.filter(id => S.dishes.some(x => x.id === id));
+    const so = {}; mealGroups(m).forEach(g => g.sides.forEach(s => { so[s] = g.main; })); const ps = mpCopy(mprods(m));
+    return {meal:m.meal, diners:+m.diners || 0, dishes:ids, ...(Object.keys(so).length ? {sideOf:so} : {}), ...(ps.length ? {prods:ps} : {})}; }).filter(mHas);
   if(!meals.length){ toast('אין מנות ביום הזה'); return; }
   const a = daySets(), rec = {name:n, shab: DSV.d === 6, meals};
   const before = a.map(x => ({...x}));
@@ -25364,19 +25621,20 @@ function diTargets(){
   const t = DI && daySets().find(x => x.id === DI.tid); if(!t) return [];
   return DI.days.slice().sort((a, b) => a - b).map(day => {
     const rows = t.meals.map(tm => { const m = mealsOf(DI.week, day).find(x => x.meal === tm.meal); const ids = tm.dishes.filter(id => S.dishes.some(x => x.id === id));
-      return {tm, m, add: ids.filter(id => !(m && m.dishes.includes(id)))}; });
-    return {day, rows, nNew: rows.filter(r => !r.m).length, nAdd: rows.reduce((s, r) => s + (r.m ? r.add.length : 0), 0)};
+      const hp = new Set(m ? mprods(m).map(p => resolve(p.key)) : []);
+      return {tm, m, add: ids.filter(id => !(m && m.dishes.includes(id))), addP: mpReady(mprods(tm)).filter(p => !hp.has(resolve(p.key)))}; });
+    return {day, rows, nNew: rows.filter(r => !r.m).length, nAdd: rows.reduce((s, r) => s + (r.m ? r.add.length + r.addP.length : 0), 0)};
   });
 }
 function drawDayInsert(){
   const t = DI && daySets().find(x => x.id === DI.tid); if(!t){ closeModal(); return; }
   const tg = diTargets(), go = tg.filter(x => x.nNew || x.nAdd).length;
   modal(`<div class="mhead"><h2>הכנסה לתפריט · ${esc(t.name)}</h2>${closeBtn()}</div>
-    <div class="si-prev">${t.meals.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${setDishes(m).map(x => esc(x.name)).join(', ')}</span></div>`).join('')}</div>
+    <div class="si-prev">${t.meals.map(m => `<div class="si-r"><span class="si-dot" style="background:${setLook(m.meal).ac}"></span><b>${esc(m.meal)}</b><span class="muted grow">${[...setDishes(m), ...mprods(m)].map(x => esc(x.name)).join(', ')}</span></div>`).join('')}</div>
     ${multiWeek() ? `<div class="dr-sec"><h3>שבוע</h3><div class="chips" role="group" aria-label="שבוע">${activeWeeks().map(w => `<button class="chip" aria-pressed="${w === DI.week}" onclick="with(SP){diSet('week',${w})}">${WEEK_LBL(w)}</button>`).join('')}</div></div>` : ''}
     <div class="dr-sec"><div class="row between"><h3>ימים</h3>${t.shab ? '' : `<div class="row" style="gap:6px"><button class="sb sb-ghost sm" onclick="with(SP){diSet('all',1)}">א׳–ה׳</button><button class="sb sb-ghost sm" onclick="with(SP){diSet('all',0)}">ניקוי</button></div>`}</div>
       ${t.shab ? '<span class="muted">נכנס ליום שבת.</span>' : `<div class="chips" role="group" aria-label="ימים">${DAYS_S.slice(0, 6).map((d, i) => `<button class="chip" aria-pressed="${DI.days.includes(i)}" onclick="with(SP){diSet('day',${i})}">${d}</button>`).join('')}</div>`}</div>
-    ${tg.length ? `<div class="si-prev">${tg.map(x => `<div class="si-r"><b>${dayLbl(x.day)}</b><span class="muted grow">${!x.nNew && !x.nAdd ? 'הכל כבר שם' : [x.nNew ? `${x.nNew} ארוחות חדשות` : '', x.nAdd ? `${x.nAdd} מנות יתווספו לארוחות קיימות` : ''].filter(Boolean).join(' · ')}</span>${!x.nNew && !x.nAdd ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
+    ${tg.length ? `<div class="si-prev">${tg.map(x => `<div class="si-r"><b>${dayLbl(x.day)}</b><span class="muted grow">${!x.nNew && !x.nAdd ? 'הכל כבר שם' : [x.nNew ? `${x.nNew} ארוחות חדשות` : '', x.nAdd ? `${x.nAdd} מנות ומוצרים יתווספו לארוחות קיימות` : ''].filter(Boolean).join(' · ')}</span>${!x.nNew && !x.nAdd ? '<span class="tag g">✓</span>' : ''}</div>`).join('')}</div>` : '<span class="muted">בחר לפחות יום אחד.</span>'}
     <div class="row"><button class="sb" data-save ${go ? '' : 'disabled'} onclick="with(SP){diApply()}">${ic('check','sm')}${go > 1 ? `הכנסה ל-${go} ימים` : 'הכנסה לתפריט'}</button><button class="sb sb-ghost" onclick="with(SP){closeModal()}">ביטול</button></div>
     <p class="muted" style="margin:0;font-size:12.5px">ארוחות קיימות נשארות עם מספר הסועדים שלהן, ומנות שכבר בהן לא נכנסות פעמיים. אפשר להחזיר בלחיצה על "החזר".</p>`);
 }
@@ -25392,17 +25650,17 @@ function diApply(){
   const tg = diTargets().filter(x => x.nNew || x.nAdd); if(!tg.length){ closeModal(); return; }
   const created = [], snap = [];
   tg.forEach(x => x.rows.forEach(r => {
-    if(!r.add.length) return;
+    if(!r.add.length && !r.addP.length) return;
     let m = r.m;
     if(!m){ m = {id:uid(), week:DI.week, day:x.day, meal:r.tm.meal, diners:+r.tm.diners || 100, dishes:[]}; S.menu.push(m); created.push(m.id); }
-    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null});
-    m.dishes = [...m.dishes, ...r.add];
+    else snap.push({m, dishes:[...m.dishes], sideOf: m.sideOf && typeof m.sideOf === 'object' ? {...m.sideOf} : null, prods: Array.isArray(m.prods) ? m.prods.map(p => ({...p})) : null});
+    m.dishes = [...m.dishes, ...r.add]; mpMerge(m, r.addP);
     const so = r.tm.sideOf && typeof r.tm.sideOf === 'object' ? r.add.filter(id => r.tm.sideOf[id]) : [];
     if(so.length){ if(!m.sideOf || typeof m.sideOf !== 'object') m.sideOf = {}; so.forEach(id => { m.sideOf[id] = r.tm.sideOf[id]; }); }
   }));
   sortMenu(); const n = tg.length; DI = null; save(); closeModal(); renderMenu();
   toast(`${t.name} נכנס ל-${n === 1 ? 'יום אחד' : n + ' ימים'}`, () => {
-    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; });
+    snap.forEach(s => { s.m.dishes = s.dishes; if(s.sideOf) s.m.sideOf = s.sideOf; else delete s.m.sideOf; if(s.prods) s.m.prods = s.prods; else delete s.m.prods; });
     S.menu = S.menu.filter(m => !created.includes(m.id)); save(); renderMenu();
   });
 }
@@ -25433,9 +25691,10 @@ function askCheaperSet(sid){
   const st = mealSets().find(x => x.id === sid); if(!st || isCook()) return;
   const pm = productMap(), groups = setGroups(st);
   const txt = groups.map(g => [g.main, ...g.sides].map(id => S.dishes.find(x => x.id === id)?.name).filter(Boolean).join(' + ')).join('; ');
-  const cost = setDishes(st).reduce((s, d) => s + dishCost1(d, pm), 0);
+  const cost = setDishes(st).reduce((s, d) => s + dishCost1(d, pm), 0) + mpCost1(mprods(st), 100, pm);
+  const ptxt = mpReady(mprods(st)).map(p => `${p.name} (${p.rule === 'per' ? p.n + ' לסועד' : p.rule === 'every' ? '1 ל-' + p.n + ' סועדים' : p.n + ' לארוחה'})`).join(', ');
   closeModal();
-  openAgent(`הצע גרסה זולה יותר לארוחה השלמה "${st.name}" (${st.meal}): ${txt}.${cost ? ` היום היא עולה ${money(cost)} לסועד.` : ''} אילו מנות או תוספות כדאי להחליף או להקטין, בלי לגעת במנות המועדפות, וכמה נחסוך לסועד?`);
+  openAgent(`הצע גרסה זולה יותר לארוחה השלמה "${st.name}" (${st.meal}): ${[txt, ptxt ? 'מוצרים: ' + ptxt : ''].filter(Boolean).join('; ')}.${cost ? ` היום היא עולה ${money(cost)} לסועד.` : ''} אילו מנות או תוספות כדאי להחליף או להקטין, בלי לגעת במנות המועדפות, וכמה נחסוך לסועד?`);
 }
 /* ---- תוספות למנה ---- */
 function addSide(did, sid){
@@ -25448,7 +25707,7 @@ function delSide(did, sid){ const d = S.dishes.find(x=>x.id===did); if(!d) retur
 function setSideFlag(did, v){ const d = S.dishes.find(x=>x.id===did); if(!d) return; if(v) d.side = true; else delete d.side; save(); renderMenu(); }
 function copyDay(d){
   const w = MN.week;
-  const go = () => { S.menu = S.menu.filter(m=>!((m.week||1)===w && m.day===d)); mealsOf(w, d-1).forEach(m=>S.menu.push({...m, id:uid(), week:w, day:d, dishes:[...m.dishes]})); sortMenu(); save(); renderMenu(); toast('התפריט הועתק'); };
+  const go = () => { S.menu = S.menu.filter(m=>!((m.week||1)===w && m.day===d)); mealsOf(w, d-1).forEach(m=>{ const c = {...m, id:uid(), week:w, day:d, dishes:[...m.dishes]}; if(m.sideOf && typeof m.sideOf==='object') c.sideOf = {...m.sideOf}; if(Array.isArray(m.prods)) c.prods = m.prods.map(p=>({...p})); S.menu.push(c); }); sortMenu(); save(); renderMenu(); toast('התפריט הועתק'); };
   mealsOf(w, d).length ? confirmBox(`להחליף את התפריט של יום ${DAYS[d]} בתפריט של יום ${DAYS[d-1]}?`, go) : go();
 }
 function newDish(mealId, sideFor, asSide){ openDish(null, {mealId: mealId || '', sideFor: sideFor || '', side: !!asSide}); }
@@ -25497,7 +25756,7 @@ const MEAL_LOOK = [
   {tint:'#e1ecfb', ac:'#2563c4', svg:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'}
 ];
 const mealIdx = n => { const a = MEALS_WEEK.indexOf(n); return a >= 0 ? a : Math.max(0, MEALS_SHABBAT.indexOf(n)); };
-const mealCost1 = (m, pm) => m.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0);
+const mealCost1 = (m, pm) => m.dishes.reduce((s, id) => s + dishCost1(S.dishes.find(x => x.id === id), pm), 0) + (mprods(m).length ? mpCost1(mprods(m), m.diners, pm) : 0);
 const dishUsed = id => S.menu.filter(m => m.dishes.includes(id) && isActiveWeek(m.week||1)).length;
 function dishNoQty(d, pm){ if(!d.ings.length) return true; return d.ings.some(g => !(+g.per100 > 0) || (pm && !pm.has(resolve(g.key)))); }
 function foodSpent(ym){ const skip = new Set(costCfg().skip); return r2(S.orders.filter(o => String(o.date||'').startsWith(ym) && !skip.has(o.catId)).reduce((s, o) => s + (+o.total || 0), 0)); }
@@ -25604,12 +25863,13 @@ function mealCardHtml(m, pm){
       <div class="stepper"><button aria-label="פחות סועדים" onclick="with(SP){mealDiners('${m.id}',-10)}">−</button><input class="sp-num" type="number" min="0" inputmode="numeric" value="${m.diners}" aria-label="מספר סועדים" onchange="with(SP){mealDiners('${m.id}',0,this.value)}"><button aria-label="יותר סועדים" onclick="with(SP){mealDiners('${m.id}',10)}">+</button></div>
     </header>
     <div class="mc-b">
-      ${!m.dishes.length && mealSets().length ? `<div class="mset-row"><span class="muted">להכניס ארוחה שלמה:</span>${setsFor(m.meal).slice(0, 6).map(x => `<button class="mset-btn" onclick="with(SP){applySet('${m.id}','${x.id}')}">${ic('star','sm')}${esc(x.name)}</button>`).join('')}</div>` : ''}
+      ${!m.dishes.length && !mprods(m).length && mealSets().length ? `<div class="mset-row"><span class="muted">להכניס ארוחה שלמה:</span>${setsFor(m.meal).slice(0, 6).map(x => `<button class="mset-btn" onclick="with(SP){applySet('${m.id}','${x.id}')}">${ic('star','sm')}${esc(x.name)}</button>`).join('')}</div>` : ''}
+      ${mpCardHtml(m, pm)}
       ${mealGroups(m).map(g => dishRowHtml(m, g, pm)).join('')}
-      <button class="mc-add" onclick="with(SP){openDishPick('${m.id}')}">+ מנה, תוספת או ארוחה שלמה</button>
+      <div class="mc-adds"><button class="mc-add" onclick="with(SP){openDishPick('${m.id}')}">+ מנה, תוספת או ארוחה שלמה</button><button class="mc-add" onclick="with(SP){openMealProds('${m.id}')}">${mprods(m).length ? 'מוצרים מהמחסן' : '+ מוצר מהמחסן'}</button></div>
     </div>
     <footer class="mc-f">
-      ${!cook && m.dishes.length >= 2 ? `<button class="sb sb-ghost sm" title="שמירה כארוחה שלמה – להכניס אותה בלחיצה אחת בפעם הבאה" onclick="with(SP){saveAsSet('${m.id}')}">${ic('star','sm')}שמירה כארוחה שלמה</button>` : ''}
+      ${!cook && m.dishes.length + mprods(m).length >= 2 ? `<button class="sb sb-ghost sm" title="שמירה כארוחה שלמה – להכניס אותה בלחיצה אחת בפעם הבאה" onclick="with(SP){saveAsSet('${m.id}')}">${ic('star','sm')}שמירה כארוחה שלמה</button>` : ''}
       <button class="sb icon sb-ghost danger" aria-label="הסרת הארוחה" onclick="with(SP){askDelMeal('${m.id}')}">${ic('trash','sm')}</button>
     </footer>
   </article>`;
@@ -25638,7 +25898,7 @@ function menuWeek(){
     <span class="muted mn-dndhint">אפשר לגרור מנה לארוחה אחרת או ליום בפס הימים. עם Ctrl – העתקה במקום העברה. בטלפון: ⋮ ליד המנה.</span>
   </div>
   <div class="row between"><h2 style="margin:0">${d === 6 ? 'שבת קודש' : 'יום ' + DAYS[d]}${multi ? ` · ${WEEK_LBL(w)}` : ''}</h2>
-    <div class="row">${d > 0 && d < 6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>` : ''}${!cook && daySets().some(t => !!t.shab === (d === 6)) ? `<button class="sb sb-ghost sm" onclick="with(SP){openDayPick(${d})}">${ic('cal','sm')}יום שלם</button>` : ''}${!cook && meals.some(m => m.dishes.length) ? `<button class="sb sb-ghost sm" title="שמירת כל הארוחות של היום כתבנית" onclick="with(SP){openSaveDay(${d})}">${ic('star','sm')}שמירה כיום שלם</button>` : ''}${avail.map(n => { const df = cook ? null : mealDefault(n); return `<button class="sb sb-soft sm" ${df ? `title="תיווצר עם &quot;${esc(df.name)}&quot;"` : ''} onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}${df ? ' ★' : ''}</button>`; }).join('')}</div></div>
+    <div class="row">${d > 0 && d < 6 ? `<button class="sb sb-ghost sm" onclick="with(SP){copyDay(${d})}">${ic('copy','sm')}העתקה מיום ${DAYS[d-1]}</button>` : ''}${!cook && daySets().some(t => !!t.shab === (d === 6)) ? `<button class="sb sb-ghost sm" onclick="with(SP){openDayPick(${d})}">${ic('cal','sm')}יום שלם</button>` : ''}${!cook && meals.some(mHas) ? `<button class="sb sb-ghost sm" title="שמירת כל הארוחות של היום כתבנית" onclick="with(SP){openSaveDay(${d})}">${ic('star','sm')}שמירה כיום שלם</button>` : ''}${avail.map(n => { const df = cook ? null : mealDefault(n); return `<button class="sb sb-soft sm" ${df ? `title="תיווצר עם &quot;${esc(df.name)}&quot;"` : ''} onclick="with(SP){addMeal(${d},'${n}')}">${ic('plus','sm')}${n}${df ? ' ★' : ''}</button>`; }).join('')}</div></div>
   ${meals.length ? `<div class="mgrid">${meals.map(m => mealCardHtml(m, pm)).join('')}</div>` : `<div class="sp-card sp-empty">אין ארוחות ביום הזה. אפשר להוסיף ארוחה בכפתורים למעלה.</div>`}
   ${favOut.length ? `<div class="sp-card">
     <div class="row between"><h3>מנות מועדפות שלא מופיעות ${multi ? 'ב' + WEEK_LBL(w) : 'השבוע'}</h3><span class="muted">אפשר להוסיף אותן מ"+ מנה" בכל ארוחה</span></div>
@@ -25669,7 +25929,7 @@ function pickListHtml(){
   const mains = S.dishes.filter(x => !x.side && hit(x.name)).sort(byName);
   const sides = S.dishes.filter(x => x.side && hit(x.name)).sort(byName);
   const out = [];
-  if(sets.length) out.push(`<div class="pk-g" style="color:#94570a">★ ארוחות שלמות</div>` + sets.map(x => `<button class="pk-it" onclick="with(SP){pickSet('${x.id}')}"><span class="plate" style="background:#fff0d4;color:#94570a">${ic('star','sm')}</span><span class="grow">${esc(x.name)} <span class="muted">· ${esc(x.meal)} · ${x.dishes.length} מנות</span></span></button>`).join(''));
+  if(sets.length) out.push(`<div class="pk-g" style="color:#94570a">★ ארוחות שלמות</div>` + sets.map(x => `<button class="pk-it" onclick="with(SP){pickSet('${x.id}')}"><span class="plate" style="background:#fff0d4;color:#94570a">${ic('star','sm')}</span><span class="grow">${esc(x.name)} <span class="muted">· ${esc(x.meal)} · ${[x.dishes.length ? x.dishes.length + ' מנות' : '', mprods(x).length ? mprods(x).length + ' מוצרים' : ''].filter(Boolean).join(' · ')}</span></span></button>`).join(''));
   if(mains.length) out.push(`<div class="pk-g" style="color:#a35a1f">מנות</div>` + mains.map(it).join(''));
   if(sides.length) out.push(`<div class="pk-g" style="color:#18864c">תוספות</div>` + sides.map(it).join(''));
   return out.join('') || `<div class="muted" style="padding:10px">לא נמצא. אפשר ליצור מנה או תוספת חדשה למטה.</div>`;
@@ -26010,7 +26270,7 @@ function agentContext(){
     fixed_sides: (d.sides||[]).map(name).filter(Boolean), kitchen_feedback: (() => { const a = fbSince(d); return {ran_out: a.filter(x => x.v === 'out').length, leftovers: a.filter(x => x.v === 'left').length}; })(),
     note: d.note || undefined,
     ingredients: d.ings.map(g => { const p = pm.get(resolve(g.key)); return {product: p ? p.name : g.name, qty_per_diner: perDiner(g), unit: p ? p.unit : '', cheapest: p ? (kp => ({supplier: kp.sup, price: kp.price}))(kPrice(g.key, pm)) : 'לא נמצא במחירונים', other_offers: p ? p.offers.slice(1, 3).map(o => ({supplier:o.supplier, price:o.price})) : []}; })}));
-  const menu = activeWeeks().map(w => ({week: WEEK_LBL(w), days: [0,1,2,3,4,5,6].map(d => ({day: d === 6 ? 'שבת' : DAYS[d], meals: mealsOf(w, d).map(m => ({meal: m.meal, diners: +m.diners || 0, cost_per_diner: r2(mealCost1(m, pm)), dishes: mealGroups(m).map(g => [g.main, ...g.sides].map(name).filter(Boolean).join(' + '))}))})).filter(x => x.meals.length)}));
+  const menu = activeWeeks().map(w => ({week: WEEK_LBL(w), days: [0,1,2,3,4,5,6].map(d => ({day: d === 6 ? 'שבת' : DAYS[d], meals: mealsOf(w, d).map(m => ({meal: m.meal, diners: +m.diners || 0, cost_per_diner: r2(mealCost1(m, pm)), dishes: mealGroups(m).map(g => [g.main, ...g.sides].map(name).filter(Boolean).join(' + ')), ...(mprods(m).length ? {products: mpReady(mprods(m)).map(p => `${p.name} (${p.rule === 'per' ? p.n + ' לסועד' : p.rule === 'every' ? '1 ל-' + p.n + ' סועדים' : p.n + ' לארוחה'})`)} : {})}))})).filter(x => x.meals.length)}));
   const ym = today().slice(0, 7);
   let shab = 0; try{ const cnt = countsForDates(`${ym}-01`, new Date(+ym.slice(0,4), +ym.slice(5,7), 0).getDate()); cnt.forEach((wk, i) => { if(wk[6] && mealsOf(i + 1, 6).length) shab += wk[6]; }); }catch(_){}
   return {today: today(), current_week: WEEK_LBL(weekNumOf(today()) || 1), currency: 'ILS',
@@ -26141,6 +26401,11 @@ function computeNeeds(cntOverride, deduct){
         const p = pm.get(k);
         if(!need.has(k)) need.set(k, {key:k, name: p?.name || g.name, unit: p?.unit || '', catId: p?.catId || '', qty:0, from:new Set(), price: p ? kPrice(k, pm).price : 0});
         const n = need.get(k); n.qty += q; n.from.add(d.name); }); });
+    /* דצמבר 2026: מוצרים מהמחסן שבארוחה (לחם, גבינות…) */
+    mpReady(mprods(m)).forEach(p => { const k = resolve(p.key); const q = mpQty(p, m.diners) * times; if(!q) return;
+      const pr = pm.get(k);
+      if(!need.has(k)) need.set(k, {key:k, name: pr?.name || p.name, unit: pr?.unit || '', catId: pr?.catId || '', qty:0, from:new Set(), price: pr ? kPrice(k, pm).price : 0});
+      const n = need.get(k); n.qty += q; n.from.add('ארוחת ' + m.meal); });
   });
   const rows = [...need.values()].map(n => {
     let have = 0;
@@ -26215,7 +26480,7 @@ function expCandidates(){ const start = sundayOf(EXP.start); return Array.from({
 function expWeekObj(ws, w){
   return {start:ws, end: ws ? addDays(ws,6) : null, w, days: DAYS.map((name, day) => ({day, name, date: ws ? addDays(ws, day) : null,
     meals: w ? mealsOf(w, day).map(m=>({meal:m.meal, diners:m.diners, dishes:m.dishes.map(id=>S.dishes.find(x=>x.id===id)).filter(Boolean),
-      groups: mealGroups(m).map(g=>({d:S.dishes.find(x=>x.id===g.main), sides:g.sides.map(id=>S.dishes.find(x=>x.id===id)).filter(Boolean)}))})) : []}))};
+      groups: [...mealGroups(m).map(g=>({d:S.dishes.find(x=>x.id===g.main), sides:g.sides.map(id=>S.dishes.find(x=>x.id===id)).filter(Boolean)})), ...mprods(m).map(p=>({d:{name:p.name}, sides:[]}))]})) : []}))};
 }
 function exportWeeks(){
   if(EXP.mode==='cycle') return activeWeeks().filter(w=>EXP.cyc.includes(w)).map(w=>expWeekObj(null, w));
@@ -29823,7 +30088,7 @@ Object.defineProperties(SPX, {
 "askDelMeal":{get(){return askDelMeal},enumerable:true},
 "addMeal":{get(){return addMeal},enumerable:true},
 "mealDiners":{get(){return mealDiners},enumerable:true},
-"mealDish":{get(){return mealDish},enumerable:true},"openSidePick":{get(){return openSidePick},enumerable:true},"mealGroups":{get(){return mealGroups},enumerable:true},"drawSidePick":{get(){return drawSidePick},enumerable:true},"spkToggle":{get(){return spkToggle},enumerable:true},"spkNew":{get(){return spkNew},enumerable:true},"spkSave":{get(){return spkSave},enumerable:true},"SPK":{get(){return SPK},set(v){SPK=v},enumerable:true},"mealSets":{get(){return mealSets},enumerable:true},"applySet":{get(){return applySet},enumerable:true},"saveAsSet":{get(){return saveAsSet},enumerable:true},"doSaveSet":{get(){return doSaveSet},enumerable:true},"openSet":{get(){return openSet},enumerable:true},"drawSet":{get(){return drawSet},enumerable:true},"saveSet":{get(){return saveSet},enumerable:true},"askDelSet":{get(){return askDelSet},enumerable:true},"addSide":{get(){return addSide},enumerable:true},"delSide":{get(){return delSide},enumerable:true},"setSideFlag":{get(){return setSideFlag},enumerable:true},"mealPick":{get(){return mealPick},enumerable:true},"MSE":{get(){return MSE},set(v){MSE=v},enumerable:true},
+"mealDish":{get(){return mealDish},enumerable:true},"openSidePick":{get(){return openSidePick},enumerable:true},"mealGroups":{get(){return mealGroups},enumerable:true},"drawSidePick":{get(){return drawSidePick},enumerable:true},"spkToggle":{get(){return spkToggle},enumerable:true},"spkNew":{get(){return spkNew},enumerable:true},"spkSave":{get(){return spkSave},enumerable:true},"SPK":{get(){return SPK},set(v){SPK=v},enumerable:true},"mealSets":{get(){return mealSets},enumerable:true},"applySet":{get(){return applySet},enumerable:true},"saveAsSet":{get(){return saveAsSet},enumerable:true},"doSaveSet":{get(){return doSaveSet},enumerable:true},"openSet":{get(){return openSet},enumerable:true},"drawSet":{get(){return drawSet},enumerable:true},"saveSet":{get(){return saveSet},enumerable:true},"askDelSet":{get(){return askDelSet},enumerable:true},"addSide":{get(){return addSide},enumerable:true},"delSide":{get(){return delSide},enumerable:true},"setSideFlag":{get(){return setSideFlag},enumerable:true},"mealPick":{get(){return mealPick},enumerable:true},"MSE":{get(){return MSE},set(v){MSE=v},enumerable:true},"MPE":{get(){return MPE},set(v){MPE=v},enumerable:true},"SYN":{get(){return SYN},set(v){SYN=v},enumerable:true},"mpSearch":{get(){return mpSearch},enumerable:true},"mpAdd":{get(){return mpAdd},enumerable:true},"mpAddFam":{get(){return mpAddFam},enumerable:true},"mpDel":{get(){return mpDel},enumerable:true},"mpRule":{get(){return mpRule},enumerable:true},"mpN":{get(){return mpN},enumerable:true},"openMealProds":{get(){return openMealProds},enumerable:true},"drawMpe":{get(){return drawMpe},enumerable:true},"saveMpe":{get(){return saveMpe},enumerable:true},"runSync":{get(){return runSync},enumerable:true},"mprods":{get(){return mprods},enumerable:true},"mpQty":{get(){return mpQty},enumerable:true},
 "copyDay":{get(){return copyDay},enumerable:true},
 "newDish":{get(){return newDish},enumerable:true},
 "createDish":{get(){return createDish},enumerable:true},
