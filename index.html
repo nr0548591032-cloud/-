@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261159; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261160; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -4034,6 +4034,14 @@ const appStorage = {
       }
       return { value };
     }
+    cmSaving[key] = (cmSaving[key] || 0) + 1;
+    try{ return await appStorage._set(key, value, opts); }
+    finally{
+      cmSaving[key]--; if(!cmSaving[key]) delete cmSaving[key];
+      if(!cmSaving[key] && cmMissed[key]) setTimeout(() => cmRecheck(key), 50);
+    }
+  },
+  async _set(key, value, opts){
     const ref = db.collection(APP_COLLECTION).doc(key);
     const prev = await ref.get({ source: "server" });   // אם זה נכשל - השמירה נכשלת, ולא דורסים
     const prevValue = prev.exists ? prev.data().value : null;
@@ -4047,13 +4055,34 @@ const appStorage = {
       throw new Error(msg);
     }
 
-    // זיהוי עדכון ממכשיר אחר: אם הערך בענן שונה ממה שהמכשיר הזה טען, מישהו אחר שמר בינתיים
+    // זיהוי עדכון ממכשיר אחר: אם הערך בענן שונה ממה שהמכשיר הזה טען, מישהו אחר שמר בינתיים.
+    // מדצמבר 2026: לא שואלים – ממזגים את שני הצדדים לפי רשומה ושדה. שואלים רק אם אותו שדה ממש נערך בשניהם
     const isViewPrefs = key === "uiPrefs-data";   // העדפות תצוגה (סינונים, תצוגה נבחרת) אינן נתונים - אין צורך באישור
     if(!opts.force && !isViewPrefs && originalLoad.hasOwnProperty(key) && prevValue !== originalLoad[key]){
       const label = (typeof BACKUP_KEY_LABELS !== "undefined" && BACKUP_KEY_LABELS[key]) || key;
-      openConfirmModal(`שים לב: מכשיר אחר שמר עדכון ב"${label}" מאז שפתחת את הדף כאן. אם תמשיך, השינוי שלך יחליף את מה שנשמר שם (גיבוי אוטומטי יישמר קודם). מומלץ לרענן ולבדוק לפני שממשיכים. להמשיך בכל זאת?`,
-        () => { originalLoad[key] = prevValue; appStorage.set(key, value, opts).catch(e => console.error(e)); });
-      throw new Error("שמירה ממתינה לאישור המשתמש - זוהה עדכון ממכשיר אחר (" + key + ")");
+      const canMem = !!cmShape(key);
+      const r = canMem ? cmMergeDoc(key, originalLoad[key], value, prevValue, !!opts.cmTheirs) : undefined;
+      if(r && (r.conflicts === 0 || opts.cmChosen)){
+        const mine = value;
+        value = JSON.stringify(r.merged);
+        cmApplyToMemory(key, mine, r.merged);
+        originalLoad[key] = prevValue;
+        cmHint();
+        if(value === prevValue) return { value };     // השינוי שלי כבר נמצא בענן
+      }else if(r){
+        const n = r.conflicts;
+        openConfirmModal(`"${label}": ${n === 1 ? "פרט אחד נערך" : n + " פרטים נערכו"} גם כאן וגם במכשיר אחר, לערכים שונים. כל שאר השינויים משני המכשירים יישמרו יחד. באותו פרט – איזו גרסה לשמור?`,
+          () => { appStorage.set(key, value, Object.assign({}, opts, { cmChosen: true, cmTheirs: false })).catch(e => console.error(e)); },
+          { yesLabel: "השינוי שלי", noLabel: "מה שנשמר במכשיר השני", icon: "alert",
+            onCancel: () => { appStorage.set(key, value, Object.assign({}, opts, { cmChosen: true, cmTheirs: true })).catch(e => console.error(e)); } });
+        throw new Error("שמירה ממתינה לאישור המשתמש - אותו פרט נערך בשני מכשירים (" + key + ")");
+      }else{
+        /* מסמך שלא ניתן למזג אוטומטית – שואלים כמו קודם, בניסוח ברור */
+        openConfirmModal(`מכשיר אחר שמר עדכון ב"${label}" מאז שפתחת את הדף כאן, ואת המסמך הזה אי אפשר למזג אוטומטית. אם תמשיך, השינוי שלך יחליף את מה שנשמר שם (גיבוי אוטומטי יישמר קודם). מומלץ ללחוץ "ביטול" ולרענן.`,
+          () => { originalLoad[key] = prevValue; appStorage.set(key, value, opts).catch(e => console.error(e)); },
+          { yesLabel: "להמשיך ולשמור", icon: "alert" });
+        throw new Error("שמירה ממתינה לאישור המשתמש - זוהה עדכון ממכשיר אחר (" + key + ")");
+      }
     }
 
     // בדיקת שפיות: מחיקה של יותר מחצי מהרשומות (ולפחות 3) דורשת אישור מפורש
@@ -4090,6 +4119,218 @@ const appStorage = {
     return { value };
   }
 };
+
+/* =====================================================================
+   עבודה מכמה מכשירים במקביל (דצמבר 2026)
+   1. מיזוג אוטומטי: כששומרים ומתברר שמכשיר אחר שמר בינתיים – השינויים של שני הצדדים
+      מתמזגים לפי רשומה ולפי שדה (עובד, משימה, אישור...), במקום לשאול "להחליף?".
+      שאלה מופיעה רק אם אותו שדה ממש של אותה רשומה שונה בשני המכשירים לערכים שונים.
+   2. עדכון חי: הדף מאזין לענן, ושינוי ממכשיר אחר נכנס לכאן מיד – בלי לרענן.
+   שום רשומה של אף צד לא נמחקת במיזוג, וגיבוי אוטומטי נשמר בכל שמירה כמו קודם.
+   ===================================================================== */
+const cmJeq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const cmIsObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+/* מערך של רשומות עם מזהה ייחודי (מזהה כפול = לא ממזגים לפי מזהה, כדי לא לאבד רשומה) */
+function cmIsIdArr(v){
+  if(!Array.isArray(v) || !v.length) return false;
+  const seen = new Set();
+  for(const x of v){
+    if(!cmIsObj(x) || x.id === undefined || x.id === null || x.id === "") return false;
+    const k = String(x.id); if(seen.has(k)) return false; seen.add(k);
+  }
+  return true;
+}
+/* מיזוג תלת-כיווני. base = מה שהמכשיר הזה טען, mine = המצב כאן, theirs = מה שבענן עכשיו.
+   conf: רשימה שמתמלאת בהתנגשויות אמיתיות. preferTheirs: מי מנצח בהתנגשות */
+function cmMerge3(base, mine, theirs, conf, preferTheirs){
+  if(cmJeq(mine, base)) return theirs === undefined ? mine : theirs;
+  if(theirs === undefined || cmJeq(theirs, base) || cmJeq(theirs, mine)) return mine;
+  const arrs = [base, mine, theirs].filter(Array.isArray);
+  if(Array.isArray(mine) && Array.isArray(theirs)){
+    if(arrs.some(cmIsIdArr) && arrs.every(a => !a.length || cmIsIdArr(a))) return cmMergeIdArrays(Array.isArray(base) ? base : [], mine, theirs, conf, preferTheirs);
+    /* מערך במבנה קבוע (למשל שלוש הפעימות) – ממזגים מקום-מקום */
+    const b = Array.isArray(base) ? base : null;
+    if(b && b.length === mine.length && mine.length === theirs.length && mine.every((x, i) => (typeof x === "object" && x !== null) && (typeof theirs[i] === "object" && theirs[i] !== null)))
+      return mine.map((x, i) => cmMerge3(b[i], x, theirs[i], conf, preferTheirs));
+  }
+  if(cmIsObj(mine) && cmIsObj(theirs)){
+    const b = cmIsObj(base) ? base : {}; const out = {};
+    const keys = new Set([...Object.keys(mine), ...Object.keys(theirs), ...Object.keys(b)]);
+    keys.forEach(k => {
+      const inB = k in b, inM = k in mine, inT = k in theirs;
+      if(inB && !inM){ if(inT && !cmJeq(theirs[k], b[k])) out[k] = theirs[k]; return; }   // נמחק כאן; נשאר אם שונה שם
+      if(inB && !inT){ if(inM && !cmJeq(mine[k], b[k])) out[k] = mine[k]; return; }       // נמחק שם; נשאר אם שונה כאן
+      const r = cmMerge3(b[k], inM ? mine[k] : undefined, inT ? theirs[k] : undefined, conf, preferTheirs);
+      if(r !== undefined) out[k] = r;
+    });
+    return out;
+  }
+  if(conf) conf.push(1);
+  return preferTheirs ? theirs : mine;
+}
+function cmMergeIdArrays(base, mine, theirs, conf, preferTheirs){
+  const id = x => String(x.id);
+  const B = new Map(base.map(x => [id(x), x])), M = new Map(mine.map(x => [id(x), x])), T = new Map(theirs.map(x => [id(x), x]));
+  const take = k => {
+    const b = B.get(k), m = M.get(k), t = T.get(k);
+    if(b && !m){ if(t && !cmJeq(t, b)) return t; return null; }   // נמחק כאן ולא השתנה שם → נמחק
+    if(b && !t){ if(m && !cmJeq(m, b)) return m; return null; }   // נמחק שם ולא השתנה כאן → נמחק
+    if(m && t) return cmMerge3(b, m, t, conf, preferTheirs);
+    return m || t;
+  };
+  /* הסדר: לפי הסדר כאן; רשומה שנוספה במכשיר האחר נכנסת ליד השכנה שלה שם */
+  const out = [], pos = new Map();
+  mine.forEach(x => { const r = take(id(x)); if(r){ pos.set(id(x), out.length); out.push(r); } });
+  theirs.forEach((x, i) => {
+    const k = id(x); if(M.has(k) || pos.has(k)) return;
+    const r = take(k); if(!r) return;
+    let at = 0;
+    for(let j = i - 1; j >= 0; j--){ const pk = id(theirs[j]); if(pos.has(pk)){ at = pos.get(pk) + 1; break; } }
+    out.splice(at, 0, r);
+    pos.clear(); out.forEach((o, n) => pos.set(id(o), n));
+  });
+  return out;
+}
+/* מעדכן אובייקט קיים בזיכרון כך שיהיה זהה ל-src, ושומר על אותם אובייקטים (כרטסת פתוחה ממשיכה לעבוד על הרשומה) */
+function cmPatchInPlace(target, src){
+  if(Array.isArray(target) && Array.isArray(src)){
+    let out;
+    if(cmIsIdArr(src) && target.every(cmIsObj)){
+      const byId = new Map(target.filter(x => x && x.id !== undefined).map(x => [String(x.id), x]));
+      out = src.map(s => { const t = byId.get(String(s.id)); return t ? cmPatchInPlace(t, s) : s; });
+    }else out = src.map((s, i) => i < target.length ? cmPatchInPlace(target[i], s) : s);
+    target.length = 0; out.forEach(x => target.push(x));
+    return target;
+  }
+  if(cmIsObj(target) && cmIsObj(src)){
+    Object.keys(target).forEach(k => { if(!(k in src)) delete target[k]; });
+    Object.keys(src).forEach(k => { target[k] = cmPatchInPlace(target[k], src[k]); });
+    return target;
+  }
+  return src;
+}
+/* איך כל מסמך בענן בנוי מתוך הנתונים שבזיכרון – בדיוק כמו בפונקציות השמירה */
+const CM_COMPOSITE = {
+  "staff-data": { installments: "installments", bank: "bank", installmentMeta: "installmentMeta", roleCatalog: "roleCatalog" },
+  "keys-data": { inventory: "keysInventory", log: "keysLog", holders: "keysHolders", masters: "masterKeys", importDone: "keysImportDone", codeMastersDone: "codeMasterKeysDone" },
+  "food-data": { priceList: "foodPriceList", orders: "foodOrders" }
+};
+const CM_SKIP = /^(uiPrefs-data|mosheView-data|acctView-data|supply.*)$/;   // העדפות תצוגה, מסמכי תצוגה, ורכש ואספקה (שיש לו מיזוג משלו)
+function cmShape(key){
+  if(CM_SKIP.test(key) || typeof data === "undefined") return null;
+  if(/^loginLog/.test(key)) return key === loginLogKey() ? { get: () => data.loginLog || [], set: v => { data.loginLog = cmPatchInPlace(data.loginLog, v); } } : null;
+  const comp = CM_COMPOSITE[key];
+  if(comp){
+    return {
+      get: () => {
+        const o = {}; Object.keys(comp).forEach(f => { o[f] = data[comp[f]]; });
+        if(key === "staff-data"){ o.installmentMeta = o.installmentMeta || []; o.roleCatalog = o.roleCatalog || []; }
+        return o;
+      },
+      set: v => { Object.keys(comp).forEach(f => { if(v && f in v) data[comp[f]] = cmPatchInPlace(data[comp[f]], v[f]); }); }
+    };
+  }
+  const m = /^(.+)-data$/.exec(key);
+  if(!m || !(m[1] in data)) return null;
+  if(m[1] === "myTasks" && typeof mtBlocked !== "undefined" && mtBlocked) return null;
+  return { get: () => data[m[1]], set: v => { data[m[1]] = cmPatchInPlace(data[m[1]], v); } };
+}
+function cmParse(s){ if(s === null || s === undefined) return null; try{ return JSON.parse(s); }catch(e){ return undefined; } }
+/* יומן כניסות: איחוד לפי זמן (כל מכשיר מוסיף שורה משלו) */
+function cmMergeLog(a, b){
+  const seen = new Set(), out = [];
+  [].concat(a || [], b || []).forEach(x => { const k = x && (x.time + "|" + x.role); if(!x || seen.has(k)) return; seen.add(k); out.push(x); });
+  return out.sort((x, y) => String(y.time).localeCompare(String(x.time))).slice(0, 50);
+}
+/* ממזג ומחזיר {merged, conflicts}. undefined אם אי אפשר למזג את המסמך הזה */
+function cmMergeDoc(key, baseStr, mineStr, theirsStr, preferTheirs){
+  const base = cmParse(baseStr), mine = cmParse(mineStr), theirs = cmParse(theirsStr);
+  if(base === undefined || mine === undefined || theirs === undefined || mine === null) return undefined;
+  if(/^loginLog/.test(key)) return { merged: cmMergeLog(mine, theirs), conflicts: 0 };
+  if(theirs === null) return undefined;   // המסמך נמחק בענן – לא ממזגים אוטומטית
+  const conf = [];
+  const merged = cmMerge3(base, mine, theirs, conf, !!preferTheirs);
+  return { merged, conflicts: conf.length };
+}
+/* מעדכן את הזיכרון לתוצאת המיזוג, בלי לאבד עריכה שנעשתה כאן ממש עכשיו (אחרי שהשמירה התחילה) */
+function cmApplyToMemory(key, savedStr, merged){
+  const sh = cmShape(key); if(!sh) return false;
+  let memNow; try{ memNow = JSON.parse(JSON.stringify(sh.get())); }catch(e){ return false; }
+  const saved = cmParse(savedStr);
+  const next = (saved === undefined || cmJeq(memNow, saved)) ? merged : cmMerge3(saved, memNow, merged, null, false);
+  if(cmJeq(memNow, next)) return true;
+  sh.set(JSON.parse(JSON.stringify(next)));
+  cmRerenderSoon();
+  return true;
+}
+/* מצייר מחדש את הטאב הפתוח (לא באמצע הקלדה) */
+let cmRerenderT = null;
+function cmRerenderSoon(){
+  clearTimeout(cmRerenderT);
+  cmRerenderT = setTimeout(() => {
+    const a = document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a && a.isContentEditable)){ cmRerenderSoon(); return; }
+    const sec = document.querySelector('section[id^="tab-"].active, [id^="tab-"].active');
+    const t = sec ? sec.id.replace("tab-", "") : "";
+    const R = { dashboard: () => renderDashboard(), tasks: () => { renderTasks(); try{ mtSync(); }catch(e){} }, equipment: () => renderEquipment(),
+      licensing: () => renderLic(), staff: () => renderStaff(), accountant: () => renderAccountantReport(), finance: () => renderFinance(),
+      keys: () => renderKeysTab(), files: () => renderFiles(), contacts: () => renderContacts(),
+      projects: () => { if(typeof renderProjects === "function") renderProjects(); } }[t];
+    if(R){ try{ withScrollPreserved(R); }catch(e){ console.warn("ציור מחדש אחרי עדכון ממכשיר אחר נכשל", e); } }
+  }, 250);
+}
+/* האם יש כאן שמירה שעוד לא יצאה / באמצע לאותו מסמך */
+const cmSaving = {};
+function cmQueueName(key){ return { "staff-data": "installments", "keys-data": "keys", "food-data": "food" }[key] || key.replace(/-data$/, ""); }
+function cmBusy(key){
+  if(cmSaving[key]) return true;
+  const q = cmQueueName(key);
+  try{ if(asJobs[q] || asRunning.has(q)) return true; }catch(e){}
+  return false;
+}
+
+/* ---------- עדכון חי מהענן ---------- */
+const cmLive = {}, cmMissed = {};
+function cmOnRemote(key, cloudStr){
+  if(!cloudReady || loadStatus[key] !== "ok" || !originalLoad.hasOwnProperty(key)) return;
+  if(cloudStr === originalLoad[key]) return;
+  if(cmBusy(key)){ cmMissed[key] = true; return; }   // השמירה שלנו תבדוק ותמזג בעצמה
+  const sh = cmShape(key); if(!sh) return;
+  let mineStr; try{ mineStr = JSON.stringify(sh.get()); }catch(e){ return; }
+  if(mineStr === cloudStr){ originalLoad[key] = cloudStr; return; }
+  const r = cmMergeDoc(key, originalLoad[key], mineStr, cloudStr, false);
+  if(!r) return;   // לא ניתן למזג – השמירה הבאה תטפל בזה (ותשאל אם צריך)
+  originalLoad[key] = cloudStr;
+  /* אם היו כאן שינויים שעוד לא נשמרו – הם נשארים בזיכרון, והשמירה שלהם (שכבר בדרך) תשמור אותם על גבי הגרסה החדשה */
+  sh.set(JSON.parse(JSON.stringify(r.merged)));
+  cmRerenderSoon();
+  cmHint();
+}
+let cmHintT = 0;
+function cmHint(){
+  if(Date.now() - cmHintT < 15000) return;   // לא להציף בהודעות
+  cmHintT = Date.now();
+  try{ showToast("התעדכן עם שינויים ממכשיר אחר"); }catch(e){}
+}
+async function cmRecheck(key){
+  if(!cmMissed[key]) return;
+  delete cmMissed[key];
+  try{
+    const doc = await db.collection(APP_COLLECTION).doc(key).get({ source: "server" });
+    cmOnRemote(key, doc.exists ? doc.data().value : null);
+  }catch(e){}
+}
+function cmLiveStart(){
+  Object.keys(originalLoad).forEach(key => {
+    if(cmLive[key] || loadStatus[key] !== "ok" || !cmShape(key)) return;
+    try{
+      cmLive[key] = db.collection(APP_COLLECTION).doc(key).onSnapshot(snap => {
+        if(snap.metadata.hasPendingWrites) return;   // השמירה של המכשיר הזה עצמו
+        cmOnRemote(key, snap.exists ? snap.data().value : null);
+      }, err => { console.warn("האזנה חיה נכשלה", key, err); delete cmLive[key]; });
+    }catch(e){ console.warn("האזנה חיה", key, e); }
+  });
+}
 
 const BACKUP_KEY_LABELS = {
   "tasks-data":"משימות", "procurement-data":"רכש ואספקה", "licensing-data":"רישוי ובטיחות",
@@ -21175,6 +21416,7 @@ async function initAppData(){
   switchTab(allowedTabs()[0]);
   try{ acxHandleDeepLink(); }catch(e){ console.error(e); }
   if(currentRole === "admin"){ autoBackupIfDue(); publishDerivedSoon(); }
+  setTimeout(() => { try{ cmLiveStart(); }catch(e){ console.warn(e); } }, 1500);   // עדכון חי ממכשירים אחרים
 }
 
 /* ======================================================================
@@ -21254,6 +21496,7 @@ function initLimitedApp(){
   }
   switchTab(ok[0]);
   if(ok.includes("accountant")){ try{ acxHandleDeepLink(); }catch(e){ console.error(e); } }
+  setTimeout(() => { try{ cmLiveStart(); }catch(e){ console.warn(e); } }, 1500);   // עדכון חי ממכשירים אחרים
 }
 
 /* ---------- גיבוי מקומי לקובץ (הורדה לדיסק, בלתי תלוי בענן) ---------- */
