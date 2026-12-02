@@ -922,6 +922,11 @@
   .sn-prev-tabs button.on{ background:var(--card); color:var(--ink); font-weight:700; box-shadow:0 1px 3px rgba(46,43,37,.18); }
   .sn-frame-wrap{ position:relative; width:100%; aspect-ratio:210/297; background:#e9e3d8; border-radius:12px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--line); }
   .sn-frame-wrap iframe{ position:absolute; top:0; right:0; width:794px; height:1123px; border:none; background:#fff; transform-origin:top right; }
+  .sn-num{ width:64px !important; text-align:center; }
+  .sn-what{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; background:var(--violet-bg, #eee7db); border-radius:999px; padding:4px 4px 4px 6px; }
+  .sn-what span{ font-size:12px; font-weight:700; color:var(--ink-soft); padding:0 6px; }
+  .sn-what button{ border:none; background:transparent; border-radius:999px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; color:var(--ink-soft); }
+  .sn-what button.on{ background:var(--card); color:var(--ink); font-weight:700; box-shadow:0 1px 3px rgba(46,43,37,.18); }
   .sn-foot{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 18px 16px; border-top:1px solid var(--line); }
   .sn-foot .btn{ display:inline-flex; align-items:center; gap:7px; } .sn-sp{ flex:1; }
   @media (max-width:820px){ .sn-grid{ grid-template-columns:minmax(0,1fr); } .sn-prev{ order:-1; } .sn-box{ max-height:96vh; } }
@@ -3070,21 +3075,24 @@ button.ct-tl:hover{background:#fbf7f0}
           <label>תוכן המודעה<textarea id="snBody" rows="4"></textarea></label>
           <label>מה צריך למסור <small>(שורה לכל פריט · ריק = בלי רשימה)</small><textarea id="snItems" rows="5"></textarea></label>
           <label>הנחיה מודגשת<input type="text" id="snNote"></label>
+          <label>למסור ל…<input type="text" id="snHand"></label>
           <div class="sn-row2">
-            <label>למסור ל…<input type="text" id="snHand"></label>
             <label>עד תאריך <small>(לא חובה)</small><input type="date" id="snDue"></label>
+            <label>עד שעה <small>(לא חובה)</small><input type="time" id="snDueTime"></label>
           </div>
           <label>הערה קטנה בתחתית<input type="text" id="snFoot"></label>
           <label>חתימה<input type="text" id="snSign"></label>
           <div class="sn-opts">
             <label class="sn-chk"><input type="checkbox" id="snSlips"> לצרף דף טפסים קטנים למילוי פרטי בנק</label>
             <label class="sn-per">טפסים בדף<select id="snPer"><option value="4">4 (רבע דף)</option><option value="2">2 (חצי דף)</option></select></label>
+            <label class="sn-per">כמה דפי טפסים<input type="number" id="snPages" min="1" max="50" step="1" inputmode="numeric" class="sn-num"></label>
           </div>
         </div>
         <div class="sn-prev"><div class="sn-prev-tabs" role="group" aria-label="תצוגה מקדימה"><button type="button" class="on" id="snPvA" onclick="snPv('a')">המודעה</button><button type="button" id="snPvB" onclick="snPv('b')">דף הטפסים</button></div>
           <div class="sn-frame-wrap" id="snFrameWrap"><iframe id="snFrame" title="תצוגה מקדימה" tabindex="-1"></iframe></div></div>
       </div>
       <div class="sn-foot">
+        <div class="sn-what" role="group" aria-label="מה להפיק"><span>מה להפיק:</span><button type="button" class="on" id="snWAll" onclick="snWhat('all')">הכול</button><button type="button" id="snWA" onclick="snWhat('a')">המודעה בלבד</button><button type="button" id="snWB" onclick="snWhat('b')">הטפסים בלבד</button></div>
         <button type="button" class="btn" onclick="snPrint()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>הדפסה / PDF</button>
         <button type="button" class="btn ghost" onclick="snWord()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="m8 13 1.5 5L12 14l2.5 4L16 13"/></svg>הורדת Word</button>
         <span class="sn-sp"></span>
@@ -3818,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261157; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261158; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -14971,10 +14979,12 @@ const SN_DEFAULT = {
   foot: "מי שכבר מסר פרטי בנק ולא חל בהם שינוי – אינו צריך למסור שוב.",
   sign: "נפתלי רוזנברג",
   slips: true,
-  per: "4"
+  per: "4",
+  pages: "1",
+  dueTime: ""
 };
 const SN_FIELDS = ["greet", "title", "sub", "body", "items", "note", "hand", "foot", "sign"];
-let snPage = "a", snTimer = null;
+let snPage = "a", snTimer = null, snWhatSel = "all";
 function snHebNum(n){
   const ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"], tens = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
   const hund = ["", "ק", "ר", "ש", "ת", "תק", "תר", "תש", "תת", "תתק"];
@@ -15003,19 +15013,45 @@ function snCfgFromForm(){
   c.due = (document.getElementById("snDue") || {}).value || "";
   c.slips = !!(document.getElementById("snSlips") || {}).checked;
   c.per = (document.getElementById("snPer") || {}).value || "4";
+  c.dueTime = (document.getElementById("snDueTime") || {}).value || "";
+  c.pages = String(snPagesNum((document.getElementById("snPages") || {}).value));
   return c;
 }
 function snFillForm(c){
   SN_FIELDS.forEach(f => { const el = document.getElementById("sn" + f[0].toUpperCase() + f.slice(1)); if(el) el.value = c[f] || ""; });
   document.getElementById("snSlips").checked = c.slips !== false;
   document.getElementById("snPer").value = String(c.per || "4");
+  document.getElementById("snDueTime").value = c.dueTime || "";
+  document.getElementById("snPages").value = String(snPagesNum(c.pages));
+}
+function snPagesNum(v){ const n = parseInt(v, 10); return isNaN(n) || n < 1 ? 1 : Math.min(n, 50); }
+/* מה להפיק בהדפסה וב-Word: הכול / המודעה בלבד / הטפסים בלבד */
+function snWhat(w){
+  snWhatSel = (w === "a" || w === "b") ? w : "all";
+  [["snWAll", "all"], ["snWA", "a"], ["snWB", "b"]].forEach(([id, v]) => { const el = document.getElementById(id); if(el) el.classList.toggle("on", snWhatSel === v); });
+  if(snWhatSel !== "all") snPv(snWhatSel);
+}
+function snOutCfg(){
+  const c = snCfgFromForm(), opt = {};
+  if(snWhatSel === "a") opt.only = "a";
+  else if(snWhatSel === "b"){ opt.only = "b"; c.slips = true; }
+  return { c, opt };
+}
+/* "עד יום ג׳, ט׳ בכסלו (…) בשעה 20:00" – full למודעה, short לטופס הקטן */
+function snDueText(c, due, E, short){
+  const t = c.dueTime ? `בשעה ${E(c.dueTime)}` : "";
+  if(due){
+    const d = short ? `${E(due.wd)}, ${E(due.heb)}` : `<b>${E(due.wd)}, ${E(due.heb)}</b> (${E(due.greg)})`;
+    return `עד ${d}${t ? (short ? " " + t : " <b>" + t + "</b>") : ""}`;
+  }
+  return t ? (short ? `עד השעה ${E(c.dueTime)}` : `עד השעה <b>${E(c.dueTime)}</b>`) : "";
 }
 function snOpen(){
   const saved = (data.uiPrefs && data.uiPrefs.staffNotice && typeof data.uiPrefs.staffNotice === "object") ? data.uiPrefs.staffNotice : null;
   snFillForm(Object.assign({}, SN_DEFAULT, saved || {}));
   document.getElementById("snDate").value = keyTodayIso();
   document.getElementById("snDue").value = "";
-  snPage = "a"; snPv("a", true);
+  snPage = "a"; snPv("a", true); snWhat("all");
   openModalOverlay("staffNoticeModal");
   setTimeout(snPreview, 30);
 }
@@ -15045,6 +15081,7 @@ function snPreview(){
   const fr = document.getElementById("snFrame"), wrap = document.getElementById("snFrameWrap");
   if(!fr || !wrap) return;
   const c = snCfgFromForm();
+  if(snWhatSel === "b") c.slips = true;   // "הטפסים בלבד" – מציגים את דף הטפסים גם אם התיבה לא מסומנת
   const b = document.getElementById("snPvB");
   if(b) b.style.display = c.slips ? "" : "none";
   if(!c.slips && snPage === "b") snPv("a", true);
@@ -15067,7 +15104,8 @@ function snDocHtml(c, opt){
   const items = String(c.items || "").split("\n").map(x => x.trim()).filter(Boolean);
   const paras = String(c.body || "").split("\n").map(x => x.trim()).filter(Boolean);
   const NAVY = "#1d3557", GOLD = "#c08a2b", CREAM = "#fbf6ec";
-  const handLine = c.hand ? `את הטופס ממלאים ומוסרים <b>${E(c.hand)}</b>${due ? ` עד <b>${E(due.wd)}, ${E(due.heb)}</b> (${E(due.greg)})` : ""}.` : (due ? `נא למסור עד <b>${E(due.wd)}, ${E(due.heb)}</b> (${E(due.greg)}).` : "");
+  const dueFull = snDueText(c, due, E, false), dueShort = snDueText(c, due, E, true);
+  const handLine = c.hand ? `את הטופס ממלאים ומוסרים <b>${E(c.hand)}</b>${dueFull ? " " + dueFull : ""}.` : (dueFull ? `נא למסור ${dueFull}.` : "");
   // רשימת "מה צריך למסור" בשני טורים
   let itemsHtml = "";
   if(items.length){
@@ -15112,10 +15150,10 @@ function snDocHtml(c, opt){
         <tr>${th("שם הבנק")}${ln}</tr>
         <tr>${th("מס׳ בנק")}<td class="dg"${W("vertical-align:bottom;")}><table dir="rtl" cellspacing="0" cellpadding="0"><tr><td>${box(2)}</td><td class="lbl2"${W("padding:0 8pt;color:#1d3557;font-weight:bold;font-size:11pt;vertical-align:bottom;white-space:nowrap;")}>מס׳ סניף</td><td>${box(3)}</td></tr></table></td></tr>
         <tr>${th("מס׳ חשבון")}${ln}</tr>
-        <tr>${th("שם בעל החשבון")}<td class="ln"${W("border-bottom:1pt solid #59606e;vertical-align:bottom;")}><span class="hint">אם החשבון אינו על שמך</span></td></tr>
+        <tr>${th("שם בעל החשבון")}${ln}</tr>
         <tr>${th("חתימה")}${ln}</tr>
       </table>
-      ${c.hand || due ? `<div class="s-ft">${c.hand ? "למסור " + E(c.hand) : "למסור"}${due ? " עד " + E(due.heb) : ""}</div>` : ""}
+      ${c.hand || dueShort ? `<div class="s-ft">${c.hand ? "למסור " + E(c.hand) : "למסור"}${dueShort ? `<br><b class="s-due"${W("color:#1d3557;")}>${dueShort}</b>` : ""}</div>` : ""}
     </div>`;
   const slipTd = `<td class="slip"${W("width:50%;border:1pt dashed #9aa0ab;padding:6pt;vertical-align:top;height:" + (per === 2 ? "23.5cm" : "11.6cm") + ";")}>${slip}</td>`;
   const rowsB = [];
@@ -15125,7 +15163,8 @@ function snDocHtml(c, opt){
     <table class="slips per${per}" dir="rtl" width="100%" cellspacing="0" cellpadding="0">${rowsB.join("")}</table>
   </div>`;
   const showA = opt.only !== "b", showB = c.slips && opt.only !== "a";
-  const pages = [showA ? pageA : "", showB ? pageB : ""].filter(Boolean);
+  const nB = opt.preview ? 1 : snPagesNum(c.pages);   // בתצוגה המקדימה – דף אחד
+  const pages = [showA ? pageA : ""].concat(showB ? Array(nB).fill(pageB) : []).filter(Boolean);
   const brk = word ? `<br clear="all" style="page-break-before:always">` : "";
   const fontHead = word ? `"David","Frank Ruhl Libre",serif` : `"Frank Ruhl Libre","David",serif`;
   const fontBody = word ? `"Arial","Heebo",sans-serif` : `"Heebo","Arial",sans-serif`;
@@ -15171,7 +15210,8 @@ function snDocHtml(c, opt){
     .hint{ font-size:${word ? "8.5pt" : "10px"}; color:#9aa0ab; }
     .digits td{ width:${word ? "16pt" : "7mm"}; height:${word ? "18pt" : "8mm"}; border:1.2px solid #59606e; background:#fff; }
     .lbl2{ font-size:${word ? "11pt" : "13.5px"}; color:${NAVY}; font-weight:700; padding:0 ${word ? "8pt" : "4mm"}; white-space:nowrap; vertical-align:bottom; }
-    .s-ft{ margin-top:${word ? "8pt" : "6mm"}; text-align:center; font-size:${word ? "10pt" : "12px"}; color:#5b5f6b; background:${CREAM}; padding:${word ? "3pt" : "1.6mm"}; ${word ? "" : "border-radius:2mm;"} }
+    .s-due{ color:${NAVY}; font-size:${word ? "10.5pt" : "13px"}; white-space:nowrap; }
+    .s-ft{ line-height:1.5; margin-top:${word ? "8pt" : "6mm"}; text-align:center; font-size:${word ? "10pt" : "12px"}; color:#5b5f6b; background:${CREAM}; padding:${word ? "3pt" : "1.6mm"}; ${word ? "" : "border-radius:2mm;"} }
   `;
   const fonts = word ? "" : `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">`;
   const head = word
@@ -15181,10 +15221,10 @@ function snDocHtml(c, opt){
   return head + pages.join(brk) + tail;
 }
 function snPrint(){
-  const c = snCfgFromForm();
+  const { c, opt } = snOutCfg();
   const w = window.open("", "_blank");
   if(!w){ alert("הדפדפן חסם את פתיחת החלון. יש לאפשר חלונות קופצים לאתר הזה ולנסות שוב."); return; }
-  w.document.write(snDocHtml(c));
+  w.document.write(snDocHtml(c, opt));
   w.document.close();
   let done = false;
   const go = () => { if(done) return; done = true; try{ w.focus(); w.print(); }catch(e){} };
@@ -15192,13 +15232,14 @@ function snPrint(){
   setTimeout(go, 2500);
 }
 function snWord(){
-  const c = snCfgFromForm();
-  const html = snDocHtml(c, { word: true });
+  const { c, opt } = snOutCfg();
+  opt.word = true;
+  const html = snDocHtml(c, opt);
   const blob = new Blob(["﻿" + html], { type: "application/msword" });
   const a = document.createElement("a");
   const d = snDateInfo(c.date);
   a.href = URL.createObjectURL(blob);
-  a.download = (String(c.title || "מודעה").replace(/[\\/:*?"<>|]/g, "").trim() || "מודעה") + " - " + d.greg.replace(/\./g, "-") + ".doc";
+  a.download = (opt.only === "b" ? "טפסי פרטי בנק" : (String(c.title || "מודעה").replace(/[\\/:*?"<>|]/g, "").trim() || "מודעה")) + " - " + d.greg.replace(/\./g, "-") + ".doc";
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   showToast("קובץ Word ירד – אפשר לפתוח ולערוך בו כל דבר");
