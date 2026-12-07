@@ -52,6 +52,7 @@ button,input,textarea{font-family:inherit}
 .sub{font-size:12px;color:#1f7a5c}
 .note{background:#fff0d4;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#6b4a00}
 .chg{background:#eef3fb;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#2c4a73}
+.upd{display:flex;gap:6px;align-items:center;background:#e8b04a;color:#201e1d;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
 .prev{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
 .bank{font-size:12.5px;color:#645c50}
 .dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -162,6 +163,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       '<div class="eh"><div class="row"><div class="av">' + esc(w.ini || "") + '</div><div><div class="nm">' + esc(w.name) + '</div>' + (w.roles ? '<span class="chip">' + esc(w.roles) + '</span>' : '') + '</div></div>' +
       '<div class="tot"><small>לתשלום</small><b>' + money(w.total) + '</b></div></div>' +
       '<div class="lines"><div class="lh">על מה התשלום</div>' + (w.lines || []).map(lineHtml).join("") + '</div>';
+    if (w.upd) h += '<div class="upd">' + ic("info", 16) + '<span>' + esc(w.upd) + '</span></div>';
     if (w.frozen) h += '<div class="chg">' + esc(w.frozen) + '</div>';
     if (w.changes && w.changes.length) h += '<div class="chg"><b>מה השתנה' + (w.prevTxt ? " מהפעימה הקודמת (" + esc(w.prevTxt) + ")" : "") + ':</b> ' + w.changes.map(esc).join(" · ") + '</div>';
     if (w.note) h += '<div class="note"><b>הערת ' + esc(D.fromFirst || "נפתלי") + ':</b> ' + esc(w.note) + '</div>';
@@ -195,7 +197,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       var d = decOf(w).d, s = DST[d] || ["טרם נבדק", "#e9e2d6", "#4a443d"];
       h += '<div class="srow" style="background:' + bgs[i % 5] + '"><div class="t"><b style="font-size:15px">' + esc(w.name) + '</b><b style="font-size:15px">' + money(w.total) + '</b></div>' +
         '<div class="t"><span style="font-size:12.5px;font-weight:600;color:#245aa8">' + esc(w.roles || "") + '</span><span class="st" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></div>' +
-        '<div style="font-size:12.5px;color:#4a443d;line-height:1.45">' + esc(whatOf(w)) + '</div></div>';
+        '<div style="font-size:12.5px;color:#4a443d;line-height:1.45">' + esc(whatOf(w)) + '</div>' + (w.upd ? '<div style="font-size:12px;font-weight:700;color:#8a5200">' + esc(w.upd) + '</div>' : '') + '</div>';
     });
     h += '<div style="display:flex;flex-direction:column;gap:6px;border-top:2px solid #2b2723;padding-top:10px">' +
       '<div class="tline"><span>משכורות ותפקידים</span><b>' + money(kind.role) + '</b></div>' +
@@ -220,6 +222,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     } else {
       h += '<div class="card"><div class="info"><span style="color:#2f74d0;flex:0 0 auto">' + ic("info", 20) + '</span><div>עבור על כל עובד וסמן <b>מאשר</b>, <b>שאלה</b> או <b>לא מאשר</b>. אפשר להציע סכום אחר: ההצעה מגיעה ל' + esc(D.fromFirst || "נפתלי") + ', והסכומים שבפעימה לא משתנים.' +
         '<div class="mut" style="margin-top:4px">כל סימון נשמר מיד – אפשר לסגור ולהמשיך אחר כך. הקישור בתוקף עד ' + esc(dateTxt(D.expiresAt)) + '.</div></div></div></div>';
+      if (W().some(function(w){ return w.upd && !decOf(w).d; })) h += '<div class="card" style="background:#fff0d4"><div class="info" style="color:#6b4a00">' + ic("info", 20) + '<div><b>הקישור עודכן:</b> יש עובדים חדשים או סכומים מעודכנים שמחכים לסימון שלך. מה שסימנת קודם נשמר.</div></div></div>';
       if (firstPaint && c.n > 0 && c.n < n) h += '<div class="card" style="background:#e1ecfb"><div class="info" style="color:#1d4f9a"><b>ממשיכים מאיפה שעצרת:</b>&nbsp;' + c.n + ' מתוך ' + n + ' נבדקו</div></div>';
     }
     h += '<div class="tabs" role="tablist"><button type="button" role="tab" data-a="tab" data-v="emp" class="' + (TAB === "emp" ? "on" : "") + '" aria-selected="' + (TAB === "emp") + '">אישור לפי עובד</button><button type="button" role="tab" data-a="tab" data-v="sum" class="' + (TAB === "sum" ? "on" : "") + '" aria-selected="' + (TAB === "sum") + '">סיכום מקבלים</button></div>';
@@ -368,11 +371,22 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       if (el.getAttribute("data-a") === "note") cur.note = el.value.trim().slice(0, 1500); else cur.sug = el.value === "" || isNaN(Number(el.value)) ? null : Math.round(Number(el.value) * 100) / 100;
       DEC[k] = cur; upd["dec." + k] = cur;
     });
-    ref.update(upd).then(function(){
+    ref.get().then(function(sn){
+      var cur = sn.exists ? (sn.data() || {}) : {};
+      if ((cur.updatedAt || 0) !== (D.updatedAt || 0) || cur.status !== "open") {
+        D = cur; DEC = cur.dec || {};
+        if (cur.status === "cancelled") { LOCKED = true; WHY = "cancelled"; }
+        unmodal(); firstPaint = false; render(); window.scrollTo(0, 0);
+        toast(cur.status === "cancelled" ? "הקישור בוטל" : D.fromFirst ? D.fromFirst + " עדכן את הקישור בינתיים (נוספו או עודכנו עובדים). עבור עליהם ושלח שוב." : "הקישור עודכן בינתיים – עבור על העובדים ושלח שוב.", true);
+        throw "__updated";
+      }
+      return ref.update(upd);
+    }).then(function(){
       D.status = "submitted"; D.submittedAt = upd.submittedAt; D.approver = upd.approver;
       LOCKED = true; WHY = "submitted"; unmodal(); render(); window.scrollTo(0, 0);
       toast("האישור נשלח – תודה!");
     }).catch(function(e){
+      if (e === "__updated") return;
       console.error(e); unmodal();
       toast("השליחה לא הצליחה. ייתכן שתוקף הקישור הסתיים – בדוק אינטרנט ונסה שוב.", true);
     });

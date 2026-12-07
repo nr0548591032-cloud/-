@@ -19,7 +19,7 @@
   var money = function(n){ try { return fmtMoney(n); } catch (e) { return "₪" + (Math.round((n || 0) * 100) / 100).toLocaleString("he-IL"); } };   // eslint-disable-line no-undef
   var r2 = function(n){ return Math.round((Number(n) || 0) * 100) / 100; };
   var COL = "mgrApprovals";
-  var OK = false, LINKS = [], loadedAt = 0, CUR = -1, VIEW = "", R2FROM = null, unsub = null, busy = false;
+  var OK = false, LINKS = [], loadedAt = 0, CUR = -1, VIEW = "", R2FROM = null, unsub = null, busy = false, SUPP = null, SUPP_TAGS = {};
   var DAY = 864e5;
 
   function rnd(n){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", s = "", b = new Uint8Array(n); crypto.getRandomValues(b); for (var i = 0; i < n; i++) s += a[b[i] % a.length]; return s; }
@@ -142,6 +142,67 @@
     return hello() + "\n\nעברתי על מה שסימנת ב" + l.label + ". מצורף סבב שני " + (l.workers.length === 1 ? "רק עם *העובד שנשאר פתוח*, עם התשובה שלי" : "רק עם *" + l.workers.length + " העובדים שנשארו פתוחים*, עם התשובות שלי") + ".\n\n" +
       "🔗 " + urlOf(l._id) + "\n\nהקישור בתוקף עד " + dateTxt(l.expiresAt) + ".\n\nתודה רבה,\nנפתלי";
   }
+  function msgSupp(l){
+    return hello() + "\n\nמאז שאישרת את " + l.label + (l.workers.length === 1 ? " נוסף או עודכן *עובד אחד*" : " נוספו או עודכנו *" + l.workers.length + " עובדים*") + ". מצורף קישור קצר רק " + (l.workers.length === 1 ? "איתו" : "איתם") + ".\n\n" +
+      "🔗 " + urlOf(l._id) + "\n\nהקישור בתוקף עד " + dateTxt(l.expiresAt) + ".\n\nתודה רבה,\nנפתלי";
+  }
+  function msgUpdated(l, n){
+    return hello() + "\nעדכנתי את הקישור ל" + l.label + ": " + (n === 1 ? "נוסף או עודכן *עובד אחד*" : "נוספו או עודכנו *" + n + " עובדים*") + ". מה שכבר סימנת נשמר, ואפשר להמשיך באותו קישור:\n🔗 " + urlOf(l._id) + "\n\nהקישור בתוקף עד " + dateTxt(l.expiresAt) + ".";
+  }
+
+  /* ---------- מה השתנה בפעימה מאז שהקישור נשלח ---------- */
+  function linkOpts(l){ var o = Object.assign({ detail: true, one: true, notes: true, cmp: true }, (l && l.opts) || (P().opts || {})); o.bank = l && l.opts ? !!l.opts.bank : !!(l && l.hasBank); return o; }
+  function totalNow(r){ try { return r2(computeStaffTotal(r)); } catch (e) { return null; } }   // eslint-disable-line no-undef
+  function diffOf(l){
+    /* לכל עובד – העותק האחרון שנשלח עליו בכל הקישורים של הפעימה (קישור ראשון, סבב שני, השלמה) */
+    var R = rows(l.inst), key = function(w){ return w.id + "|" + String(w.name || "").trim(); }, snap = {};
+    LINKS.filter(function(x){ return x.inst === l.inst && x.status !== "cancelled" && belongs(x, l.inst); })
+      .sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); })
+      .forEach(function(x){ (x.workers || []).forEach(function(w){ snap[key(w)] = w; }); });
+    var d = { added: [], changed: [], removed: [] };
+    R.forEach(function(r){
+      var w = snap[key(r)];
+      if (!w) { d.added.push(r); return; }
+      var t = totalNow(r); if (t !== null && Math.abs(t - w.total) > 0.005) d.changed.push({ r: r, w: w, from: w.total, to: t });
+    });
+    (l.workers || []).forEach(function(w){ if (!R.some(function(r){ return key(r) === key(w); })) d.removed.push(w); });
+    d.n = d.added.length + d.changed.length;
+    return d;
+  }
+  function suppIds(l){ var d = diffOf(l); SUPP_TAGS = {}; d.added.forEach(function(r){ SUPP_TAGS[r.id] = "חדש – לא היה בקישור הקודם"; }); d.changed.forEach(function(c){ SUPP_TAGS[c.r.id] = "הסכום עודכן מ-" + money(c.from) + " ל-" + money(c.to); }); return d.added.map(function(r){ return r.id; }).concat(d.changed.map(function(c){ return c.r.id; })); }
+
+  /* עדכון קישור פתוח: עובדים חדשים וסכומים מעודכנים נכנסים, מה שהמנהל כבר סימן נשמר.
+     עובד שהסכום שלו השתנה חוזר ל"טרם נבדק" (הסימון הקודם שלו נמחק) – כדי שהמנהל יאשר את הסכום החדש. */
+  async function refreshLink(l){
+    if (busy) return;
+    var d = diffOf(l); if (!d.n && !d.removed.length) { toast("אין שינויים לעדכן"); return; }
+    busy = true; render();
+    try {
+      var keep = (l.workers || []).map(function(w){ return w.id; });
+      var only = (l.round > 1 || l.supp) ? keep.concat(d.added.map(function(r){ return r.id; }), d.changed.map(function(c){ return c.r.id; })) : null;
+      var nw = build(l.inst, linkOpts(l), only, null, null);
+      var tags = {}; d.added.forEach(function(r){ tags[r.id] = "חדש – נוסף אחרי השליחה"; }); d.changed.forEach(function(c){ tags[c.r.id] = "הסכום עודכן מ-" + money(c.from) + " ל-" + money(c.to); });
+      nw.forEach(function(w){
+        var old = (l.workers || []).find(function(x){ return x.id === w.id; });
+        if (old) { if (old.prev) w.prev = old.prev; if (old.reply) w.reply = old.reply; if (old.upd && !tags[w.id]) w.upd = old.upd; }
+        if (tags[w.id]) w.upd = tags[w.id];
+      });
+      var upd = { workers: nw, count: nw.length, total: r2(nw.reduce(function(s, w){ return s + w.total; }, 0)), updatedAt: Date.now(), opts: linkOpts(l) };
+      /* מחיקה שדה-שדה (לא דריסה של כל ההחלטות) – כדי לא לאבד סימון שהמנהל עושה ממש עכשיו */
+      d.changed.forEach(function(c){ upd["dec.w" + c.r.id] = firebase.firestore.FieldValue.delete(); });   // eslint-disable-line no-undef
+      d.removed.forEach(function(w){ upd["dec.w" + w.id] = firebase.firestore.FieldValue.delete(); });     // eslint-disable-line no-undef
+      await DB().collection(COL).doc(l._id).update(upd);
+      l.workers = nw; l.count = upd.count; l.total = upd.total; l.updatedAt = upd.updatedAt; l.opts = upd.opts;
+      if (l.dec) { d.changed.forEach(function(c){ delete l.dec["w" + c.r.id]; }); d.removed.forEach(function(w){ delete l.dec["w" + w.id]; }); }
+      l._lastUpd = d.n;
+      busy = false; render(); refreshUi();
+      toast("הקישור עודכן – מה שהמנהל כבר סימן נשמר");
+    } catch (e) {
+      console.error(e); busy = false; render();
+      if (window.shNote) window.shNote("לא הצלחתי לעדכן את הקישור: " + (e.message || e) + "\nשום נתון לא השתנה."); else toast("העדכון לא הצליח – נסה שוב", 5000);
+    }
+  }
+
   function msgNudge(l){
     var c = cnt(l), left = c.all - c.n;
     return hello() + "\n" + (c.n ? "תזכורת: נשארו עוד *" + left + (left === 1 ? " עובד" : " עובדים") + "* לאישור ב" + l.label + ". אפשר להמשיך מאיפה שעצרת בקישור:"
@@ -164,7 +225,8 @@
   async function create(how){
     if (busy) return;
     var idx = CUR, o = readOpts(), only = null, prev = null, replies = null;
-    if (R2FROM) {
+    if (SUPP) { o = linkOpts(SUPP); only = suppIds(SUPP); }
+    else if (R2FROM) {
       prev = R2FROM;
       only = (prev.workers || []).filter(function(w){ var d = decOf(prev, w).d; return d === "q" || d === "no"; }).map(function(w){ return w.id; });
       replies = {}; document.querySelectorAll("#mlBox [data-reply]").forEach(function(t){ replies[Number(t.getAttribute("data-reply"))] = t.value; });
@@ -179,20 +241,21 @@
       var doc = { kind: "pay", v: 1, inst: idx, instNoTxt: "פעימה " + (idx + 1), label: label(idx), title: "אישור תשלומי צוות ותורנים",
         from: "נפתלי רוזנברג", fromFirst: "נפתלי", mgrName: P().name || "", createdAt: now, expiresAt: now + days * DAY, status: "open",
         round: prev ? (prev.round || 1) + 1 : 1, parent: prev ? prev._id : "", workers: workers, count: workers.length,
-        total: r2(workers.reduce(function(s, w){ return s + w.total; }, 0)), hasBank: !!o.bank, dec: {} };
+        total: r2(workers.reduce(function(s, w){ return s + w.total; }, 0)), hasBank: !!o.bank, opts: { detail: !!o.detail, one: !!o.one, notes: !!o.notes, cmp: !!o.cmp, bank: !!o.bank }, dec: {} };
+      if (SUPP) { doc.supp = true; doc.parent = SUPP._id; doc.round = (SUPP.round || 1) + 1; workers.forEach(function(w){ var t = SUPP_TAGS[w.id]; if (t) w.upd = t; }); }
       /* קישור פתוח קודם לאותה פעימה – מבוטל, כדי שלא יהיו שני קישורים פעילים */
       var olds = LINKS.filter(function(l){ return l.inst === idx && l.status === "open" && belongs(l, idx); });
       for (var i = 0; i < olds.length; i++) { await DB().collection(COL).doc(olds[i]._id).update({ status: "cancelled", cancelledAt: now }); olds[i].status = "cancelled"; }
       await DB().collection(COL).doc(id).set(doc);
       doc._id = id; LINKS.push(doc);
-      R2FROM = null; VIEW = "";
-      var text = doc.round > 1 ? msgRound2(doc) : msgMain(doc);
+      R2FROM = null; VIEW = ""; SUPP = null; SUPP_TAGS = {};
+      var text = doc.supp ? msgSupp(doc) : doc.round > 1 ? msgRound2(doc) : msgMain(doc);
       if (how === "wa") go(win, waUrl(text));
       else if (how === "gmail") go(win, gmailUrl(doc, text));
       else copy(urlOf(id), true);
       busy = false; render(); watch(); refreshUi();
     } catch (e) {
-      console.error(e); busy = false; if (win) { try { win.close(); } catch (x) {} }
+      console.error(e); busy = false; SUPP = null; SUPP_TAGS = {}; if (win) { try { win.close(); } catch (x) {} }
       render();
       if (window.shNote) window.shNote("לא הצלחתי ליצור את הקישור: " + (e.message || e) + "\nשום נתון לא השתנה."); else toast("לא הצלחתי ליצור את הקישור – נסה שוב", 5000);
     }
@@ -231,6 +294,9 @@
     if (a === "meeting") { close(); try { if (activeInstallment !== l.inst) { toast("ישיבת האישור נפתחת לפעימה הפעילה – עבור ל" + l.label); return; } mrOpen(); } catch (e) {} return; }   // eslint-disable-line no-undef
     if (a === "card") { var id = Number(el.getAttribute("data-id")); close(); try { var ov = document.getElementById("mrOverlay"); if (ov && ov.style.display === "flex") mrToCard(id); else scDrawerOpen(id); } catch (e) {} return; }   // eslint-disable-line no-undef
     if (a === "reload") { load(); return; }
+    if (a === "refresh") { refreshLink(l); return; }
+    if (a === "notifyupd") { openOutLinkSafe(waUrl(msgUpdated(l, l._lastUpd || 1))); return; }
+    if (a === "supp") { SUPP = l; create(el.getAttribute("data-how") || "wa"); return; }
   }
   function openOutLinkSafe(u){ try { openOutLink(u); } catch (e) { window.open(u, "_blank"); } }   // eslint-disable-line no-undef
 
@@ -275,7 +341,7 @@
   function close(){
     var m = document.getElementById("mlModal"); if (m) m.style.display = "none";
     if (unsub) { try { unsub(); } catch (e) {} unsub = null; }
-    VIEW = ""; R2FROM = null; CUR = -1;
+    VIEW = ""; R2FROM = null; CUR = -1; SUPP = null; SUPP_TAGS = {};
     try { if (!document.getElementById("mrOverlay") || document.getElementById("mrOverlay").style.display !== "flex") document.body.style.overflow = ""; } catch (e) {}
   }
   window.mlOpen = function(idx){
@@ -350,7 +416,20 @@
   }
 
   function statusHtml(l){
-    var c = cnt(l), ex = expired(l), sub = l.status === "submitted", h = "";
+    var c = cnt(l), ex = expired(l), sub = l.status === "submitted", h = "", df = diffOf(l);
+    if (df.n || (!sub && df.removed.length)) {
+      var parts = []; if (df.added.length) parts.push("נוספו " + df.added.length + " (" + df.added.map(function(r){ return String(r.name || "").trim(); }).join(", ") + ")");
+      if (df.changed.length) parts.push("השתנה הסכום ל-" + df.changed.length + " (" + df.changed.map(function(x){ return String(x.r.name || "").trim(); }).join(", ") + ")");
+      if (!sub && df.removed.length) parts.push("הוסרו " + df.removed.length);
+      h += '<div class="ml-sec ml-upd"><div class="ml-t">יש שינויים בפעימה מאז השליחה</div><div class="ml-s" style="color:#6b4a00">' + esc(parts.join(" · ")) + '</div>';
+      if (!sub) h += '<div class="ml-s">העדכון מכניס אותם לאותו קישור. מה שהמנהל כבר סימן נשמר; עובד שהסכום שלו השתנה יחזור ל"טרם נבדק".</div>' +
+        '<div class="ml-btns"><button type="button" class="ml-b gold" data-ml="refresh" data-id="' + esc(l._id) + '">' + ic("redo") + 'עדכון הקישור</button></div>';
+      else if (df.n) h += '<div class="ml-s">המנהל כבר אישר, אז הם יישלחו בקישור השלמה קצר רק איתם. ההחלטות ייכנסו לישיבת האישור כרגיל.</div>' +
+        '<div class="ml-btns three"><button type="button" class="ml-b green" data-ml="supp" data-how="wa" data-id="' + esc(l._id) + '">' + ic("wa") + 'השלמה בוואטסאפ</button><button type="button" class="ml-b dark" data-ml="supp" data-how="gmail" data-id="' + esc(l._id) + '">' + ic("mail") + 'Gmail</button><button type="button" class="ml-b" data-ml="supp" data-how="copy" data-id="' + esc(l._id) + '">' + ic("copy") + 'העתקת קישור</button></div>';
+      h += '</div>';
+    } else if (!sub && l._lastUpd) {
+      h += '<div class="ml-sec ml-upd"><div class="ml-done">✓ הקישור עודכן. מה שהמנהל כבר סימן נשמר.</div><div class="ml-btns"><button type="button" class="ml-b green" data-ml="notifyupd" data-id="' + esc(l._id) + '">' + ic("wa") + 'הודעה למנהל על העדכון</button></div></div>';
+    }
     var chip = sub ? '<span class="ml-chip ok">האישור התקבל</span>' : ex ? '<span class="ml-chip no">פג תוקף</span>' : c.n ? '<span class="ml-chip q">המנהל באמצע · ' + c.n + '/' + c.all + '</span>' : l.firstSeenAt ? '<span class="ml-chip">נפתח</span>' : '<span class="ml-chip">נשלח</span>';
     var step = function(on, t, s){ return '<div class="ml-st' + (on ? " on" : "") + '"><i></i><b>' + t + '</b><span>' + esc(s || "") + '</span></div>'; };
     h += '<div class="ml-sec"><div class="ml-rh"><div class="ml-t">מצב הקישור' + (l.round > 1 ? " · סבב " + l.round : "") + '</div>' + chip + '</div>' +
@@ -401,7 +480,7 @@
   window.mlBtnHtml = function(idx, cls){
     if (!isAdmin()) return "";
     var l = latest(idx), t = "שליחה לאישור בקישור";
-    if (l) { var c = cnt(l); t = l.status === "submitted" ? "המנהל אישר בקישור ✓" : expired(l) ? "קישור למנהל · פג תוקף" : c.n ? "קישור למנהל · " + c.n + "/" + c.all + " סומנו" : l.firstSeenAt ? "קישור למנהל · נפתח" : "קישור למנהל · נשלח"; }
+    if (l) { var c = cnt(l), dn = diffOf(l).n; t = l.status === "submitted" ? "המנהל אישר בקישור ✓" : expired(l) ? "קישור למנהל · פג תוקף" : c.n ? "קישור למנהל · " + c.n + "/" + c.all + " סומנו" : l.firstSeenAt ? "קישור למנהל · נפתח" : "קישור למנהל · נשלח"; if (dn) t += " · יש " + dn + " לעדכון"; }
     return '<button type="button" class="' + (cls || "scc-btn soft") + '" onclick="mlOpen(' + Number(idx) + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC.link + '</svg> ' + esc(t) + '</button>';
   };
 
@@ -453,7 +532,7 @@
     '.ml-q{background:#fff;border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.5}' +
     '.ml-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ml-cmp div{background:#fff;border-radius:10px;padding:7px 10px}.ml-cmp small{display:block;font-size:11.5px;color:#645c50}.ml-cmp b{font-size:17px}.ml-cmp .sg{border:1.5px dashed #d97f17}.ml-cmp .sg b{color:#8a5200}' +
     '.ml-lnk{align-self:flex-start;background:none;border:0;color:#2f74d0;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 0;min-height:32px}' +
-    '.ml-r2{background:#f3ede2;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}' +
+    '.ml-upd{border:2px solid #e8b04a}.ml-r2{background:#f3ede2;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}' +
     '@media (max-width:560px){#mlModal{padding:0}#mlBox{border-radius:0;min-height:100%;padding:12px 10px}.ml-g3{grid-template-columns:1fr}.ml-btns.three{grid-template-columns:1fr}.ml-btns .ml-b{flex:1 1 100%}}';
   document.head.appendChild(st);
 
