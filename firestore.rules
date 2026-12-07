@@ -1,5 +1,5 @@
 rules_version = '2';
-// חוקי האבטחה של ניהול הבניין (נובמבר 2026). העתק של מה שמפורסם בקונסול של Firebase.
+// חוקי האבטחה של ניהול הבניין (עודכן דצמבר 2026 – קישור אישור למנהל). העתק של מה שמפורסם בקונסול של Firebase.
 // מנהל: הכל. משה ומנהל החשבונות: רק המסמכים שלהם. משתמשים שנוספו מתוך התוכנה: לפי appUsers/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -63,6 +63,23 @@ service cloud.firestore {
                     && request.resource.data.at is number
                     && (!("note" in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 1000))
                     && (!("photo" in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 900000));
+    }
+
+    // אישור המנהל בקישור (דצמבר 2026): מי שיש לו את הקוד המדויק קורא את עותק הפעימה האחת הזו. אין רשימה.
+    // מותר לו לעדכן רק את ההחלטות שלו, רק כשהקישור פתוח ובתוקף, ולשלוח את האישור פעם אחת. אחרי השליחה – נעול.
+    // שאר השדות (עובדים, סכומים, תוקף) – רק המנהל, בחוק שלמעלה.
+    match /mgrApprovals/{token} {
+      allow get: if true;
+      allow update: if resource.data.kind == "pay"
+                    && resource.data.status == "open"
+                    && request.time.toMillis() < resource.data.expiresAt
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dec", "seenAt", "firstSeenAt", "status", "submittedAt", "approver"])
+                    && request.resource.data.status in ["open", "submitted"]
+                    && request.resource.data.dec is map
+                    && request.resource.data.dec.size() <= 400
+                    && (!("approver" in request.resource.data) || (request.resource.data.approver is string && request.resource.data.approver.size() <= 80))
+                    && (request.resource.data.status == "open"
+                        || (request.resource.data.submittedAt is number && request.resource.data.approver is string && request.resource.data.approver.size() > 0));
     }
 
     // כל משתמש קורא רק את רשומת ההרשאות של עצמו. רק המנהל כותב (בחוק שלמעלה).

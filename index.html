@@ -3826,7 +3826,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261163; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261164; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -12236,7 +12236,9 @@ function renderStaffClose(){
   else if(unsent.length) act = `<button type="button" class="scc-btn" onclick="scSend()">${svgIcon("whatsapp", 16)} שליחה למנהל החשבונות · ${unsent.length === 1 ? "תשלום אחד" : unsent.length + " תשלומים"}</button>`;
   else if(approved.length) act = `<button type="button" class="scc-btn dark" onclick="scClose()">${svgIcon("lock", 16)} סגירת הפעימה</button>`;
   else act = `<div class="scc-sub">כדי להתחיל – משלימים את הפרטים החסרים בכרטיסי העובדים</div>`;
-  const acts = act.indexOf("<button") === 0 ? (mrMain ? mrBtn + act : act + mrBtn) : mrBtn;
+  /* אישור המנהל בקישור (mgrlinks.js) – כפתור ליד ישיבת האישור */
+  const mlBtn = typeof window.mlBtnHtml === "function" ? window.mlBtnHtml(idx, "scc-btn soft") : "";
+  const acts = act.indexOf("<button") === 0 ? (mrMain ? mrBtn + mlBtn + act : act + mrBtn + mlBtn) : mrBtn + mlBtn;
   box.innerHTML = `<div class="scc">${head}${body}<div class="scc-acts">${acts}</div>${act.indexOf("<button") === 0 ? "" : act}</div>`;
 }
 /* אחרי שליחה למנהל החשבונות – לעדכן את שלבי הסגירה */
@@ -14838,6 +14840,7 @@ function mrSummaryHtml(L, cnt, done){
   if(toApprove.length) h += `<button type="button" class="mr-ok blue" onclick="mrApprove()">סימון ${toApprove.length} כ"אושר לתשלום" · ${fmtMoney(sumOf(toApprove))}</button>`;
   else if(okL.length) h += `<div class="mr-done">כל המאושרים בישיבה כבר מסומנים "אושר לתשלום" ✓</div>`;
   if(pending) h += `<button type="button" class="mr-skip" onclick="mrGo(${L.findIndex(r => !mrRev(r))})">להמשיך לעובדים שנשארו (${pending})</button>`;
+  if(typeof window.mlBtnHtml === "function") h += window.mlBtnHtml(mrInst, "mr-skip");
   h += `<div class="mr-row"><button type="button" class="mr-skip" onclick="mrOpenFile()">הפקת קובץ התשלומים</button><button type="button" class="mr-skip" onclick="mrClose()">שמירה ויציאה</button></div>
     <div class="mr-fine">הסימונים וההערות נשמרים בענן – אפשר לעצור ולהמשיך גם ממכשיר אחר. <button type="button" class="mr-lnk" onclick="mrReset()">ניקוי סימוני הישיבה</button></div></div>`;
   return h;
@@ -30678,6 +30681,7 @@ return SPX;
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js?v=20261153"></script>
+<script src="mgrlinks.js?v=20261164"></script>
 <script src="projects.js?v=20261163"></script>
 <script src="waiting.js?v=20261151"></script>
 <script>
