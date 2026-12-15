@@ -24,7 +24,8 @@
 
   function rnd(n){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", s = "", b = new Uint8Array(n); crypto.getRandomValues(b); for (var i = 0; i < n; i++) s += a[b[i] % a.length]; return s; }
   function urlOf(id){ return location.origin + "/mgr.html#" + id; }
-  function rows(idx){ try { return scRowsOf(idx); } catch (e) { return []; } }   // eslint-disable-line no-undef
+  /* שורת "יתרה ששוחררה" היא חלק מסכום שהמנהל כבר ראה – לא עובד חדש */
+  function rows(idx){ try { return scRowsOf(idx).filter(function(r){ return !r.heldFrom; }); } catch (e) { return []; } }   // eslint-disable-line no-undef
   function label(idx){ var rg = ""; try { rg = instRangeLabel(idx); } catch (e) {} return "פעימה " + (idx + 1) + (rg ? " · " + rg : ""); }   // eslint-disable-line no-undef
   function P(){ try { var p = data.uiPrefs || (data.uiPrefs = {}); return Object.assign({ name: "", phone: "", email: "", days: 7, opts: { detail: true, one: true, notes: true, cmp: true, bank: false } }, p.mgrLink || {}); } catch (e) { return { opts: {} }; } }   // eslint-disable-line no-undef
   function setP(patch){ try { var p = data.uiPrefs || (data.uiPrefs = {}); p.mgrLink = Object.assign({}, P(), patch); saveUiPrefs(); } catch (e) { console.warn(e); } }   // eslint-disable-line no-undef
@@ -111,7 +112,7 @@
       else if (d.one.length) lines.push({ k: "one", t: "תשלומים חד-פעמיים", c: "", a: r2(d.one.reduce(function(s, p){ return s + p.amount; }, 0)), sub: [] });
       d.lines.filter(function(l){ return l.deduct > 0.005; }).forEach(function(l){ lines.push({ k: "ded", t: "ניכוי ימים חסרים", c: l.missing + " ימים ב" + l.role, a: -r2(l.deduct), sub: [] }); });
       var w = { id: r.id, name: String(r.name || "").trim(), ini: (function(){ try { return staffInitials(r.name); } catch (e) { return ""; } })(),   // eslint-disable-line no-undef
-        roles: payRoleList(r).map(function(x){ return String(x.role || "").trim(); }).filter(Boolean).join(" · "), total: r2(d.total), lines: lines };   // eslint-disable-line no-undef
+        roles: payRoleList(r).map(function(x){ return String(x.role || "").trim(); }).filter(Boolean).join(" · "), total: r2(staffFullTotal(r)), lines: lines };   // eslint-disable-line no-undef
       if (d.mismatch) w.frozen = "הסכום ננעל ברגע התשלום (" + money(d.total) + "). הפירוט לפי התעריפים של היום ולכן יכול להיות שונה.";
       if (o.cmp && idx > 0) {
         try {
@@ -152,7 +153,7 @@
 
   /* ---------- מה השתנה בפעימה מאז שהקישור נשלח ---------- */
   function linkOpts(l){ var o = Object.assign({ detail: true, one: true, notes: true, cmp: true }, (l && l.opts) || (P().opts || {})); o.bank = l && l.opts ? !!l.opts.bank : !!(l && l.hasBank); return o; }
-  function totalNow(r){ try { return r2(computeStaffTotal(r)); } catch (e) { return null; } }   // eslint-disable-line no-undef
+  function totalNow(r){ try { return r2(staffFullTotal(r)); } catch (e) { return null; } }   // eslint-disable-line no-undef
   function diffOf(l){
     /* לכל עובד – העותק האחרון שנשלח עליו בכל הקישורים של הפעימה (קישור ראשון, סבב שני, השלמה) */
     var R = rows(l.inst), key = function(w){ return w.id + "|" + String(w.name || "").trim(); }, snap = {};
@@ -173,10 +174,10 @@
 
   /* עדכון קישור פתוח: עובדים חדשים וסכומים מעודכנים נכנסים, מה שהמנהל כבר סימן נשמר.
      עובד שהסכום שלו השתנה חוזר ל"טרם נבדק" (הסימון הקודם שלו נמחק) – כדי שהמנהל יאשר את הסכום החדש. */
-  async function refreshLink(l){
+  async function refreshLink(l, quiet){
     if (busy) return;
-    var d = diffOf(l); if (!d.n && !d.removed.length) { toast("אין שינויים לעדכן"); return; }
-    busy = true; render();
+    var d = diffOf(l); if (!d.n && !d.removed.length) { if (!quiet) toast("אין שינויים לעדכן"); return; }
+    busy = true; if (!quiet) render();
     try {
       var keep = (l.workers || []).map(function(w){ return w.id; });
       var only = (l.round > 1 || l.supp) ? keep.concat(d.added.map(function(r){ return r.id; }), d.changed.map(function(c){ return c.r.id; })) : null;
@@ -196,12 +197,33 @@
       if (l.dec) { d.changed.forEach(function(c){ delete l.dec["w" + c.r.id]; }); d.removed.forEach(function(w){ delete l.dec["w" + w.id]; }); }
       l._lastUpd = d.n;
       busy = false; render(); refreshUi();
-      toast("הקישור עודכן – מה שהמנהל כבר סימן נשמר");
+      if (!quiet) toast("הקישור עודכן – מה שהמנהל כבר סימן נשמר");
     } catch (e) {
       console.error(e); busy = false; render();
+      if (quiet) return;
       if (window.shNote) window.shNote("לא הצלחתי לעדכן את הקישור: " + (e.message || e) + "\nשום נתון לא השתנה."); else toast("העדכון לא הצליח – נסה שוב", 5000);
     }
   }
+
+  /* ---------- עדכון חי: שינוי בפעימה וסימוני המשגיח נכנסים לבד לקישור הפתוח (נקרא מ-mashlinks.js אחרי שמירה) ---------- */
+  function canon(x){ if (Array.isArray(x)) return "[" + x.map(canon).join(",") + "]"; if (x && typeof x === "object") return "{" + Object.keys(x).sort().map(function(k){ return k + ":" + canon(x[k]); }).join(",") + "}"; return JSON.stringify(x === undefined ? null : x); }
+  window.mlAutoSync = async function(){
+    if (!isAdmin() || !OK || busy || !DB()) return;
+    var n = (data.installments || []).length;                                                     // eslint-disable-line no-undef
+    for (var i = 0; i < n; i++) {
+      var l = latest(i); if (!l || l.status !== "open" || expired(l)) continue;
+      /* מצב עדכני מהענן לפני שמשווים – אולי המנהל בדיוק שלח */
+      var d = diffOf(l), m = window.mhForMgr ? window.mhForMgr(i) : null, mch = m && canon(m) !== canon(l.mash || {});
+      if (!d.n && !d.removed.length && !mch) continue;
+      var s = await DB().collection(COL).doc(l._id).get({ source: "server" }); if (!s.exists) continue;
+      var v = s.data() || {}; Object.keys(v).forEach(function(k){ l[k] = v[k]; });
+      if (l.status !== "open") { if (apply(l)) { try { renderStaff(); } catch (e) {} } refreshUi(); continue; }   // eslint-disable-line no-undef
+      if (mch) { await DB().collection(COL).doc(l._id).update({ mash: m }); l.mash = m; }
+      d = diffOf(l);
+      /* הסרה של יותר מחצי מהעובדים בבת אחת לא נשלחת לבד – רק בלחיצה על "עדכון הקישור" */
+      if ((d.n || d.removed.length) && d.removed.length * 2 <= (l.workers || []).length) await refreshLink(l, true);
+    }
+  };
 
   function msgNudge(l){
     var c = cnt(l), left = c.all - c.n;
@@ -242,6 +264,7 @@
         from: "נפתלי רוזנברג", fromFirst: "נפתלי", mgrName: P().name || "", createdAt: now, expiresAt: now + days * DAY, status: "open",
         round: prev ? (prev.round || 1) + 1 : 1, parent: prev ? prev._id : "", workers: workers, count: workers.length,
         total: r2(workers.reduce(function(s, w){ return s + w.total; }, 0)), hasBank: !!o.bank, opts: { detail: !!o.detail, one: !!o.one, notes: !!o.notes, cmp: !!o.cmp, bank: !!o.bank }, dec: {} };
+      var mh = window.mhForMgr ? window.mhForMgr(idx) : null; if (mh) doc.mash = mh;
       if (SUPP) { doc.supp = true; doc.parent = SUPP._id; doc.round = (SUPP.round || 1) + 1; workers.forEach(function(w){ var t = SUPP_TAGS[w.id]; if (t) w.upd = t; }); }
       /* קישור פתוח קודם לאותה פעימה – מבוטל, כדי שלא יהיו שני קישורים פעילים */
       var olds = LINKS.filter(function(l){ return l.inst === idx && l.status === "open" && belongs(l, idx); });
@@ -371,7 +394,7 @@
   function render(){
     var box = document.getElementById("mlBox"); if (!box || CUR < 0) return;
     var R = rows(CUR), l = latest(CUR);
-    var h = '<div class="ml-h"><span class="ml-hi">' + ic("link", 20) + '</span><div><b>אישור המנהל בקישור</b><small>' + esc(label(CUR)) + ' · ' + R.length + ' עובדים · ' + money(R.reduce(function(s, r){ try { return s + computeStaffTotal(r); } catch (e) { return s; } }, 0)) + '</small></div>' +   // eslint-disable-line no-undef
+    var h = '<div class="ml-h"><span class="ml-hi">' + ic("link", 20) + '</span><div><b>אישור המנהל בקישור</b><small>' + esc(label(CUR)) + ' · ' + R.length + ' עובדים · ' + money(R.reduce(function(s, r){ try { return s + staffFullTotal(r); } catch (e) { return s; } }, 0)) + '</small></div>' +   // eslint-disable-line no-undef
       '<button type="button" class="ml-x" data-ml="close" aria-label="סגירה">' + ic("x", 20) + '</button></div>';
     if (!OK) {
       h += '<div class="ml-sec"><div class="ml-warn"><b>צריך צעד אחד לפני השימוש הראשון</b><br>הקישור למנהל יעבוד אחרי פרסום חוקי האבטחה המעודכנים ב-Firebase (כמו שעשית בקישור לאיש מקצוע). הם מאפשרים למנהל לפתוח רק את הפעימה שנשלחה לו ולעדכן בה רק את ההחלטות.</div>' +
@@ -394,7 +417,7 @@
         open.map(function(w){
           var d = decOf(R2FROM, w), cur = R.find(function(r){ return r.id === w.id; });
           return '<div class="ml-r2"><div class="ml-rh"><b>' + esc(w.name) + '</b><span class="ml-chip ' + DCH[d.d][1] + '">' + DCH[d.d][0] + '</span></div>' +
-            (d.note ? '<div class="ml-q">"' + esc(d.note) + '"</div>' : '') + (d.sug !== null && d.sug !== undefined && d.sug !== "" ? '<div class="ml-s">הצעת המנהל ' + money(d.sug) + ' · בפעימה ' + money(cur ? computeStaffTotal(cur) : w.total) + '</div>' : '') +   // eslint-disable-line no-undef
+            (d.note ? '<div class="ml-q">"' + esc(d.note) + '"</div>' : '') + (d.sug !== null && d.sug !== undefined && d.sug !== "" ? '<div class="ml-s">הצעת המנהל ' + money(d.sug) + ' · בפעימה ' + money(cur ? staffFullTotal(cur) : w.total) + '</div>' : '') +   // eslint-disable-line no-undef
             (cur ? '' : '<div class="ml-warn sm">העובד כבר לא בפעימה – לא ייכלל</div>') +
             '<textarea data-reply="' + w.id + '" rows="2" placeholder="התשובה שלך למנהל (לא חובה)"></textarea></div>';
         }).join("") + '</div>';
@@ -422,7 +445,7 @@
       if (df.changed.length) parts.push("השתנה הסכום ל-" + df.changed.length + " (" + df.changed.map(function(x){ return String(x.r.name || "").trim(); }).join(", ") + ")");
       if (!sub && df.removed.length) parts.push("הוסרו " + df.removed.length);
       h += '<div class="ml-sec ml-upd"><div class="ml-t">יש שינויים בפעימה מאז השליחה</div><div class="ml-s" style="color:#6b4a00">' + esc(parts.join(" · ")) + '</div>';
-      if (!sub) h += '<div class="ml-s">העדכון מכניס אותם לאותו קישור. מה שהמנהל כבר סימן נשמר; עובד שהסכום שלו השתנה יחזור ל"טרם נבדק".</div>' +
+      if (!sub) h += '<div class="ml-s">הקישור מתעדכן לבד כמה שניות אחרי שסוגרים את הכרטסת. אפשר גם לעדכן עכשיו. מה שהמנהל כבר סימן נשמר; עובד שהסכום שלו השתנה יחזור ל"טרם נבדק".</div>' +
         '<div class="ml-btns"><button type="button" class="ml-b gold" data-ml="refresh" data-id="' + esc(l._id) + '">' + ic("redo") + 'עדכון הקישור</button></div>';
       else if (df.n) h += '<div class="ml-s">המנהל כבר אישר, אז הם יישלחו בקישור השלמה קצר רק איתם. ההחלטות ייכנסו לישיבת האישור כרגיל.</div>' +
         '<div class="ml-btns three"><button type="button" class="ml-b green" data-ml="supp" data-how="wa" data-id="' + esc(l._id) + '">' + ic("wa") + 'השלמה בוואטסאפ</button><button type="button" class="ml-b dark" data-ml="supp" data-how="gmail" data-id="' + esc(l._id) + '">' + ic("mail") + 'Gmail</button><button type="button" class="ml-b" data-ml="supp" data-how="copy" data-id="' + esc(l._id) + '">' + ic("copy") + 'העתקת קישור</button></div>';
@@ -450,7 +473,7 @@
     var order = (l.workers || []).slice().sort(function(a, b){ var o = { no: 0, q: 1, "": 2, ok: 3 }; return o[decOf(l, a).d || ""] - o[decOf(l, b).d || ""]; });
     h += order.map(function(w){
       var d = decOf(l, w), cur = R.find(function(r){ return r.id === w.id; }), now = null;
-      try { now = cur ? computeStaffTotal(cur) : null; } catch (e) {}   // eslint-disable-line no-undef
+      try { now = cur ? staffFullTotal(cur) : null; } catch (e) {}   // eslint-disable-line no-undef
       var hasSug = d.sug !== null && d.sug !== undefined && d.sug !== "";
       var cls = d.d === "ok" ? "ok" : d.d === "q" ? "q" : d.d === "no" ? "no" : "";
       var x = '<div class="ml-w ' + cls + '"><div class="ml-rh"><span><b>' + esc(w.name) + '</b>' + (w.roles ? ' <small>' + esc(w.roles) + '</small>' : '') + '</span><span class="ml-rt"><b>' + money(w.total) + '</b>' + (d.d ? '<span class="ml-chip ' + cls + '">' + DCH[d.d][0] + '</span>' : '<span class="ml-chip">ממתין</span>') + '</span></div>';

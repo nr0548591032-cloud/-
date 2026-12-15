@@ -3233,6 +3233,7 @@ button.ct-tl:hover{background:#fbf7f0}
         <button type="button" class="sc-link-btn sn-open-btn" onclick="snOpen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h1l4 4V5L6 9H5a2 2 0 0 0-2 2Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>מודעה + טופס פרטי בנק</button>
       </div>
       <div id="staffClose"></div>
+      <div id="staffHeld"></div>
       <div class="sc-stats">
         <div class="sc-stat"><small>סה"כ לתשלום לפעימה</small><b id="staffTotal"></b></div>
         <div class="sc-stat"><small>אושרו לתשלום</small><b id="staffApprovedCount"></b></div>
@@ -3826,7 +3827,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261165; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261166; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -5014,6 +5015,7 @@ function scheduleSave(key, flagId){
 }
 
 function saveInstallments(){
+  try{ if(typeof window.mhDirty === "function") window.mhDirty(); }catch(e){}
   publishDerivedSoon();
   asQueue("installments", async () => {
     await appStorage.set("staff-data", JSON.stringify({installments: data.installments, bank: data.bank, installmentMeta: data.installmentMeta || [], roleCatalog: data.roleCatalog || []}));
@@ -11822,18 +11824,74 @@ function computeLiveStaffTotal(row){
 function isStaffFrozen(row){
   return !!(row && row.paid && typeof row.paidTotal === "number" && isFinite(row.paidTotal));
 }
+/* ---- עיכוב תשלום לתורן (דצמבר 2026, המלצת המשגיח – mashlinks.js) ----
+   row.holds = [{ id, key, role, all, amt, why, note, until, at, status }]
+   status: open = מעוכב (לא נכלל בהעברה) · freed = שוחרר · split = שוחרר אחרי ששאר הסכום שולם (שורת יתרה נפרדת) · moved = עבר לפעימה הבאה
+   בלי holds כל החישובים זהים בדיוק לקודם. */
+function staffHolds(row){ return (row && Array.isArray(row.holds)) ? row.holds.filter(Boolean) : []; }
+/* מזהה קבוע לתפקיד לפי השם שלו (לא לפי המיקום), כדי שהסרת תפקיד לא תעביר עיכוב לתפקיד אחר */
+function staffRoleKey(name){
+  let h = 5381; const t = String(name || "").trim();
+  for(let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return "r" + h.toString(36);
+}
+/* שורות התשלום של העובד עם מזהה: תפקידים + יתרות מעוכבות שעברו מפעימה קודמת */
+function staffKeyedLines(row){
+  const out = [], seen = {};
+  [row].concat(row.extraRoles || []).forEach((r, i) => {
+    if(!r || (!String(r.role || "").trim() && !((parseFloat(r.monthly) || 0) > 0))) return;
+    let k = staffRoleKey(r.role); seen[k] = (seen[k] || 0) + 1; if(seen[k] > 1) k += "n" + seen[k];
+    out.push({ k, t: String(r.role || "").trim() || "תפקיד ללא שם", r, a: computeRoleTotal(r) });
+  });
+  (row.onePayments || []).forEach(p => { if(p && p.holdId) out.push({ k: "op" + p.holdId, t: String(p.desc || "").trim() || "יתרה מעוכבת", op: p, a: parseFloat(p.amount) || 0 }); });
+  return out;
+}
+function staffHoldAmt(row, h){
+  const amt = Math.max(0, parseFloat(h.amt) || 0);
+  if(h.cut || h.status === "split" || h.status === "moved") return amt;
+  const l = staffKeyedLines(row).find(x => x.k === h.key);
+  if(l) return h.all ? Math.max(0, l.a) : Math.min(amt, Math.max(0, l.a));
+  return /^op/.test(String(h.key)) ? 0 : amt;
+}
+function staffHoldSum(row, st){ return staffHolds(row).filter(h => st.indexOf(h.status) >= 0).reduce((s, h) => s + staffHoldAmt(row, h), 0); }
+/* כמה מעוכב עכשיו, וכמה יצא מהפעימה (שורת יתרה / פעימה הבאה) */
+function staffHeld(row){ return staffHolds(row).length ? Math.min(staffHoldSum(row, ["open"]), Math.max(0, computeLiveStaffTotal(row))) : 0; }
+function staffHeldOut(row){ return staffHolds(row).length ? staffHoldSum(row, ["split", "moved"]) : 0; }
 /* שורה ששולמה מחזירה את הסכום שננעל ברגע התשלום */
 function computeStaffTotal(row){
-  return isStaffFrozen(row) ? row.paidTotal : computeLiveStaffTotal(row);
+  if(isStaffFrozen(row)) return row.paidTotal;
+  const out = staffHeldOut(row);
+  return out ? Math.max(0, computeLiveStaffTotal(row) - out) : computeLiveStaffTotal(row);
+}
+/* הסכום להעברה עכשיו: בלי החלק המעוכב */
+function staffPayable(row){
+  if(isStaffFrozen(row)) return row.paidTotal;
+  const held = staffHeld(row);
+  return held ? Math.max(0, computeStaffTotal(row) - held) : computeStaffTotal(row);
+}
+/* הסכום המלא של הפעימה, גם אם חלק ממנו עוכב ולא שולם (למעקב מול אישור המנהל) */
+function staffFullTotal(row){ return isStaffFrozen(row) ? row.paidTotal + (parseFloat(row.heldCut) || 0) : computeLiveStaffTotal(row); }
+/* נעילת הסכום ברגע שמסומן "שולם": רק מה שהועבר בפועל. מה שמעוכב נשאר ברשימת המעוכבים */
+function staffLockPaid(row){
+  const live = computeLiveStaffTotal(row);
+  const open = staffHolds(row).filter(h => h.status === "open");
+  open.forEach(h => { h.amt = staffHoldAmt(row, h); h.cut = true; });
+  const cut = staffHolds(row).length ? Math.min(Math.max(0, live), open.reduce((s, h) => s + h.amt, 0) + staffHeldOut(row)) : 0;
+  row.paidTotal = live - cut;
+  if(cut) row.heldCut = cut; else delete row.heldCut;
+}
+function staffUnlockPaid(row){
+  delete row.paidTotal; delete row.heldCut;
+  staffHolds(row).forEach(h => { if(h.status === "open") delete h.cut; });
 }
 function staffFrozenMismatch(row){
-  return isStaffFrozen(row) && Math.abs(computeLiveStaffTotal(row) - row.paidTotal) > 0.005;
+  return isStaffFrozen(row) && Math.abs(computeLiveStaffTotal(row) - (parseFloat(row.heldCut) || 0) - row.paidTotal) > 0.005;
 }
 /* מיגרציה: שורות שכבר סומנו כשולם מקבלות את הסכום הנוכחי כסכום נעול. לא משנה אף סכום */
 function backfillStaffPaidSnapshots(){
   if(!Array.isArray(data.installmentMeta)) data.installmentMeta = [];
   (data.installments || []).forEach(inst => (inst || []).forEach(r => {
-    if(r && r.paid && !(typeof r.paidTotal === "number" && isFinite(r.paidTotal))) r.paidTotal = computeLiveStaffTotal(r);
+    if(r && r.paid && !(typeof r.paidTotal === "number" && isFinite(r.paidTotal))) staffLockPaid(r);
   }));
 }
 function withScrollPreserved(fn){
@@ -11909,6 +11967,8 @@ function staffHeadPillsHtml(row){
   const payCls = status === "שולם" ? "done" : status === "חסר פרטים" ? "late" : "open";
   let html = `<span class="pill ${row.approved ? 'done' : 'open'}">${row.approved ? "מאושר" : "לא מאושר"}</span>`;
   html += `<span class="pill ${payCls}">${isStaffFrozen(row) ? svgIcon('lock',11) : ""}${escHtml(status)}${isStaffFrozen(row) ? " · נעול" : ""}</span>`;
+  const heldNow = staffHeld(row);
+  if(heldNow > 0) html += `<span class="sc-flag" title="המשגיח ביקש לעכב. החלק המעוכב לא נכלל בהעברה">${svgIcon('lock',12)} מעוכב ${fmtMoney(heldNow)}</span>`;
   if(staffFrozenMismatch(row)) html += `<span class="sc-flag" title="הסכום ששולם שונה מהחישוב הנוכחי">${svgIcon('alert',12)} שונה מהחישוב</span>`;
   if(!isStaffFrozen(row) && staffShortRoles(row, staffRowInstallmentIndex(row.id)).length) html += `<span class="sc-flag" title="יש תפקיד שמחושב לפחות חודשים מהפעימה">${svgIcon('alert',12)} חסרים חודשים</span>`;
   return html;
@@ -11966,6 +12026,8 @@ function staffGrandInner(row){
     return `<span>סה"כ ששולם <span class="sc-frozen-note">(נעול${mismatch ? " · החישוב הנוכחי: " + fmtMoney(live) : ""})</span></span>
       <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${mismatch ? `<button type="button" class="sc-link-btn" onclick="refreshFrozenStaffTotal(${row.id})">עדכון לסכום החדש</button>` : ""}<b>${fmtMoney(row.paidTotal)}</b></span>`;
   }
+  const held = staffHeld(row), out = staffHeldOut(row);
+  if(held || out) return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)<span class="sc-frozen-note" style="display:block">${held ? "מעוכב: " + fmtMoney(held) + " · להעברה עכשיו: " + fmtMoney(staffPayable(row)) : ""}${out ? (held ? " · " : "") + "עבר לשורה אחרת: " + fmtMoney(out) : ""}</span></span><b>${fmtMoney(computeStaffTotal(row))}</b>`;
   return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)</span><b>${fmtMoney(live)}</b>`;
 }
 function staffStartSelectHtml(r, instIdx, attrs){
@@ -12193,7 +12255,8 @@ function scCheckRow(r){
   if(!(amount > 0)) miss.push("סכום");
   const b = acxBankFor("s", r); if(!String(b.account || "").trim()) miss.push("פרטי בנק");
   if(!String(r.role || "").trim()) miss.push("תפקיד");
-  return { r, amount, miss, paid: acctStatusOf(r) === "שולם", sent: !!r.sentAt };
+  let pay = amount; try{ pay = staffPayable(r); }catch(e){}
+  return { r, amount, pay, miss, paid: acctStatusOf(r) === "שולם", sent: !!r.sentAt };
 }
 function scIsClosed(idx){ const L = scRowsOf(idx); return L.length > 0 && L.every(r => r.periodClosed); }
 let scCloseOpen = false;
@@ -12201,6 +12264,7 @@ function renderStaffClose(){
   const box = document.getElementById("staffClose");
   if(!box) return;
   if(currentRole !== "admin"){ box.innerHTML = ""; return; }
+  try{ if(typeof window.mhHeldRender === "function") window.mhHeldRender(); }catch(e){ console.error(e); }
   const idx = activeInstallment, rows = scRowsOf(idx).map(scCheckRow);
   const tabSec = document.getElementById("tab-staff");
   const closed = scIsClosed(idx);
@@ -12217,7 +12281,7 @@ function renderStaffClose(){
   }
   const ready = rows.filter(x => !x.miss.length), missing = rows.filter(x => x.miss.length);
   const approved = rows.filter(x => x.r.approved), toApprove = ready.filter(x => !x.r.approved);
-  const unsent = approved.filter(x => !x.sent && !x.paid);
+  const unsent = approved.filter(x => !x.sent && !x.paid && x.pay > 0);
   const step = missing.length && !approved.length ? 1 : toApprove.length ? 2 : unsent.length ? 3 : approved.length ? 4 : 1;
   const stepName = ["", "בדיקה", "אישור", "שליחה למנה״ח", "סגירה"];
   const head = `<div class="scc-h"><b>סגירת פעימה – 3 שלבים</b><span>${step <= 3 ? "שלב " + step + " מתוך 3" : "מוכן לסגירה"}</span></div>
@@ -12238,7 +12302,9 @@ function renderStaffClose(){
   else act = `<div class="scc-sub">כדי להתחיל – משלימים את הפרטים החסרים בכרטיסי העובדים</div>`;
   /* אישור המנהל בקישור (mgrlinks.js) – כפתור ליד ישיבת האישור */
   const mlBtn = typeof window.mlBtnHtml === "function" ? window.mlBtnHtml(idx, "scc-btn soft") : "";
-  const acts = act.indexOf("<button") === 0 ? (mrMain ? mrBtn + mlBtn + act : act + mrBtn + mlBtn) : mrBtn + mlBtn;
+  /* בדיקת התורנויות אצל המשגיח (mashlinks.js) */
+  const mhBtn = typeof window.mhBtnHtml === "function" ? window.mhBtnHtml(idx, "scc-btn soft") : "";
+  const acts = act.indexOf("<button") === 0 ? (mrMain ? mrBtn + mhBtn + mlBtn + act : act + mrBtn + mhBtn + mlBtn) : mrBtn + mhBtn + mlBtn;
   box.innerHTML = `<div class="scc">${head}${body}<div class="scc-acts">${acts}</div>${act.indexOf("<button") === 0 ? "" : act}</div>`;
 }
 /* אחרי שליחה למנהל החשבונות – לעדכן את שלבי הסגירה */
@@ -12267,9 +12333,12 @@ function scSend(){
 }
 function scClose(){
   const idx = activeInstallment, L = scRowsOf(idx);
-  const notSent = L.filter(r => r.approved && !r.sentAt && acctStatusOf(r) !== "שולם").length;
-  openConfirmModal(`לסגור את פעימה ${idx + 1}?${notSent ? ` שים לב: ${notSent} תשלומים מאושרים עוד לא נשלחו למנהל החשבונות.` : ""} אחרי הסגירה הכרטיסים נעולים לעריכה, ואפשר לפתוח מחדש בכל רגע.`, () => {
+  const notSent = L.filter(r => r.approved && !r.sentAt && acctStatusOf(r) !== "שולם" && staffPayable(r) > 0).length;
+  const held = L.reduce((s, r) => s + staffHeld(r), 0), hasNext = idx + 1 < (data.installments || []).length;
+  const heldTxt = held > 0 ? (hasNext ? ` ${fmtMoney(held)} מעוכבים יעברו לפעימה ${idx + 2} כשורה נפרדת, ויישארו מעוכבים עד שתשחרר.` : ` ${fmtMoney(held)} מעוכבים יישארו ברשימת המעוכבים עד שתשחרר.`) : "";
+  openConfirmModal(`לסגור את פעימה ${idx + 1}?${heldTxt}${notSent ? ` שים לב: ${notSent} תשלומים מאושרים עוד לא נשלחו למנהל החשבונות.` : ""} אחרי הסגירה הכרטיסים נעולים לעריכה, ואפשר לפתוח מחדש בכל רגע.`, () => {
     const now = new Date().toISOString();
+    if(held > 0 && hasNext && typeof window.mhCarry === "function") window.mhCarry(idx);
     L.forEach(r => { r.periodClosed = now; });
     saveInstallments(); renderStaff();
     showToast(`פעימה ${idx + 1} נסגרה`);
@@ -12422,8 +12491,8 @@ function confirmRemoveOnePayment(id, idx){
 function refreshFrozenStaffTotal(id){
   const row = DOC_TABLES.staff.find(id);
   if(!row) return;
-  openConfirmModal(`לעדכן את הסכום הנעול מ-${fmtMoney(row.paidTotal)} ל-${fmtMoney(computeLiveStaffTotal(row))}?`, () => {
-    row.paidTotal = computeLiveStaffTotal(row);
+  openConfirmModal(`לעדכן את הסכום הנעול מ-${fmtMoney(row.paidTotal)} ל-${fmtMoney(computeLiveStaffTotal(row) - (parseFloat(row.heldCut) || 0))}?`, () => {
+    row.paidTotal = computeLiveStaffTotal(row) - (parseFloat(row.heldCut) || 0);
     saveInstallments();
     refreshSingleStaffRow(id);
     renderPayment();
@@ -12783,7 +12852,7 @@ function sendPaymentReminder(kind, id, channel){
     if(!row) return;
     name = row.name;
     desc = row.role || "תשלום עבור תפקיד";
-    amount = computeStaffTotal(row);
+    amount = staffPayable(row);
     status = row.paymentStatus || (row.paid ? "שולם" : "ממתין");
     docUrl = (row.docs && row.docs[0]) ? row.docs[0].fileUrl : "";
     bankInfo = data.bank.find(b => b.name && b.name === row.name) || null;
@@ -12982,13 +13051,13 @@ function acxApplyInbox(){
     if(m.paidAt && !m.undone && !isPaid && row.acctMarkApplied !== m.paidAt){
       row.paymentStatus = "שולם"; row.paid = true; row.approved = true;
       row.paidAt = m.paidAt; row.paidBy = "מנהל החשבונות"; row.acctMarkApplied = m.paidAt;
-      if(k === "s") row.paidTotal = computeLiveStaffTotal(row);
+      if(k === "s") staffLockPaid(row);
       ch = true; applied.push(row);
     }
     if(m.paidAt && m.undone && isPaid && row.paidBy === "מנהל החשבונות" && row.acctMarkApplied === m.paidAt){
       row.paymentStatus = "ממתין"; row.paid = false;
       delete row.paidAt; delete row.paidBy; row.acctMarkApplied = "undone:" + m.paidAt;
-      if(k === "s") delete row.paidTotal;
+      if(k === "s") staffUnlockPaid(row);
       ch = true;
     }
     if(m.note && row.acctNoteApplied !== m.note){ row.accountantNote = m.note; row.acctNoteApplied = m.note; ch = true; }
@@ -13088,7 +13157,8 @@ function acctCollect(){
     (inst || []).forEach(row => {
       if(!row || !String(row.name || "").trim()) return;
       const paid = acctStatusOf(row) === "שולם";
-      let amount = 0; try{ amount = computeStaffTotal(row); }catch(e){}
+      let amount = 0; try{ amount = staffPayable(row); }catch(e){}
+      if(!paid && !row.sentAt && !(amount > 0) && staffHeld(row) > 0) return;   // הכול מעוכב – לא נשלח למנהל החשבונות עד לשחרור
       if(!row.approved && !paid && !(anyApproved && amount > 0)) return;
       out.push(acxMakeItem("s", row, { cat: "staff", fixed: false, amount, name: row.name, title: (row.role || "צוות") + " · פעימה " + (idx + 1), job: null, instIdx: idx }));
     });
@@ -13804,7 +13874,7 @@ function acxMarkPaid(key){
   const r = it.row;
   r.paymentStatus = "שולם"; r.paid = true; r.approved = true;
   r.paidAt = new Date().toISOString(); r.paidBy = "מנהל";
-  if(it.k === "s") r.paidTotal = computeLiveStaffTotal(r);
+  if(it.k === "s") staffLockPaid(r);
   acxSaveRow(it.k); acxAfterChange(it.k);
   jobToast(it.k === "v" ? "סומן כשולם · אפשר לצרף קבלה מהכרטיס" : "סומן כשולם · הסכום ננעל");
 }
@@ -14143,7 +14213,7 @@ function acxViewEntry(x){
   const row = acxFindRow(x.k, x.id, x.i);
   if(!row) return { exists: false };
   let amount = x.amount || 0;
-  try{ amount = x.k === "s" ? computeStaffTotal(row) : (parseFloat(row.amount) || amount); }catch(e){}
+  try{ amount = x.k === "s" ? staffPayable(row) : (parseFloat(row.amount) || amount); }catch(e){}
   let docs = [];
   try{ docs = x.k === "v" ? jobForVendorPayment(row).docs : finDocs(row.docs); }catch(e){ docs = finDocs(row.docs); }
   const inv = docs.find(d => isInvoiceDocType(d.docType)) || null;
@@ -14624,10 +14694,11 @@ function mrRev(r){ return (r && r.mgrReview && r.mgrReview.s) || ""; }
 function mrNoteOf(r){ return (r && r.mgrReview && r.mgrReview.note) || ""; }
 const MR_LABEL = { ok: "אושר בישיבה", check: "לבדיקה", skip: "דולג" };
 function payStatusText(r){
-  if(acctStatusOf(r) === "שולם") return "שולם";
-  if(r.sentAt) return "נשלח למנה״ח";
-  if(r.approved) return "אושר לתשלום";
-  return MR_LABEL[mrRev(r)] || "ממתין";
+  const held = staffHeld(r), h = held > 0 ? " · מעוכב " + fmtMoney(held) : "";
+  if(acctStatusOf(r) === "שולם") return "שולם" + h;
+  if(r.sentAt) return "נשלח למנה״ח" + h;
+  if(r.approved) return "אושר לתשלום" + h;
+  return (MR_LABEL[mrRev(r)] || "ממתין") + h;
 }
 
 /* =================== ישיבת אישור =================== */
@@ -14781,6 +14852,7 @@ function mrEmpHtml(r, L){
   if(acctStatusOf(r) === "שולם") chips.push(mrChip("ok", "שולם · הסכום נעול"));
   else if(r.sentAt) chips.push(mrChip("blue", "נשלח למנהל החשבונות"));
   else if(r.approved) chips.push(mrChip("blue", "כבר מסומן אושר לתשלום"));
+  try{ if(typeof window.mhChips === "function") window.mhChips(r).forEach(c => chips.push(mrChip(c[0], c[1]))); }catch(e){}
   if(s) chips.push(mrChip(s === "ok" ? "ok" : s === "check" ? "warn" : "", "סומן בישיבה: " + MR_LABEL[s]));
   let diffChip = "";
   if(ch.diff !== null) diffChip = `<div class="mr-diff ${ch.diff > 0.005 ? "up" : ch.diff < -0.005 ? "down" : ""}">${ch.diff > 0.005 ? "▲ " : ch.diff < -0.005 ? "▼ " : ""}${escHtml(payDiffText(ch.diff))} מול פעימה ${mrInst} (${fmtMoney(ch.prevTotal)})</div>`;
@@ -15167,7 +15239,7 @@ function renderPayment(){
       <td class="primary-field">${escHtml(row.name || "—")}</td>
       <td>${escHtml(roleParts.join(" + ") || "—")}</td>
       <td>${escHtml(monthsText)}</td>
-      <td><span class="pill done" style="font-weight:700">${fmtMoney(computeStaffTotal(row))}</span></td>
+      <td><span class="pill done" style="font-weight:700">${fmtMoney(staffPayable(row))}</span>${staffHeld(row) > 0 ? `<div style="font-size:12px;margin-top:3px">מעוכב ${fmtMoney(staffHeld(row))}</div>` : ""}</td>
       <td><span class="pill ${payCls}">${escHtml(status)}</span></td>
       <td>${escHtml(row.notes || "")}</td>
       <td>${escHtml(bankRow.bank || "—")}</td>
@@ -15179,7 +15251,7 @@ function renderPayment(){
     body.appendChild(tr);
   });
   const tot = document.getElementById("paymentTotal");
-  if(tot) tot.textContent = fmtMoney(inst.reduce((s, r) => s + computeStaffTotal(r), 0));
+  if(tot) tot.textContent = fmtMoney(inst.reduce((s, r) => s + staffPayable(r), 0));
 }
 
 /* ---------- צוות ותורנים: מתג תצוגה (כרטיסים / טבלת תשלום) ---------- */
@@ -18171,7 +18243,7 @@ function getRowMessageInfo(tableKey, row){
   }
   if(tableKey==="staff"){
     const bankRow = data.bank.find(b => b.name && b.name === row.name) || {};
-    return {name: row.name||"—", desc: row.role||"—", amount: computeStaffTotal(row), bankInfo:bankRow};
+    return {name: row.name||"—", desc: row.role||"—", amount: staffPayable(row), bankInfo:bankRow};
   }
   return {name:"—", desc:"—", amount:0, bankInfo:null};
 }
@@ -30681,7 +30753,8 @@ return SPX;
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
 <script src="prolinks.js?v=20261153"></script>
-<script src="mgrlinks.js?v=20261165"></script>
+<script src="mgrlinks.js?v=20261166"></script>
+<script src="mashlinks.js?v=20261166"></script>
 <script src="projects.js?v=20261163"></script>
 <script src="waiting.js?v=20261151"></script>
 <script>

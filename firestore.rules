@@ -1,5 +1,5 @@
 rules_version = '2';
-// חוקי האבטחה של ניהול הבניין (עודכן דצמבר 2026 – קישור אישור למנהל). העתק של מה שמפורסם בקונסול של Firebase.
+// חוקי האבטחה של ניהול הבניין (עודכן דצמבר 2026 – קישור אישור למנהל + קישור קבוע למשגיח). העתק של מה שמפורסם בקונסול של Firebase.
 // מנהל: הכל. משה ומנהל החשבונות: רק המסמכים שלהם. משתמשים שנוספו מתוך התוכנה: לפי appUsers/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -80,6 +80,29 @@ service cloud.firestore {
                     && (!("approver" in request.resource.data) || (request.resource.data.approver is string && request.resource.data.approver.size() <= 80))
                     && (request.resource.data.status == "open"
                         || (request.resource.data.submittedAt is number && request.resource.data.approver is string && request.resource.data.approver.size() > 0));
+    }
+
+    // המשגיח (דצמבר 2026): קישור קבוע אחד. מי שיש לו את הקוד המדויק קורא את עותק התורנים בלבד. אין רשימה.
+    // מותר לו לעדכן רק את היומן, ואת הסימונים – רק כשהבדיקה פתוחה. תורנים, סכומים והגדרות: רק המנהל, בחוק שלמעלה.
+    match /mashLinks/{token} {
+      allow get: if resource.data.active == true;
+      allow update: if resource.data.kind == "mash"
+                    && resource.data.active == true
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dec", "log", "seenAt", "firstSeenAt", "status", "submittedAt"])
+                    && request.resource.data.dec is map && request.resource.data.dec.size() <= 400
+                    && request.resource.data.log is map && request.resource.data.log.size() <= 1500
+                    && (resource.data.status == "open" || request.resource.data.dec == resource.data.dec)
+                    && (request.resource.data.status == resource.data.status
+                        || (resource.data.status == "open" && request.resource.data.status == "submitted" && request.resource.data.submittedAt is number));
+    }
+    // מצב הסימון של המשגיח בלבד (בוצע / כמה לעכב / עד מתי) – בלי סיבות ובלי שמות. מזה הקישור של המנהל מתעדכן חי.
+    match /mashPub/{id} {
+      allow get: if true;
+      allow update: if resource.data.kind == "mashpub"
+                    && resource.data.status == "open"
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dec", "at", "status"])
+                    && request.resource.data.status in ["open", "submitted"]
+                    && request.resource.data.dec is map && request.resource.data.dec.size() <= 400;
     }
 
     // כל משתמש קורא רק את רשומת ההרשאות של עצמו. רק המנהל כותב (בחוק שלמעלה).

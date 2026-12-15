@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>תורנים – ניהול הבניין</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Suez+One&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<!--
+  הדף הקבוע של המשגיח (דצמבר 2026). בלי סיסמה ובלי גישה לשום דבר אחר:
+  - קורא רק את mashLinks/{הקוד שבקישור} – עותק של התורנים בלבד.
+  - כותב רק את הסימונים, היומן ושעת הכניסה. ל-mashPub נכתב רק מצב הסימון (בלי סיבות ובלי הערות) – משם המנהל מתעדכן.
+  - שום סכום באפליקציה לא משתנה מכאן. נפתלי מחליט מתי לשחרר תשלום מעוכב.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f0ea;font-family:Rubik,system-ui,sans-serif;color:#201e1d;font-size:15px;-webkit-text-size-adjust:100%}
+button,input,textarea{font-family:inherit}
+.h{font-family:"Suez One",Rubik,serif;font-weight:400}
+.wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
+.top{background:#2b2723;color:#fff;padding:18px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.ico{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.mut{color:#645c50;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}
+.stats small{display:block;font-size:11.5px;color:#d8cfc2}.stats b{font-size:18px;font-weight:800}
+.liv{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;font-size:13px}.liv[hidden]{display:none}.liv i{width:9px;height:9px;border-radius:50%;background:#3fbf73;flex:0 0 auto}
+.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e9e2d6;color:#4a443d}.mzr b.ok{background:#e6f4ea;color:#14643a}.mzr b.hld{background:#fff0d4;color:#7a4700}
+.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#2b2723;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#201e1d;border:2px solid #d9b978}
+.bar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:8px;transition:width .3s}
+.saved{font-size:12px;color:#bfe7cd;min-height:16px}
+.card{background:#fbf7f0;border-radius:18px;box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px}
+.info{display:flex;gap:10px;font-size:13.5px;line-height:1.55}
+.tabs{margin:14px 14px 0;background:#e6ded1;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs button{border:0;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:700;background:transparent;color:#201e1d;cursor:pointer;min-height:44px}
+.tabs button.on{background:#fbf7f0;box-shadow:0 1px 4px rgba(46,43,37,.18)}
+.emp{border:2px solid transparent}
+.emp.d-ok{border-color:#18864c}.emp.d-q{border-color:#e0902f}.emp.d-no{border-color:#d6362f}
+.eh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.av{width:42px;height:42px;border-radius:50%;background:#2b2723;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.nm{font-weight:700;font-size:17px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e1ecfb;color:#245aa8;margin-top:3px}
+.tot{text-align:left;flex:0 0 auto}.tot small{display:block;font-size:11.5px;color:#645c50}.tot b{font-size:21px;font-weight:800}
+.lines{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.lh{font-size:12px;font-weight:700;color:#645c50}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ln small{display:block;font-size:12.5px;color:#645c50}.ln .a{font-weight:700;white-space:nowrap}.ln .neg{color:#8c491a}
+.sub{font-size:12px;color:#1f7a5c}
+.note{background:#fff0d4;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#6b4a00}
+.chg{background:#eef3fb;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#2c4a73}
+.upd{display:flex;gap:6px;align-items:center;background:#e8b04a;color:#201e1d;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
+.prev{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+.bank{font-size:12.5px;color:#645c50}
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:2px solid #e2d9ca;cursor:pointer}
+.dec .ok{color:#18864c}.dec .q{color:#a35f00}.dec .no{color:#c22a22}
+.dec .ok.on{background:#18864c;border-color:#18864c;color:#fff}.dec .q.on{background:#d97f17;border-color:#d97f17;color:#fff}.dec .no.on{background:#d6362f;border-color:#d6362f;color:#fff}
+.dec button[disabled]{cursor:default}
+.cm{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cm label{font-size:12.5px;font-weight:700;color:#645c50}
+textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(32,30,29,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#201e1d}
+.sug{display:flex;align-items:center;gap:8px}
+.sug .in{flex:1;display:flex;align-items:center;border:1.5px solid rgba(32,30,29,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
+.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#201e1d}
+.fine{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#645c50;line-height:1.45}
+.ro{font-size:13.5px;line-height:1.5}
+.srow{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.srow .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.st{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tline{display:flex;justify-content:space-between;font-size:13.5px}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 14px}
+.dl button{background:#fbf7f0;border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;box-shadow:0 1px 2px rgba(46,43,37,.10),0 6px 16px rgba(46,43,37,.07);cursor:pointer;min-height:44px;color:#201e1d}
+.dl b{font-size:14px}.dl small{font-size:11.5px;color:#645c50;line-height:1.35}
+.dl .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.signed{margin:10px 14px 0;width:calc(100% - 28px);background:#e6f4ea;border:2px solid #18864c;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#14643a;cursor:pointer;text-align:right}
+.send{background:#2b2723;color:#fff}
+.send label{font-size:12.5px;font-weight:700;color:#d8cfc2}
+.send input{height:48px;border-radius:12px;border:0;padding:0 12px;font-size:16px}
+.big{min-height:54px;border:0;border-radius:15px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%}
+.big.go{background:#e8b04a;color:#201e1d}.big[disabled]{opacity:.55;cursor:default}
+.lock{background:#e6f4ea;border:2px solid #18864c}
+.warn{background:#fde3e1;border:2px solid #d6362f}
+.center{text-align:center;padding:60px 24px;color:#645c50;line-height:1.6}
+.sh{font-size:17px;font-weight:800;margin:18px 18px 8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2723;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
+.toast.bad{background:#b3261e}
+.mov{position:fixed;inset:0;background:rgba(32,30,29,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
+.mbox{background:#fbf7f0;border-radius:20px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mbox .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mbox button{min-height:48px;border-radius:13px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+.res{font-size:12.5px;color:#645c50;text-align:center;margin-top:-4px}
+.role{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}.role.ok{border-color:#18864c}.role.hld{border-color:#c96a10}
+.role .ln{font-size:15px}.hold{border-top:1px solid #eadfcd;padding-top:10px;display:flex;flex-direction:column;gap:12px}.hold .lab{font-size:12.5px;font-weight:700;color:#645c50;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button,.chips label{min-height:44px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;border:2px solid #e2d9ca;background:#fff;color:#201e1d;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.chips .on{background:#2b2723;border-color:#2b2723;color:#fff}.chips input{border:0;background:transparent;font-size:13.5px;min-height:40px;color:inherit;color-scheme:light}.chips .on input{color-scheme:dark}
+.amt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}.amt span{display:flex;align-items:center;gap:4px;border:2px solid #e2d9ca;border-radius:12px;padding:0 10px;height:46px}.amt input{width:84px;border:0;outline:0;font-size:16px;font-weight:700;background:transparent}
+.sumr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:#7a4700}.lnk{background:none;border:0;color:#245aa8;font-weight:700;font-size:13.5px;min-height:44px;cursor:pointer;padding:0 4px}
+.all{margin:14px 14px 0;width:calc(100% - 28px);min-height:52px;border:0;border-radius:15px;background:#18864c;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lg button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;background:#fff;border:2px solid #e2d9ca;cursor:pointer}.lg .miss{color:#b3261e}.lg .good{color:#18864c}
+.le{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:2px 10px;font-size:13.5px;line-height:1.5}.le b.miss{color:#b3261e}.le b.good{color:#14643a}.x{width:44px;height:44px;border:0;background:none;color:#645c50;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.jl{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.mbox input[type=date],.mbox select{height:48px;border-radius:12px;border:1.5px solid rgba(32,30,29,.15);padding:0 10px;font-size:16px;font-family:inherit;width:100%;background:#fff;color:#201e1d}.mbox label{font-size:12.5px;font-weight:700;color:#645c50;display:flex;flex-direction:column;gap:5px}
+</style>
+</head>
+<body>
+<div id="app"><div class="center">טוען…</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mov" id="mov" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+<script>
+(function(){
+  "use strict";
+  firebase.initializeApp({ apiKey: "AIzaSyAK0JwkVu7BhPhTTv8RpboK5NnGKbe_Nf4", authDomain: "naftali-menael.firebaseapp.com", projectId: "naftali-menael" });
+  var db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var money = function(n){ n = Math.round((Number(n) || 0) * 100) / 100; return "₪" + n.toLocaleString("he-IL"); };
+  var token = (location.hash || "").replace(/^#/, "").trim().split("&")[0], app = document.getElementById("app");
+  var svg = function(p, s){ return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto">' + p + '</svg>'; };
+  var BLD = '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2"/>', CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', X = '<path d="M6 6l12 12M18 6L6 18"/>', LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  var WHY = ["התורנות לא הושלמה", "שיקול חינוכי", "אסביר בעל פה"], LT = { miss: "לא הגיע", good: "עשה יפה", note: "הערה" };
+  var D = null, DEC = {}, LOG = {}, TAB = "", OPEN = "", ref = null, saveT = {}, LX = null, drawing = false;
+  function toast(t, bad){ var e = document.getElementById("toast"); e.textContent = t; e.className = "toast" + (bad ? " bad" : ""); e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function(){ e.style.display = "none"; }, bad ? 5000 : 2200); }
+  function modal(h){ document.getElementById("mbox").innerHTML = h; document.getElementById("mov").style.display = "flex"; }
+  function unmodal(){ document.getElementById("mov").style.display = "none"; LX = null; }
+  function iso(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function plus(n){ var d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
+  function dT(s){ var p = String(s || "").split("-"); return p.length === 3 ? Number(p[2]) + "." + Number(p[1]) : ""; }
+  function who(){ return (D && D.fromFirst) || "נפתלי"; }
+  function W(){ return (D && Array.isArray(D.workers)) ? D.workers : []; }
+  function all(){ var o = []; W().forEach(function(w){ (w.roles || []).forEach(function(r){ o.push({ w: w, r: r, k: "w" + w.id + "_" + r.k }); }); }); return o; }
+  function item(k){ return all().find(function(x){ return x.k === k; }); }
+  function dec(k){ return DEC[k] || {}; }
+  function isHold(d){ return d.d === "part" || d.d === "all"; }
+  function heldAmt(x){ var d = dec(x.k); return d.d === "all" ? Number(x.r.a) || 0 : d.d === "part" ? Math.min(Number(x.r.a) || 0, Math.max(0, Number(d.amt) || 0)) : 0; }
+  function editable(){ return D.status === "open"; }
+  function saved(t){ var e = document.getElementById("saved"); if (e) e.textContent = t || "✓ נשמר · אפשר לסגור ולהמשיך אחר כך"; }
+  function rnd(){ var a = "abcdefghijkmnopqrstuvwxyz23456789", s = "l", b = new Uint8Array(12); crypto.getRandomValues(b); for (var i = 0; i < 12; i++) s += a[b[i] % a.length]; return s; }
+
+  /* שמירה: הסימון המלא אל נפתלי, ומצב הסימון בלבד (בלי סיבה והערה) אל הקישור של המנהל. שתי הכתיבות יחד או כלום */
+  function put(list){
+    if (!editable()) return Promise.resolve();
+    var now = Date.now(), B = db.batch(), u1 = { seenAt: now }, u2 = { at: now };
+    list.forEach(function(p){
+      var x = item(p.k); if (!x) return;
+      var c = Object.assign({ d: "", amt: 0, why: "", note: "", until: "" }, DEC[p.k] || {}, p.v); c.at = now;
+      c.amt = c.d === "all" ? Number(x.r.a) || 0 : c.d === "part" ? Math.round(Math.min(Number(x.r.a) || 0, Math.max(0, Number(c.amt) || 0)) * 100) / 100 : 0;
+      c.note = String(c.note || "").slice(0, 1000);
+      DEC[p.k] = c; u1["dec." + p.k] = c; u2["dec." + p.k] = { d: c.d, amt: c.amt, until: c.until || "", at: now };
+    });
+    B.update(ref, u1); if (D.pub) B.update(db.collection("mashPub").doc(D.pub), u2);
+    return B.commit().then(function(){ saved(); }).catch(function(e){ console.error(e); toast("השמירה לא הצליחה – בדוק אינטרנט וסמן שוב", true); });
+  }
+  function flush(){ Object.keys(saveT).forEach(function(id){ clearTimeout(saveT[id].t); var f = saveT[id].f; delete saveT[id]; f(); }); }
+
+  /* ---------- יומן ---------- */
+  function logs(w, rk){ return Object.keys(LOG).map(function(id){ return Object.assign({ id: id }, LOG[id]); }).filter(function(x){ return x.i === D.inst && x.w === w.name && (!rk || !x.k || x.k === rk); }).sort(function(a, b){ return String(b.d).localeCompare(String(a.d)) || (b.at - a.at); }); }
+  function logLine(x){ return dT(x.d) + " · <b class='" + x.t + "'>" + LT[x.t] + "</b>" + (x.r ? " · " + esc(x.r) : "") + (x.n ? " – " + esc(x.n) : ""); }
+  function askLog(w, t){
+    LX = { w: w, t: t };
+    var R = w.roles || [];
+    modal('<div class="h" style="font-size:19px">' + esc(w.name) + " · " + LT[t] + '</div>' +
+      (R.length > 1 ? '<label>באיזו תורנות<select id="lr">' + R.map(function(r){ return '<option value="' + esc(r.k) + '">' + esc(r.t) + '</option>'; }).join("") + '</select></label>' : '') +
+      '<label>תאריך<input type="date" id="ld" value="' + iso(new Date()) + '" max="' + iso(new Date()) + '"></label><label>' + (t === "note" ? "ההערה" : "הערה (לא חובה)") + '<textarea id="ln" rows="2" maxlength="400"></textarea></label>' +
+      '<div class="b2"><button type="button" data-a="l-yes" style="background:#18864c;color:#fff">רישום</button><button type="button" data-a="m-no" style="background:#eee7db">ביטול</button></div>');
+    if (t === "note") setTimeout(function(){ var n = document.getElementById("ln"); if (n) n.focus(); }, 60);
+  }
+  function addLog(b){
+    var w = LX.w, t = LX.t, n = document.getElementById("ln").value.trim(), d = document.getElementById("ld").value || iso(new Date()), s = document.getElementById("lr"), R = w.roles || [];
+    if (t === "note" && !n) { toast("כתוב את ההערה", true); return; }
+    var r = s ? R.find(function(x){ return x.k === s.value; }) : R[0];
+    if (Object.keys(LOG).length >= 1480) { toast("היומן מלא. בקש מ" + who() + " להתחיל פעימה חדשה.", true); return; }
+    b.disabled = true; var id = rnd(), x = { i: D.inst, w: w.name, k: r ? r.k : "", r: r ? r.t : "", t: t, n: n.slice(0, 400), d: d, at: Date.now() }, u = { seenAt: Date.now() }; u["log." + id] = x;
+    ref.update(u).then(function(){ LOG[id] = x; unmodal(); draw(); toast("נרשם ביומן"); }).catch(function(e){ console.error(e); b.disabled = false; toast("הרישום לא נשמר – בדוק אינטרנט ונסה שוב", true); });
+  }
+  function delLog(id){ var u = {}; u["log." + id] = FV.delete(); ref.update(u).then(function(){ delete LOG[id]; unmodal(); draw(); toast("הרישום הוסר"); }).catch(function(e){ console.error(e); toast("ההסרה לא הצליחה – נסה שוב", true); }); }
+
+  /* ---------- ציור ---------- */
+  function headHtml(w, tot){ return '<div class="eh"><div class="row"><div class="av">' + esc(w.ini || "") + '</div><div class="nm">' + esc(w.name) + '</div></div>' + (tot ? '<div class="tot"><b>' + money((w.roles || []).reduce(function(s, r){ return s + (Number(r.a) || 0); }, 0)) + '</b></div>' : '') + '</div>'; }
+  function roleHtml(w, r){
+    var k = "w" + w.id + "_" + r.k, d = dec(k), x = { w: w, r: r, k: k }, ed = editable(), L = logs(w, r.k), on = function(v){ return d.d === v ? " on" : ""; }, dis = ed ? "" : " disabled";
+    var h = '<div class="role ' + (d.d === "ok" ? "ok" : isHold(d) ? "hld" : "") + '"><div class="ln"><div><b>' + esc(r.t) + '</b>' + (r.c ? '<small>' + esc(r.c) + '</small>' : '') + '</div><div class="a">' + money(r.a) + '</div></div>';
+    if (L.length) h += '<div class="jl"><b>מהיומן שלך:</b><br>' + L.slice(0, 4).map(logLine).join("<br>") + (L.length > 4 ? "<br>ועוד " + (L.length - 4) : "") + '</div>';
+    h += '<div class="dec"><button type="button" class="ok' + on("ok") + '" data-a="d" data-k="' + k + '" data-v="ok" aria-pressed="' + (d.d === "ok") + '"' + dis + '>בוצע</button><button type="button" class="q' + on("part") + '" data-a="d" data-k="' + k + '" data-v="part" aria-pressed="' + (d.d === "part") + '"' + dis + '>לעכב חלק</button><button type="button" class="no' + on("all") + '" data-a="d" data-k="' + k + '" data-v="all" aria-pressed="' + (d.d === "all") + '"' + dis + '>לעכב הכול</button></div>';
+    if (isHold(d)) {
+      if (OPEN === k && ed) {
+        var u = d.until || "", p14 = plus(14), p30 = plus(30), oth = u && u !== p14 && u !== p30;
+        h += '<div class="hold">' + (d.d === "part" ? '<label class="amt">כמה לעכב מתוך ' + money(r.a) + '<span>₪<input type="number" inputmode="decimal" min="0" max="' + Number(r.a) + '" id="a_' + k + '" data-a="amt" data-k="' + k + '" value="' + (d.amt || "") + '"></span></label>' : '') +
+          '<div><div class="lab">למה</div><div class="chips">' + WHY.map(function(t){ return '<button type="button" class="' + (d.why === t ? "on" : "") + '" data-a="why" data-k="' + k + '" data-v="' + esc(t) + '">' + t + '</button>'; }).join("") + '</div></div>' +
+          '<div><div class="lab">עד מתי</div><div class="chips"><button type="button" class="' + (u ? "" : "on") + '" data-a="until" data-k="' + k + '" data-v="">עד שאודיע</button><button type="button" class="' + (u === p14 ? "on" : "") + '" data-a="until" data-k="' + k + '" data-v="' + p14 + '">שבועיים</button><button type="button" class="' + (u === p30 ? "on" : "") + '" data-a="until" data-k="' + k + '" data-v="' + p30 + '">חודש</button><label class="' + (oth ? "on" : "") + '">תאריך<input type="date" data-a="date" data-k="' + k + '" min="' + iso(new Date()) + '" value="' + (oth ? esc(u) : "") + '"></label></div></div>' +
+          '<div><label class="lab" for="t_' + k + '" style="display:block">הערה ל' + esc(who()) + ' (לא חובה)</label><textarea id="t_' + k + '" data-a="note" data-k="' + k + '" rows="2" maxlength="1000">' + esc(d.note || "") + '</textarea></div>' +
+          '<div class="fine">' + svg(LOCK, 14) + '<span>הסיבה וההערה מגיעות ל' + esc(who()) + ' בלבד. המנהל רואה שיש עיכוב, כמה ועד מתי.</span></div></div>';
+      } else h += '<div class="sumr"><span>עיכוב ' + money(heldAmt(x)) + ' · ' + (d.until ? "עד " + dT(d.until) : "עד שאודיע") + (d.why ? " · " + esc(d.why) : "") + '</span>' + (ed ? '<button type="button" class="lnk" data-a="open" data-k="' + k + '">פרטים</button>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function draw(){
+    var A = all(), n = A.filter(function(x){ return dec(x.k).d; }).length, left = A.length - n, held = A.reduce(function(s, x){ return s + heldAmt(x); }, 0), tot = A.reduce(function(s, x){ return s + (Number(x.r.a) || 0); }, 0), lg = D.status === "log";
+    if (!TAB || (lg && TAB === "chk")) TAB = lg ? "log" : "chk";
+    var h = '<div class="wrap"><header class="top"><div class="row"><span class="ico" style="background:#c67139;color:#fff">' + svg(BLD) + '</span><div><div class="h" style="font-size:18px">ניהול הבניין</div><div style="font-size:12.5px;color:#d8cfc2">הדף הקבוע של המשגיח</div></div></div>' +
+      '<div><div class="h" style="font-size:23px;line-height:1.25">' + (TAB === "log" ? "יומן התורנים" : "בדיקת תורנויות") + '</div><div style="font-size:14px;color:#d8cfc2;margin-top:2px">' + esc(D.label || "") + '</div></div>' +
+      '<div class="stats"><div><small>תורנים</small><b>' + W().length + '</b></div><div><small>תורנויות</small><b>' + A.length + '</b></div>' + (lg ? '<div><small>רישומים</small><b style="color:#f2c14e">' + Object.keys(LOG).filter(function(i){ return LOG[i].i === D.inst; }).length + '</b></div>' : '<div><small>נבדקו</small><b style="color:#f2c14e">' + n + '/' + A.length + '</b></div>') + '</div><div class="saved" id="saved">כל סימון נשמר מיד</div></header>';
+    if (!lg) h += '<div class="tabs" role="tablist"><button type="button" role="tab" data-a="tab" data-v="chk" class="' + (TAB === "chk" ? "on" : "") + '" aria-selected="' + (TAB === "chk") + '">בדיקת הפעימה</button><button type="button" role="tab" data-a="tab" data-v="log" class="' + (TAB === "log" ? "on" : "") + '" aria-selected="' + (TAB === "log") + '">יומן</button></div>';
+    if (!W().length) h += '<div class="center">אין עדיין תורנים ברשימה.</div>';
+    if (TAB === "chk") {
+      if (D.status === "submitted") h += '<div class="card lock"><div class="info">' + svg(CHECK, 22) + '<div><b>הבדיקה נשלחה ל' + esc(who()) + '</b><br>אם משהו השתנה, בקש ממנו לפתוח שוב לסימון. היומן ממשיך לעבוד כרגיל.</div></div></div>';
+      else if (left) h += '<button type="button" class="all" data-a="all">' + svg(CHECK, 20) + (n ? "כל השאר בוצע" : "הכול בוצע") + ' (' + left + ')</button>';
+      h += W().map(function(w){ return '<article class="card" id="c' + esc(w.id) + '">' + headHtml(w, true) + (w.roles || []).map(function(r){ return roleHtml(w, r); }).join("") + '</article>'; }).join("");
+      if (editable() && A.length) h += '<section class="card send"><div style="font-size:13.5px;color:#d8cfc2">' + (held ? 'עיכוב של ' + money(held) + ' מתוך ' + money(tot) : 'אין עיכובים') + '</div><button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? (left === 1 ? "נשארה עוד תורנות אחת" : "נשארו עוד " + left + " תורנויות") : "סיימתי, לשלוח ל" + esc(who())) + '</button></section>';
+    } else {
+      h += '<div class="card"><div class="info"><div>רשום כאן במשך הפעימה מי לא הגיע ומי עשה יפה. כשמגיע זמן התשלום, הרישומים מחכים לך ליד כל תורן. ' + esc(who()) + ' רואה את היומן, המנהל לא.</div></div></div>' + W().map(function(w, i){
+        var L = logs(w);
+        return '<article class="card">' + headHtml(w) + '<div class="mut" style="margin-top:-6px">' + (w.roles || []).map(function(r){ return esc(r.t); }).join(" · ") + '</div><div class="lg">' + ["miss", "good", "note"].map(function(t){ return '<button type="button" class="' + t + '" data-a="log" data-i="' + i + '" data-v="' + t + '">' + LT[t] + '</button>'; }).join("") + '</div>' +
+          L.map(function(x){ return '<div class="le"><span>' + logLine(x) + '</span><button type="button" class="x" data-a="l-del" data-v="' + esc(x.id) + '" aria-label="הסרת הרישום">' + svg(X, 16) + '</button></div>'; }).join("") + '</article>';
+      }).join("");
+    }
+    drawing = true; try { app.innerHTML = h + '</div>'; } finally { drawing = false; }
+  }
+  function soft(){
+    var ae = document.activeElement, id = ae && ae.id && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? ae.id : "", v = id ? ae.value : "", y = window.scrollY, p = null; try { p = [ae.selectionStart, ae.selectionEnd]; } catch (e) {}
+    draw(); window.scrollTo(0, y);
+    if (id) { var f = document.getElementById(id); if (f) { f.value = v; f.focus({ preventScroll: true }); try { if (p && p[0] !== null) f.setSelectionRange(p[0], p[1]); } catch (e) {} } }
+  }
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-a]"); if (!b || !D) return;
+    var a = b.getAttribute("data-a"), k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
+    if (/^(amt|note|date)$/.test(a)) return;
+    if (a === "tab") { flush(); TAB = v; draw(); window.scrollTo(0, 0); return; }
+    if (a === "m-no") { unmodal(); return; }
+    if (a === "log") { askLog(W()[Number(b.getAttribute("data-i"))], v); return; }
+    if (a === "l-yes") { addLog(b); return; }
+    if (a === "l-del") { modal('<div class="h" style="font-size:19px">להסיר את הרישום?</div><div class="b2"><button type="button" data-a="l-dy" data-v="' + esc(v) + '" style="background:#d6362f;color:#fff">הסרה</button><button type="button" data-a="m-no" style="background:#eee7db">ביטול</button></div>'); return; }
+    if (a === "l-dy") { delLog(v); return; }
+    if (!editable()) return;
+    if (a !== "submit") flush();
+    if (a === "d") {
+      var x = item(k), o = dec(k), pt = { d: v };
+      if (v !== "ok" && !o.why) pt.why = WHY[0];
+      if (v === "part" && !(o.amt > 0 && o.amt < x.r.a)) pt.amt = Math.round(x.r.a / 2);
+      if (v === "ok") { pt.why = ""; pt.note = ""; pt.until = ""; }
+      put([{ k: k, v: pt }]); OPEN = v === "ok" ? "" : k; soft(); return;
+    }
+    if (a === "why") { put([{ k: k, v: { why: v } }]); soft(); return; }
+    if (a === "until") { put([{ k: k, v: { until: v } }]); soft(); return; }
+    if (a === "open") { OPEN = k; soft(); return; }
+    if (a === "all") { put(all().filter(function(y){ return !dec(y.k).d; }).map(function(y){ return { k: y.k, v: { d: "ok" } }; })); soft(); return; }
+    if (a === "submit") { flush(); var H = all().filter(function(y){ return isHold(dec(y.k)); }).length; modal('<div class="h" style="font-size:19px">לשלוח ל' + esc(who()) + '?</div><div style="font-size:14.5px;line-height:1.6">' + (H ? (H === 1 ? "תורנות אחת" : H + " תורנויות") + " עם עיכוב, והשאר בוצעו." : "כל התורנויות בוצעו.") + '</div><div class="b2"><button type="button" data-a="s-yes" style="background:#18864c;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#eee7db">חזרה</button></div>'); return; }
+    if (a === "s-yes") {
+      b.disabled = true; var t = Date.now();
+      ref.get({ source: "server" }).then(function(s){
+        take(s.data() || {});
+        if (all().some(function(y){ return !dec(y.k).d; })) { unmodal(); draw(); toast("נוספה תורנות בינתיים. סמן אותה ושלח שוב.", true); return; }
+        var B = db.batch(); B.update(ref, { status: "submitted", submittedAt: t, seenAt: t }); if (D.pub) B.update(db.collection("mashPub").doc(D.pub), { status: "submitted" });
+        return B.commit().then(function(){ D.status = "submitted"; unmodal(); draw(); window.scrollTo(0, 0); toast("נשלח – תודה!"); });
+      }).catch(function(er){ console.error(er); unmodal(); toast("השליחה לא הצליחה – בדוק אינטרנט ונסה שוב", true); });
+    }
+  });
+  document.addEventListener("input", function(e){
+    var el = e.target, a = el.getAttribute && el.getAttribute("data-a"), k = el.getAttribute && el.getAttribute("data-k"); if ((a !== "amt" && a !== "note") || !editable()) return;
+    var id = a + k; if (saveT[id]) clearTimeout(saveT[id].t); saved("שומר…");
+    var f = function(){ delete saveT[id]; var p = {}; p[a] = el.value; put([{ k: k, v: p }]); };
+    saveT[id] = { f: f, t: setTimeout(f, 800) };
+  });
+  /* ציור מחדש מוציא את השדה מהדף ומקפיץ "change" – לא מציירים שוב באמצע ציור */
+  document.addEventListener("change", function(e){ var el = e.target; if (drawing) return; if (el.getAttribute && el.getAttribute("data-a") === "date" && editable()) { put([{ k: el.getAttribute("data-k"), v: { until: el.value || "" } }]); setTimeout(soft, 0); } else if (el.getAttribute && el.getAttribute("data-a") === "amt") { flush(); setTimeout(soft, 0); } });
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") flush(); });
+
+  /* ---------- טעינה + עדכון חי ---------- */
+  function take(v){
+    var nd = v.dec || {}; if (D && D.inst === v.inst) Object.keys(DEC).forEach(function(k){ var o = DEC[k] || {}; if ((o.at || 0) > ((nd[k] || {}).at || 0) && Date.now() - o.at < 5000) nd[k] = o; });
+    if (D && (D.inst !== v.inst || D.status !== v.status)) { TAB = ""; OPEN = ""; }
+    D = v; DEC = nd; LOG = v.log || {};
+  }
+  if (!/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center">הקישור לא תקין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
+  ref = db.collection("mashLinks").doc(token);
+  var first = true, last = "";
+  ref.onSnapshot(function(s){
+    if (!s.exists) { if (s.metadata.fromCache) return; app.innerHTML = '<div class="center">הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
+    if (s.metadata.hasPendingWrites && !first) return;
+    var v = s.data() || {}, g = JSON.stringify([v.workers, v.dec, v.log, v.status, v.inst, v.label]);
+    var changed = !first && D && D.updatedAt !== v.updatedAt && JSON.stringify(D.workers) !== JSON.stringify(v.workers);
+    take(v); if (g === last) return; last = g;
+    soft(); if (changed) toast(who() + " עדכן את רשימת התורנים. מה שסימנת נשמר.");
+    if (first) { first = false; var u = { seenAt: Date.now() }; if (!v.firstSeenAt) u.firstSeenAt = u.seenAt; ref.update(u).catch(function(){}); }
+  }, function(e){ console.error(e); app.innerHTML = '<div class="center">' + (e && e.code === "permission-denied" ? "הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי." : "לא הצלחתי לפתוח את הקישור. בדוק אינטרנט ונסה שוב.") + '</div>'; });
+})();
+</script>
+</body>
+</html>

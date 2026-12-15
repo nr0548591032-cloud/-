@@ -30,6 +30,9 @@ button,input,textarea{font-family:inherit}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}
 .stats small{display:block;font-size:11.5px;color:#d8cfc2}.stats b{font-size:18px;font-weight:800}
+.liv{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;font-size:13px}.liv[hidden]{display:none}.liv i{width:9px;height:9px;border-radius:50%;background:#3fbf73;flex:0 0 auto}
+.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e9e2d6;color:#4a443d}.mzr b.ok{background:#e6f4ea;color:#14643a}.mzr b.hld{background:#fff0d4;color:#7a4700}
+.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#2b2723;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#201e1d;border:2px solid #d9b978}
 .bar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;display:flex}
 .bar i{display:block;height:8px;transition:width .3s}
 .saved{font-size:12px;color:#bfe7cd;min-height:16px}
@@ -146,12 +149,38 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     cur.note = String(cur.note || "").slice(0, 1500);
     cur.sug = (cur.sug === null || cur.sug === "" || isNaN(Number(cur.sug))) ? null : Math.round(Number(cur.sug) * 100) / 100;
     cur.at = Date.now();
+    cur.m = mashMax(w);                                     /* עד איזה סימון של המשגיח המנהל כבר ראה */
     DEC[k] = cur;
     var upd = { seenAt: Date.now() }; upd["dec." + k] = cur;
     return ref.update(upd).then(savedMark).catch(function(e){
       console.error(e);
       toast("השמירה לא הצליחה – בדוק אינטרנט. הסימון יישמר כשתלחץ שוב.", true);
     });
+  }
+
+  /* ---------- מה המשגיח סימן (מתעדכן חי, בלי סיבות אלא אם נפתלי בחר להראות) ---------- */
+  var MD = {}, unMash = null, mashId = "", liveTxt = "";
+  function mashRoles(w){ return (D && D.mash && D.mash.keys && D.mash.keys[dk(w)]) || []; }
+  function mk(w, x){ return dk(w) + "_" + x.k; }
+  function mashOf(w, x){ var m = MD[mk(w, x)]; if (!m || !m.d) return null; if (LOCKED && D.submittedAt && m.at > D.submittedAt) return null; return m; }
+  function freed(w, x, m){ var f = ((D.mash || {}).free || {})[mk(w, x)]; return !!f && m.at <= f; }
+  function holdOf(w, x){ var m = mashOf(w, x); if (!m || m.d === "ok" || freed(w, x, m)) return 0; return m.d === "all" ? Number(x.a) || 0 : Math.min(Number(m.amt) || 0, Number(x.a) || 0); }
+  function heldAll(){ return W().reduce(function(s, w){ return s + mashRoles(w).reduce(function(t, x){ return t + holdOf(w, x); }, 0); }, 0); }
+  function mashMax(w){ return mashRoles(w).reduce(function(t, x){ var m = MD[mk(w, x)]; return holdOf(w, x) > 0 ? Math.max(t, m.at || 0) : t; }, 0); }
+  function mashAlert(w){ var d = decOf(w); return !LOCKED && d.d === "ok" && mashMax(w) > (d.m || 0); }
+  function untilTxt(u){ var p = String(u || "").split("-"); return p.length === 3 ? "עד " + Number(p[2]) + "." + Number(p[1]) : "עד שיודיע"; }
+  function mashHtml(w, i){
+    var R = mashRoles(w); if (!R.length) return "";
+    var h = '<div class="mz"><div class="lh">המשגיח' + (R.length > 1 ? " · לפי תורנות" : "") + '</div>' + R.map(function(x){
+      var m = mashOf(w, x), c = "", t = LOCKED && WHY === "submitted" ? "לא נבדק עד שליחת האישור" : "עוד לא בדק";
+      if (m && m.d === "ok") { c = "ok"; t = "בוצע"; }
+      else if (m && freed(w, x, m)) { c = "ok"; t = "עוכב, ושוחרר על ידי " + (D.fromFirst || "נפתלי"); }
+      else if (m) { c = "hld"; t = "לעכב " + (m.d === "all" ? "הכול (" + money(x.a) + ")" : money(holdOf(w, x)) + " מתוך " + money(x.a)) + " · " + untilTxt(m.until); }
+      var why = m && m.d !== "ok" ? ((D.mash || {}).why || {})[mk(w, x)] : "";
+      return '<div class="mzr">' + (R.length > 1 ? '<span>' + esc(x.t) + '</span>' : '') + '<b class="' + c + '">' + esc(t) + '</b></div>' + (why ? '<div class="mut">' + esc(why) + '</div>' : '');
+    }).join("") + '</div>';
+    if (mashAlert(w)) h += '<div class="note mza"><div><b>המשגיח סימן עיכוב אחרי שאישרת.</b> האישור שלך נשמר, והחלק המעוכב ימתין לשחרור.</div><div class="b2"><button type="button" data-a="m-keep" data-i="' + i + '">ראיתי, להשאיר</button><button type="button" class="w" data-a="m-redo" data-i="' + i + '">לסמן מחדש</button></div></div>';
+    return h;
   }
 
   function lineHtml(l){
@@ -163,6 +192,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       '<div class="eh"><div class="row"><div class="av">' + esc(w.ini || "") + '</div><div><div class="nm">' + esc(w.name) + '</div>' + (w.roles ? '<span class="chip">' + esc(w.roles) + '</span>' : '') + '</div></div>' +
       '<div class="tot"><small>לתשלום</small><b>' + money(w.total) + '</b></div></div>' +
       '<div class="lines"><div class="lh">על מה התשלום</div>' + (w.lines || []).map(lineHtml).join("") + '</div>';
+    h += mashHtml(w, i);
     if (w.upd) h += '<div class="upd">' + ic("info", 16) + '<span>' + esc(w.upd) + '</span></div>';
     if (w.frozen) h += '<div class="chg">' + esc(w.frozen) + '</div>';
     if (w.changes && w.changes.length) h += '<div class="chg"><b>מה השתנה' + (w.prevTxt ? " מהפעימה הקודמת (" + esc(w.prevTxt) + ")" : "") + ':</b> ' + w.changes.map(esc).join(" · ") + '</div>';
@@ -212,6 +242,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       '<div class="row"><span class="ico" style="background:#c67139;color:#fff">' + ic("bld") + '</span><div><div class="h" style="font-size:18px">ניהול הבניין</div><div style="font-size:12.5px;color:#d8cfc2">בקשת אישור מ' + esc(D.from || "נפתלי רוזנברג") + '</div></div></div>' +
       '<div><div class="h" style="font-size:23px;line-height:1.25">' + esc(D.title || "אישור תשלומי צוות ותורנים") + (D.round > 1 ? " · סבב " + D.round : "") + '</div><div style="font-size:14px;color:#d8cfc2;margin-top:2px">' + esc(D.label || "") + '</div></div>' +
       '<div class="stats"><div><small>סה״כ לתשלום</small><b style="color:#f2c14e">' + money(D.total) + '</b></div><div><small>מקבלים</small><b>' + n + '</b></div><div><small>נבדקו</small><b>' + c.n + '/' + n + '</b></div></div>' +
+      '<div class="liv" id="liv"' + (LOCKED || !D.mash ? ' hidden' : '') + '><i></i><span>' + esc(liveTxt || "מתעדכן לבד עם הבדיקה של המשגיח") + (heldAll() ? ' · מומלץ לעכב ' + money(heldAll()) : '') + '</span></div>' +
       '<div class="bar"><i style="width:' + pct(c.ok) + '%;background:#3fbf73"></i><i style="width:' + pct(c.q) + '%;background:#e8a23a"></i><i style="width:' + pct(c.no) + '%;background:#e5584f"></i></div>' +
       '<div class="saved" id="saved"></div></header>';
     if (LOCKED) {
@@ -339,6 +370,8 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
       } else setTimeout(function(){ var t = document.getElementById("n" + i); if (t) t.focus({ preventScroll: false }); }, 60);
       return;
     }
+    if (a === "m-keep") { var yk = window.scrollY; put(w, {}); render(); window.scrollTo(0, yk); toast("האישור נשאר"); return; }
+    if (a === "m-redo") { var yr = window.scrollY; put(w, { d: "" }); render(); window.scrollTo(0, yr); return; }
     if (a === "addnote") { DEC[dk(w)] = Object.assign({}, decOf(w), { note: " " }); render(); var t = document.getElementById("n" + i); if (t) { t.value = ""; t.focus(); } return; }
   });
   document.addEventListener("input", function(e){
@@ -392,18 +425,64 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     });
   }
 
-  /* ---------- טעינה ---------- */
+  /* ---------- טעינה + עדכון חי ---------- */
   if (!token || !/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center">הקישור לא תקין. אפשר לבקש קישור חדש.</div>'; return; }
   ref = db.collection("mgrApprovals").doc(token);
+  function lockState(){
+    LOCKED = false; WHY = "";
+    if (D.status === "submitted") { LOCKED = true; WHY = "submitted"; }
+    else if (D.status === "cancelled") { LOCKED = true; WHY = "cancelled"; }
+    else if (D.expiresAt && Date.now() > D.expiresAt) { LOCKED = true; WHY = "expired"; }
+  }
+  /* ציור מחדש בלי לאבד את מה שהמנהל כותב עכשיו ואת המקום בדף */
+  function softRender(){
+    var ae = document.activeElement, id = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? ae.id : "", wid = "", pos = null, y = window.scrollY, anc = null, top = 0, i;
+    document.querySelectorAll("[data-a=note],[data-a=sug]").forEach(function(el){ el._w = (W()[Number(el.getAttribute("data-i"))] || {}).id; });
+    var typed = [];
+    document.querySelectorAll("[data-a=note],[data-a=sug]").forEach(function(el){ typed.push({ w: el._w, a: el.getAttribute("data-a"), v: el.value }); if (el === ae) { wid = el._w; try { pos = [el.selectionStart, el.selectionEnd]; } catch (e) {} } });
+    var ap = document.getElementById("appr"), apv = ap ? ap.value : null;
+    var cards = document.querySelectorAll(".emp"); for (i = 0; i < cards.length; i++) { var b = cards[i].getBoundingClientRect(); if (b.bottom > 60) { anc = cards[i].id; top = b.top; break; } }
+    D = NEXT || D; NEXT = null; firstPaint = false; render();
+    typed.forEach(function(t){ var n = W().findIndex(function(w){ return w.id === t.w; }); if (n < 0) return; var el = document.getElementById((t.a === "note" ? "n" : "s") + n); if (el) el.value = t.v; });
+    if (apv !== null && document.getElementById("appr")) document.getElementById("appr").value = apv;
+    if (id) { var f = null; if (wid !== "") { var n2 = W().findIndex(function(w){ return w.id === wid; }); f = n2 >= 0 ? document.getElementById(id.charAt(0) + n2) : null; } else f = document.getElementById(id); if (f) { f.focus({ preventScroll: true }); try { if (pos && pos[0] !== null) f.setSelectionRange(pos[0], pos[1]); } catch (e) {} } }
+    var an = anc && document.getElementById(anc); if (an) window.scrollBy(0, an.getBoundingClientRect().top - top); else window.scrollTo(0, y);
+  }
+  var NEXT = null;
+  function sig(x){ return JSON.stringify([x.status, x.updatedAt || 0, x.expiresAt || 0, x.mash || null, (x.workers || []).length, x.total]); }
+  function onDoc(v){
+    if (sig(v) === sig(D)) {                                /* רק הסימונים שלי (אולי ממכשיר אחר) */
+      var ch = false; Object.keys(v.dec || {}).forEach(function(k){ if (((v.dec[k] || {}).at || 0) > ((DEC[k] || {}).at || 0)) { DEC[k] = v.dec[k]; ch = true; } });
+      D.dec = v.dec; if (ch) softRender(); return;
+    }
+    var moved = (v.updatedAt || 0) !== (D.updatedAt || 0);
+    /* סימון שנפתלי ביטל כי הסכום השתנה יורד; סימון שלי שעוד בדרך לענן נשאר */
+    var nd = v.dec || {}; Object.keys(DEC).forEach(function(k){ var o = DEC[k] || {}; if ((o.at || 0) > ((nd[k] || {}).at || 0) && Date.now() - (o.at || 0) < 4000) nd[k] = o; });
+    NEXT = v; DEC = nd;
+    var was = LOCKED, old = D; D = v; lockState(); D = old;
+    if (moved && !LOCKED) { liveTxt = "הפעימה עודכנה עכשיו"; toast((D.fromFirst || "נפתלי") + " עדכן את הפעימה. מה שסימנת נשמר."); }
+    if (LOCKED && !was) unmodal();
+    softRender(); watchMash();
+  }
+  function watchMash(){
+    var id = (D && D.mash && D.mash.pub) || ""; if (LOCKED && WHY === "submitted" && unMash) { unMash(); unMash = null; return; }
+    if (!id || id === mashId) return;
+    if (unMash) unMash(); mashId = id; var first = true;
+    unMash = db.collection("mashPub").doc(id).onSnapshot(function(s){
+      var v = s.exists ? (s.data() || {}) : {}, n = v.dec || {};
+      if (JSON.stringify(n) === JSON.stringify(MD)) { first = false; return; }
+      var who = []; if (!first) W().forEach(function(w){ if (mashRoles(w).some(function(x){ return JSON.stringify(n[mk(w, x)]) !== JSON.stringify(MD[mk(w, x)]); })) who.push(w.name); });
+      MD = n; if (who.length) liveTxt = "עודכן עכשיו: המשגיח סימן אצל " + who.slice(0, 2).join(", ") + (who.length > 2 ? " ועוד" : "");
+      first = false; if (!PDF_ONLY) softRender();
+    }, function(e){ console.warn(e); unMash = null; mashId = ""; });
+  }
   ref.get().then(function(snap){
     if (!snap.exists) { app.innerHTML = '<div class="center">הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש.</div>'; return; }
     D = snap.data() || {};
     DEC = D.dec || {};
-    if (D.status === "submitted") { LOCKED = true; WHY = "submitted"; }
-    else if (D.status === "cancelled") { LOCKED = true; WHY = "cancelled"; }
-    else if (D.expiresAt && Date.now() > D.expiresAt) { LOCKED = true; WHY = "expired"; }
+    lockState();
     if (PDF_ONLY) { printDoc(true, true); return; }
-    render();
+    render(); watchMash();
     if (!LOCKED) {
       var upd = { seenAt: Date.now() }; if (!D.firstSeenAt) upd.firstSeenAt = upd.seenAt;
       ref.update(upd).catch(function(){});
@@ -413,6 +492,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
         setTimeout(function(){ var el = document.getElementById("e" + W()[nx].id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400);
       }
     }
+    if (WHY !== "submitted") ref.onSnapshot(function(s){ if (!s.exists || s.metadata.hasPendingWrites) return; onDoc(s.data() || {}); }, function(e){ console.warn(e); });
   }).catch(function(e){
     console.error(e);
     app.innerHTML = '<div class="center">לא הצלחתי לפתוח את הקישור. בדוק אינטרנט ונסה שוב בעוד רגע.</div>';
