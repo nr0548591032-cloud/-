@@ -201,7 +201,7 @@
       '<div class="lx-side"><div class="lx-hi"><span>' + esc(new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(now)) + ' · ' + esc(dbHebDate(now)) + ' · <span id="dbClock">' + now.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) + '</span></span>' +
         '<h1>' + esc(dbGreeting(now.getHours())) + (admin() ? ", נפתלי" : "") + '</h1><p>' + lineOf(M0, alerts) + '</p></div>' +
         '<section class="lx-panel" aria-live="polite">' + panel(M0, false) + '</section>' +
-        '<div class="lx-acts">' + (admin() ? '<button type="button" class="lx-btn p big" data-lx="focus">' + ic("focus", 18) + 'דבר אחד בכל פעם</button><button type="button" class="lx-btn big" data-sh="plus">' + ic("plus", 17) + 'חדש</button>' : '') +
+        '<div class="lx-acts">' + (admin() ? '<button type="button" class="lx-btn p big" data-lx="focus">' + ic("focus", 18) + 'דבר אחד בכל פעם</button><button type="button" class="lx-btn big" data-sh="plus">' + ic("plus", 17) + 'חדש</button>' + (window.lxRulesBtn ? window.lxRulesBtn() : '') : '') +
           '<span class="lx-health ' + H.tone + '" title="' + esc(H.label) + '">מצב הבניין <b>' + H.s + '</b> מתוך 100</span></div></div>' +
       '<div class="lx-bw">' + building(k, Math.round(58 * k / .405), 72, false, M0, S.gen ? -1 : S.sel) + '</div></section>' +
       (T.length ? '<section class="lx-tiles">' + T.map(function(t, i){ return '<button type="button" class="lx-tile" data-lx-tile="' + i + '"><span>' + ic(t.i) + esc(t.l) + '</span><b>' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></button>'; }).join("") + '</section>' : '');
@@ -215,7 +215,7 @@
     LAST = { M0: M0 };
     return '<div class="lx-mob"><section class="lx-scene mini ' + skyOf(new Date().getHours()) + '" data-lx-scene="mini">' + STARS + '<span class="lx-orb" aria-hidden="true"></span>' + FAR + '<p class="lx-line">' + lineOf(M0, alerts || []) + '</p><div class="lx-bw">' + building(k, 38, 38, true, M0, S.gen ? -1 : S.sel) + '</div></section>' +
       '<section class="lx-panel mini" aria-live="polite">' + panel(M0, true) + '</section></div>' +
-      (admin() ? '<button type="button" class="lx-btn p big wide" data-lx="focus">' + ic("focus", 19) + 'דבר אחד בכל פעם</button>' : '');
+      (admin() ? '<button type="button" class="lx-btn p big wide" data-lx="focus">' + ic("focus", 19) + 'דבר אחד בכל פעם</button>' + (window.lxRulesBtn ? window.lxRulesBtn(true) : '') : '');
   };
   window.luxSig = function(){ return [S.sel, S.gen, S.all, skyOf(new Date().getHours()), window.innerWidth].join("|"); };
 
@@ -319,6 +319,7 @@
       out.push({ r: 2.5 + i * .01, key: "m:" + x.id, area: "המשימות שלי", h: x.title, p: x.due ? (tkDaysTo(x.due) < 0 ? "מחכה " + -tkDaysTo(x.due) + " ימים." : "להיום.") : "", b: "סימון שבוצע", go: function(){ var y = (data.myTasks || []).find(function(z){ return z.id === x.id; }); if (y && !y.done) mtToggle(x.id); }, done: true,
         x: { l: "פתיחה", go: function(){ tab("tasks", function(){ var m = document.querySelector('[data-mt-mode="mine"]'); if (m && m.getAttribute("aria-selected") !== "true") m.click(); setTimeout(function(){ mtOpenEdit(x.id); }, 150); }); } } });
     });
+    if (window.lxRulesQueue) try { out = out.concat(window.lxRulesQueue()); } catch (e) { console.warn("lux:", e); }
     var sz = snoozed();
     return out.filter(function(x){ return !sz[x.key]; }).sort(function(a, b){ return a.r - b.r; });
   }

@@ -26,7 +26,7 @@
   var can = function(t){ return allowed().indexOf(t) !== -1; };
   var go = function(t){ if (can(t)) call("switchTab", t); };
   var cur = function(){ var s = document.querySelector("main section.tab.active"); return s ? s.id.replace(/^tab-/, "") : ""; };
-  var col = function(t){ return "var(--m-" + t + ", #645c50)"; };
+  var col = function(t){ return "var(--m-" + t + ", #526078)"; };
   var later = function(fn, ms){ setTimeout(function(){ try { fn(); } catch (e) { console.warn("shell:", e); } }, ms || 80); };
 
   var P = {
@@ -115,7 +115,7 @@
     if (now) rm(); else setTimeout(rm, 230);
     if (o.onClose) try { o.onClose(); } catch (e) {}
   }
-  var head = function(title, sub){ return '<div class="sh-head"><div><h3>' + esc(title) + '</h3>' + (sub ? '<div style="font-size:12.5px;color:var(--ink-soft,#645c50)">' + esc(sub) + '</div>' : '') + '</div><button class="sh-x" type="button" data-sh-close aria-label="סגירה">' + ic("x", 18) + '</button></div>'; };
+  var head = function(title, sub){ return '<div class="sh-head"><div><h3>' + esc(title) + '</h3>' + (sub ? '<div style="font-size:12.5px;color:var(--ink-soft,#526078)">' + esc(sub) + '</div>' : '') + '</div><button class="sh-x" type="button" data-sh-close aria-label="סגירה">' + ic("x", 18) + '</button></div>'; };
 
   /* ---------- הודעה מעוצבת במקום alert ---------- */
   var noteQueue = [];
@@ -173,10 +173,10 @@
   function openPlus(){
     var t = cur(), html = head("מה עושים?");
     if (typeof window.shAI === "function" && isAdmin()) {
-      html += '<button class="sh-ai" type="button" data-sh-ai><span class="sh-ico" style="background:#c67139;color:#fff;width:46px;height:46px">' + ic("spark", 23) + '</span><span style="flex:1"><b style="font-size:15px">צלם או העלה מסמך – הסוכן</b><small>חשבונית, אישור בודק, מחירון, הצעת מחיר – הוא יזהה ויציע, ואתה מאשר</small></span><span style="display:flex;gap:6px"><span class="sh-ico" style="background:#ffffff1f;width:36px;height:36px">' + ic("camera", 18) + '</span><span class="sh-ico" style="background:#ffffff1f;width:36px;height:36px">' + ic("upload", 18) + '</span></span></button>';
+      html += '<button class="sh-ai" type="button" data-sh-ai><span class="sh-ico" style="background:#101c30;color:#fff;width:46px;height:46px">' + ic("spark", 23) + '</span><span style="flex:1"><b style="font-size:15px">צלם או העלה מסמך – הסוכן</b><small>חשבונית, אישור בודק, מחירון, הצעת מחיר – הוא יזהה ויציע, ואתה מאשר</small></span><span style="display:flex;gap:6px"><span class="sh-ico" style="background:#ffffff1f;width:36px;height:36px">' + ic("camera", 18) + '</span><span class="sh-ico" style="background:#ffffff1f;width:36px;height:36px">' + ic("upload", 18) + '</span></span></button>';
     }
     if (typeof window.shVoice === "function" && isAdmin()) {
-      html += '<button class="sh-ai sh-vc" type="button" data-sh-vc><span class="sh-ico" style="background:#6c4fd8;color:#fff;width:46px;height:46px">' + ic("mic", 23) + '</span><span style="flex:1"><b style="font-size:15px">הקלטה קולית</b><small>אמור מה צריך לעשות – משימה, משימה שלי או רכש. הסוכן מציע, אתה מאשר</small></span></button>';
+      html += '<button class="sh-ai sh-vc" type="button" data-sh-vc><span class="sh-ico" style="background:#33496e;color:#fff;width:46px;height:46px">' + ic("mic", 23) + '</span><span style="flex:1"><b style="font-size:15px">הקלטה קולית</b><small>אמור מה צריך לעשות – משימה, משימה שלי או רכש. הסוכן מציע, אתה מאשר</small></span></button>';
     }
     var ctx = t && t !== "dashboard" ? contextLinks(t) : [];
     if (ctx.length) {
@@ -363,13 +363,13 @@
 
   /* ---------- "מה מחכה לך כאן" בראש כל טאב + כפתור ⋯ ---------- */
   /* מבוסס על אותן התראות של לוח הבקרה (dbAlerts) – קריאה בלבד */
-  var alertsCache = { t: 0, list: [] };
+  var alertsCache = { t: 0, list: [], D: null };
   window.shAlertsReset = function(){ alertsCache.t = 0; try { schedule(); } catch (e) {} };
   function alertsFor(t){
     var now = Date.now();
     if (now - alertsCache.t > 4000) {
       alertsCache.t = now;
-      try { alertsCache.list = dbAlerts(dbCollect()) || []; } catch (e) { alertsCache.list = []; }   // eslint-disable-line no-undef
+try { alertsCache.D = dbCollect(); alertsCache.list = dbAlerts(alertsCache.D) || []; } catch (e) { alertsCache.list = []; }   // eslint-disable-line no-undef
     }
     var list = alertsCache.list.filter(function(a){ return a && a.tab === t; });
     /* תוספות לטאבים שאין להם התראה בלוח הבקרה */
@@ -379,7 +379,7 @@
     }
     return list;
   }
-  var LVL = { 1: "#ff8a80", 2: "#ffd166", 3: "rgba(255,255,255,.75)" };
+  var LVL = { 1: "#d9b566", 2: "#d9b566", 3: "rgba(255,255,255,.75)" };
   /* בטלפון, כמו במוקאפ: כלי החיפוש והסינון של הטאב מקופלים מאחורי כפתור "סינון" בפס העליון.
      שום כלי לא הוסר – לחיצה פותחת אותם, ולחיצה נוספת מקפלת. */
   var FOLD = {
@@ -398,32 +398,59 @@
     var st = document.createElement("style"); st.id = "shFoldCss"; st.textContent = "@media (max-width:760px){" + css + "}";
     (document.head || document.documentElement).appendChild(st);
   })();
+  /* שורת המצב בכותרת של כל טאב */
+  function subOf(t){
+    var D = alertsCache.D; if (!D) return "";
+    var n = function(x, one, many){ return x === 1 ? one : x + " " + many; }, m = function(x){ return fmtMoney(Math.round(x || 0)); }, d = data;   // eslint-disable-line no-undef
+    try {
+      if (t === "tasks") return n(D.open.length, "עבודה אחת פתוחה", "עבודות פתוחות בבניין") + (D.late.length ? ", " + D.late.length + " באיחור" : "") + (D.my && D.my.st.open.length ? " · " + D.my.st.open.length + " משימות שלך להיום" : "");
+      if (t === "staff") return D.staff && D.staff.checks.length ? "פעימה " + (D.staff.idx + 1) + " · " + m(D.staff.total) + (D.staff.ended ? " · הסתיימה לפני " + n(D.staff.ended, "יום", "ימים") : "") : "";
+      if (t === "licensing") return D.licExpired.length ? n(D.licExpired.length, "אישור אחד פג", "אישורים פגו") : "אין אישור שפג" + (D.licNoDate.length ? " · ל-" + D.licNoDate.length + " חסר תאריך תפוגה" : "");
+      if (t === "accountant") return D.toApprove.length ? n(D.toApprove.length, "תשלום אחד מחכה לאישור שלך", "תשלומים מחכים לאישור שלך") : "אין תשלומים שמחכים לאישור שלך";
+      if (t === "finance") return m(D.recMonthly) + " בחודש בהתחייבויות קבועות";
+      if (t === "keys") return (d.keysInventory || []).length + " מפתחות · " + n(D.keysLoaned.length, "השאלה אחת פתוחה", "השאלות פתוחות");
+      if (t === "contacts") return (d.contacts || []).filter(function(c){ return c && !c.archived; }).length + " אנשי קשר וספקים";
+      if (t === "files") return D.noReceipt ? n(D.noReceipt, "קבלה אחת חסרה", "קבלות חסרות") : "כל הקבלות במקום";
+      if (t === "equipment") return (d.equipment || []).length + " פריטי ציוד · " + m(D.costTotal) + " תחזוקה השנה";
+      if (t === "projects") return n((d.projects || []).filter(function(p){ return p && p.status !== "הושלם" && p.status !== "בוטל"; }).length, "פרויקט פעיל אחד", "פרויקטים פעילים");
+      if (t === "procurement") return D.sp ? n(D.sp.below || 0, "מוצר אחד מתחת למינימום", "מוצרים מתחת למינימום") : "";
+    } catch (e) {}
+    return "";
+  }
+  var PRI = { tasks: "task", procurement: "order", licensing: "lic", staff: "staff", accountant: "pay", keys: "loan", equipment: "equip", files: "file", projects: "proj", contacts: "contact" };
   function strip(t){
     var sec = document.getElementById("tab-" + t);
     if (!sec) return;
-    if (t === "dashboard" || !isAdmin()) { var old0 = sec.querySelector(":scope > .sh-wait"); if (old0) old0.remove(); return; }
+    if (t === "dashboard") { var old0 = sec.querySelector(":scope > .sh-wait"); if (old0) old0.remove(); return; }
     var el = sec.querySelector(":scope > .sh-wait");
     if (!el) { el = document.createElement("div"); el.className = "sh-wait"; sec.insertBefore(el, sec.firstChild); }
-    var list = alertsFor(t), shown = list.slice(0, 3);
-    el.style.setProperty("--mc", col(t));
-    var sig = t + "|" + document.body.classList.contains("sh-unfold-" + t) + "|" + list.map(function(a){ return a.title + a.n; }).join("|");
+    var adm = isAdmin(), list = adm ? alertsFor(t) : [], shown = list.slice(0, 3), sub = adm ? subOf(t) : "";
+    var pri = adm && PRI[t] ? ACTIONS.filter(function(a){ return a.id === PRI[t] && can(a.t) && a.ok(); })[0] : null;
+    var rules = adm && window.lxRulesCount ? window.lxRulesCount(t) : null;
+    var sig = t + "|" + adm + "|" + sub + "|" + (pri ? pri.id : "") + "|" + rules + "|" + document.body.classList.contains("sh-unfold-" + t) + "|" + list.map(function(a){ return a.title + a.sub + a.n; }).join("|");
     if (el.getAttribute("data-sig") === sig) return;
     el.setAttribute("data-sig", sig);
     el.classList.toggle("sh-calm", !list.length);
-    el.innerHTML = '<div class="sh-wh"><span class="sh-wi">' + ic(TAB_IC[t] || "file", 18) + '</span><b>' + (list.length ? "מה מחכה לך כאן · " + list.length : "הכל מסודר כאן") + '</b>' +
-      (FOLD[t] ? '<button type="button" class="sh-fold" data-sh-fold="' + t + '" aria-pressed="' + (document.body.classList.contains("sh-unfold-" + t)) + '">' + ic("filter", 15) + '<span>סינון</span></button>' : '') +
-      '<button type="button" class="sh-more" data-sh-more="' + t + '" aria-label="כל הפעולות ב' + esc(label(t)) + '">⋯</button></div>' +
-      shown.map(function(a, i){
-        return '<div class="sh-wr"><i style="background:' + (LVL[a.lvl] || LVL[3]) + '"></i><span><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' +
-          (typeof a.act === "function" ? '<button type="button" data-sh-wa="' + i + '">פתח</button>' : '') + '</div>';
-      }).join("") +
-      (list.length > 3 ? '<button type="button" class="sh-wall" data-sh-wall="' + t + '">ועוד ' + (list.length - 3) + '</button>' : '');
+    el.innerHTML = '<header class="lx-hd"><div class="lx-hm"><h1>' + esc(label(t)) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') +
+        (adm ? '<div class="lx-hb">' + (pri ? '<button type="button" class="lx-btn p" data-lx-pri="' + pri.id + '">' + ic("plus", 17) + esc(pri.l) + '</button>' : '') +
+          '<button type="button" class="lx-btn" data-sh-more="' + t + '">' + ic("grid", 16) + '<span><i class="lx-d">כל </i>הפעולות</span></button>' +
+          (rules !== null ? '<button type="button" class="lx-btn" data-lx-rules="' + t + '">' + ic("bolt", 16) + '<span>כללים<i class="lx-d"> קבועים</i>' + (rules ? ' · ' + rules : '') + '</span>' + '</button>' : '') +
+          (FOLD[t] ? '<button type="button" class="lx-btn sh-fold" data-sh-fold="' + t + '" aria-pressed="' + (document.body.classList.contains("sh-unfold-" + t)) + '">' + ic("filter", 15) + '<span>סינון</span></button>' : '') + '</div>' : '') +
+        '</div><svg class="lx-art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ((window.LX_ART || {})[t] || "") + '</svg></header>' +
+      (shown.length ? '<div class="lx-wl">' + shown.map(function(a, i){
+        return '<div class="sh-wr l' + a.lvl + '"><span><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' +
+          (typeof a.act === "function" ? '<button type="button" class="lx-btn" data-sh-wa="' + i + '">' + esc(HOME_BTN[t] || "פתח") + '</button>' : '') + '</div>';
+      }).join("") + (list.length > 3 ? '<button type="button" class="sh-wall" data-sh-wall="' + t + '">ועוד ' + (list.length - 3) + '</button>' : '') + '</div>' : '');
     el._list = list;
   }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-lx-pri]"); if (!b) return;
+    var a = ACTIONS.filter(function(x){ return x.id === b.getAttribute("data-lx-pri"); })[0]; if (a) { bump(a.id); a.run(); }
+  });
   function openWaitAll(t){
     var list = alertsFor(t);
     var sh = sheet(head("מה מחכה לך ב" + label(t), list.length + " פריטים") + '<div class="sh-sgrp">' + list.map(function(a, i){
-      return '<button class="sh-res" type="button" data-i="' + i + '"><span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + (a.lvl === 1 ? "var(--st-red)" : a.lvl === 2 ? "#e8a317" : "#c9bfb1") + '"></span><span style="flex:1;min-width:0"><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span></button>';
+      return '<button class="sh-res" type="button" data-i="' + i + '"><span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + (a.lvl === 1 ? "var(--st-red)" : a.lvl === 2 ? "#b98f3c" : "#b9c5d1") + '"></span><span style="flex:1;min-width:0"><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span></button>';
     }).join("") + '</div>');
     sh.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".sh-res"); if (!b) return; var a = list[Number(b.getAttribute("data-i"))]; closeSheet(); if (a && typeof a.act === "function") later(a.act, 200); });
   }
@@ -456,12 +483,12 @@
      רק תצוגה. הפעולות קוראות לאותן פונקציות של האפליקציה. לוח הבקרה המלא נשאר – כפתור בתחתית. */
   function greet(){ var h = new Date().getHours(); return h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 17 ? "צהריים טובים" : h < 21 ? "ערב טוב" : "לילה טוב"; }
   var HOME_BTN = { licensing: "לטיפול", tasks: "פתח", accountant: "להשלים", finance: "לתשלום", procurement: "להזמנה", equipment: "לחידוש", contacts: "לבקש", keys: "פתח", files: "לשייך", staff: "פתח" };
-  var LVLC = { 1: "#d6362f", 2: "#b86e00", 3: "#2f74d0" }, LVLBG = { 1: "#fde3e1", 2: "#fff0d4", 3: "#e3edfb" };
+  var LVLC = { 1: "#a8341d", 2: "#785200", 3: "#101c30" }, LVLBG = { 1: "#fae6df", 2: "#f8edd2", 3: "#e3edfb" };
   function allAlerts(){ try { return dbAlerts(dbCollect()) || []; } catch (e) { return []; } }   // eslint-disable-line no-undef
   function openAllAlerts(){
     var list = allAlerts();
     var sh = sheet(head("כל מה שמחכה לך", list.length ? list.length + " פריטים" : "") + (list.length ? '<div class="sh-sgrp">' + list.map(function(a, i){
-      return '<button class="sh-res" type="button" data-i="' + i + '"><span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + (LVLC[a.lvl] || "#c9bfb1") + '"></span><span style="flex:1;min-width:0"><b>' + esc(a.title) + '</b><small>' + esc([a.sub, a.tab ? label(a.tab) : ""].filter(Boolean).join(" · ")) + '</small></span></button>';
+      return '<button class="sh-res" type="button" data-i="' + i + '"><span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + (LVLC[a.lvl] || "#b9c5d1") + '"></span><span style="flex:1;min-width:0"><b>' + esc(a.title) + '</b><small>' + esc([a.sub, a.tab ? label(a.tab) : ""].filter(Boolean).join(" · ")) + '</small></span></button>';
     }).join("") + '</div>' : '<div class="sh-empty">הכל מסודר – אין כרגע שום דבר שמחכה לך</div>'));
     sh.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".sh-res"); if (!b) return; var a = list[Number(b.getAttribute("data-i"))]; closeSheet(); if (a && typeof a.act === "function") later(a.act, 200); });
   }
@@ -493,14 +520,14 @@
     var sig = JSON.stringify([lux, top3.map(function(a){ return a.title + a.lvl; }), kpis.map(function(k){ return k.v; }), mt ? mt.map(function(x){ return x.id + ":" + !!x.done + ":" + x.title; }) : 0, alerts.length, wt.length, wt.slice(0, 400)]);
     if (el.getAttribute("data-sig") === sig) return;
     el.setAttribute("data-sig", sig);
-    var tp = function(x){ try { return MT_TYPES[x.type] || MT_TYPES.general; } catch (e) { return { c: "#82796a", p: "" }; } };   // eslint-disable-line no-undef
+    var tp = function(x){ try { return MT_TYPES[x.type] || MT_TYPES.general; } catch (e) { return { c: "#526078", p: "" }; } };   // eslint-disable-line no-undef
     el.innerHTML =
       '<div class="shh-sr"><button type="button" class="shh-srch" data-shh="search">' + ic("search", 19) + '<span>חיפוש בכל המערכת – ספק, משימה, מוצר, מפתח…</span></button>' +
       (typeof window.shVoice === "function" ? '<button type="button" class="shh-mic" data-shh="voice" aria-label="הקלטה קולית">' + ic("mic", 21) + '</button>' : '') + '</div>' + lux +
       '<section class="shh-today">' +
         '<div class="shh-th"><b>' + (alerts.length ? (alerts.length === 1 ? "דבר אחד מחכה לך היום" : alerts.length + " דברים מחכים לך היום") : "הכל מסודר היום") + '</b><span>היום</span></div>' +
         (top3.length ? top3.map(function(a, i){
-          return '<div class="shh-al"><span class="shh-ai" style="background:' + (LVLC[a.lvl] || "#8a7f70") + '">' + ic(TAB_IC[a.tab] || "file", 19) + '</span>' +
+          return '<div class="shh-al"><span class="shh-ai" style="background:' + (LVLC[a.lvl] || "#526078") + '">' + ic(TAB_IC[a.tab] || "file", 19) + '</span>' +
             '<span class="shh-at"><b>' + esc(a.title) + '</b><small>' + esc([label(a.tab), a.sub].filter(Boolean).join(" · ")) + '</small></span>' +
             (typeof a.act === "function" ? '<button type="button" data-shh-a="' + i + '" style="background:' + (LVLBG[a.lvl] || "#eee") + ';color:' + (LVLC[a.lvl] || "#333") + '">' + esc(HOME_BTN[a.tab] || "פתח") + '</button>' : '') + '</div>';
         }).join("") : '<div class="shh-ok">' + ic("check", 20) + '<span>אין אישורים שפגו, משימות באיחור או תשלומים תקועים</span></div>') +
@@ -644,7 +671,7 @@
     document.body.classList.toggle("sh-has-bar", showBar);
     bar.innerHTML = items.map(function(x){
       if (x.fab) return '<div><button class="sh-fab" type="button" data-sh="plus" aria-label="פעולה חדשה">' + ic("plus", 28) + '</button></div>';
-      return '<button class="sh-bi" type="button" data-sh-go="' + x.t + '" style="color:' + col(x.t) + '"><span class="sh-bic">' + ic(TAB_IC[x.t], 22) + '</span><span style="color:#5a524a">' + esc(label(x.t).split(" ")[0]) + '</span></button>';
+      return '<button class="sh-bi" type="button" data-sh-go="' + x.t + '" style="color:' + col(x.t) + '"><span class="sh-bic">' + ic(TAB_IC[x.t], 22) + '</span><span style="color:#3a475e">' + esc(label(x.t).split(" ")[0]) + '</span></button>';
     }).join("");
 
     var canHome = can("dashboard");

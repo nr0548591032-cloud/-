@@ -35,30 +35,30 @@
     if (document.getElementById("vcCss")) return;
     var s = document.createElement("style"); s.id = "vcCss";
     s.textContent =
-      '.vc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.vc-h b{font-family:"Suez One",Rubik,serif;font-weight:400;font-size:20px}.vc-h span{font-weight:700;color:#645c50;font-variant-numeric:tabular-nums}' +
-      '.vc-bars{display:flex;justify-content:center;align-items:center;gap:4px;height:64px;margin:6px 0}.vc-bars i{width:5px;border-radius:5px;background:#c67139;height:8px;transition:height .12s}' +
-      '.vc-bars.idle i{background:#d9d1c4;animation:none!important;height:8px!important}' +
+      '.vc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.vc-h b{font-family:"Suez One",Rubik,serif;font-weight:400;font-size:20px}.vc-h span{font-weight:700;color:#526078;font-variant-numeric:tabular-nums}' +
+      '.vc-bars{display:flex;justify-content:center;align-items:center;gap:4px;height:64px;margin:6px 0}.vc-bars i{width:5px;border-radius:5px;background:#101c30;height:8px;transition:height .12s}' +
+      '.vc-bars.idle i{background:#dbe3ea;animation:none!important;height:8px!important}' +
       '.vc-bars:not(.idle) i{animation:vcWave 1.1s ease-in-out infinite}.vc-bars i:nth-child(3n){animation-delay:-.3s}.vc-bars i:nth-child(3n+1){animation-delay:-.7s}.vc-bars i:nth-child(4n){animation-delay:-.5s}' +
       '@keyframes vcWave{0%,100%{height:8px}50%{height:22px}}.vc-bars.talk i{animation-duration:.45s}.vc-bars.talk i:nth-child(2n){height:40px}' +
       '.vc-sheetfix{overscroll-behavior:contain}' +
-      '.vc-tx{width:100%;min-height:76px;background:#fff;border-radius:14px;padding:12px;font:inherit;font-size:15px;line-height:1.5;border:1.5px solid rgba(32,30,29,.12);resize:vertical;box-sizing:border-box;color:#201e1d}' +
-      '.vc-tip{font-size:12px;color:#7a7166;margin:6px 2px 0}' +
+      '.vc-tx{width:100%;min-height:76px;background:#fff;border-radius:14px;padding:12px;font:inherit;font-size:15px;line-height:1.5;border:1.5px solid rgba(16,28,48,.12);resize:vertical;box-sizing:border-box;color:#101c30}' +
+      '.vc-tip{font-size:12px;color:#526078;margin:6px 2px 0}' +
       '.vc-row{display:flex;gap:8px;margin-top:12px}.vc-btn{flex:1;height:50px;border:none;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}' +
-      '.vc-btn.dark{background:#2b2723;color:#fff}.vc-btn.soft{background:#eee7db;color:#201e1d;flex:0 0 auto;padding:0 16px}.vc-btn[disabled]{opacity:.55;cursor:default}' +
-      '.vc-mic{width:72px;height:72px;border-radius:50%;border:none;background:#c67139;color:#fff;display:flex;align-items:center;justify-content:center;margin:8px auto 0;cursor:pointer;box-shadow:0 8px 20px rgba(198,113,57,.35)}' +
-      '.vc-mic.rec{animation:vcPulse 1.2s ease-in-out infinite}@keyframes vcPulse{50%{box-shadow:0 0 0 12px rgba(198,113,57,.15)}}' +
-      '.vc-sec{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#645c50;margin:14px 2px 8px}' +
-      '.vc-card{background:#fff;border-radius:16px;padding:4px 12px;box-shadow:0 1px 2px rgba(46,43,37,.10)}' +
-      '.vc-f{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(32,30,29,.08)}.vc-f:first-child{border-top:none}' +
+      '.vc-btn.dark{background:#101c30;color:#fff}.vc-btn.soft{background:#edf1f5;color:#101c30;flex:0 0 auto;padding:0 16px}.vc-btn[disabled]{opacity:.55;cursor:default}' +
+      '.vc-mic{width:72px;height:72px;border-radius:50%;border:none;background:#101c30;color:#fff;display:flex;align-items:center;justify-content:center;margin:8px auto 0;cursor:pointer;box-shadow:0 8px 20px rgba(185,143,60,.35)}' +
+      '.vc-mic.rec{animation:vcPulse 1.2s ease-in-out infinite}@keyframes vcPulse{50%{box-shadow:0 0 0 12px rgba(185,143,60,.15)}}' +
+      '.vc-sec{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#526078;margin:14px 2px 8px}' +
+      '.vc-card{background:#fff;border-radius:16px;padding:4px 12px;box-shadow:0 1px 2px rgba(16,28,48,.10)}' +
+      '.vc-f{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(16,28,48,.08)}.vc-f:first-child{border-top:none}' +
       '.vc-fi{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}' +
-      '.vc-f label{width:66px;font-size:12px;color:#645c50;flex:0 0 auto}' +
-      '.vc-f input,.vc-f select{flex:1;min-width:0;height:38px;border:1.5px solid rgba(32,30,29,.12);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;font-weight:600;background:#fbf7f0;color:#201e1d}' +
-      '.vc-seg{display:flex;background:#eee7db;border-radius:12px;padding:3px;gap:2px}.vc-seg button{flex:1;border:none;background:none;border-radius:9px;padding:7px 4px;font:inherit;font-size:12.5px;font-weight:700;color:#645c50;cursor:pointer}' +
-      '.vc-seg button.on{background:#fff;color:#201e1d;box-shadow:0 1px 3px rgba(0,0,0,.1)}' +
-      '.vc-urg{display:flex;gap:6px;flex:1}.vc-urg button{flex:1;height:36px;border-radius:10px;border:1.5px solid rgba(32,30,29,.12);background:#fbf7f0;font:inherit;font-size:13px;font-weight:700;color:#645c50;cursor:pointer}' +
-      '.vc-urg button.on{background:#fde3e1;border-color:#f3b8b2;color:#d6362f}.vc-urg button.on.n{background:#e8f3ec;border-color:#bfe0cb;color:#18864c}' +
-      '.vc-wait{display:flex;align-items:center;gap:10px;justify-content:center;padding:24px 0;color:#645c50;font-weight:600}' +
-      '.vc-spin{width:22px;height:22px;border-radius:50%;border:3px solid #eee7db;border-top-color:#c67139;animation:vcSpin .8s linear infinite}@keyframes vcSpin{to{transform:rotate(360deg)}}';
+      '.vc-f label{width:66px;font-size:12px;color:#526078;flex:0 0 auto}' +
+      '.vc-f input,.vc-f select{flex:1;min-width:0;height:38px;border:1.5px solid rgba(16,28,48,.12);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;font-weight:600;background:#ffffff;color:#101c30}' +
+      '.vc-seg{display:flex;background:#edf1f5;border-radius:12px;padding:3px;gap:2px}.vc-seg button{flex:1;border:none;background:none;border-radius:9px;padding:7px 4px;font:inherit;font-size:12.5px;font-weight:700;color:#526078;cursor:pointer}' +
+      '.vc-seg button.on{background:#fff;color:#101c30;box-shadow:0 1px 3px rgba(0,0,0,.1)}' +
+      '.vc-urg{display:flex;gap:6px;flex:1}.vc-urg button{flex:1;height:36px;border-radius:10px;border:1.5px solid rgba(16,28,48,.12);background:#ffffff;font:inherit;font-size:13px;font-weight:700;color:#526078;cursor:pointer}' +
+      '.vc-urg button.on{background:#fae6df;border-color:#fae6df;color:#a8341d}.vc-urg button.on.n{background:#e8f3ec;border-color:#bfe0cb;color:#155e4a}' +
+      '.vc-wait{display:flex;align-items:center;gap:10px;justify-content:center;padding:24px 0;color:#526078;font-weight:600}' +
+      '.vc-spin{width:22px;height:22px;border-radius:50%;border:3px solid #edf1f5;border-top-color:#b98f3c;animation:vcSpin .8s linear infinite}@keyframes vcSpin{to{transform:rotate(360deg)}}';
     document.head.appendChild(s);
   }
 
@@ -71,7 +71,7 @@
     if (!isAdmin()) return;
     css();
     var bars = ""; for (var i = 0; i < 22; i++) bars += "<i></i>";
-    var sh = sheet('<div class="sh-head"><div><h3>הקלטה קולית</h3><div style="font-size:12.5px;color:#645c50">אמור מה צריך לעשות – הסוכן יציע, ואתה מאשר</div></div>' + X + '</div>' +
+    var sh = sheet('<div class="sh-head"><div><h3>הקלטה קולית</h3><div style="font-size:12.5px;color:#526078">אמור מה צריך לעשות – הסוכן יציע, ואתה מאשר</div></div>' + X + '</div>' +
       '<div class="vc-h"><b id="vcState">' + (SR ? "לחץ על המיקרופון ודבר" : "כתוב מה רצית להגיד") + '</b><span id="vcTime">0:00</span></div>' +
       (SR ? '<div class="vc-bars idle" id="vcBars">' + bars + '</div>' : '') +
       '<textarea class="vc-tx" id="vcText" placeholder="' + (SR ? "מה שתגיד יופיע כאן. אפשר גם לתקן בכתב." : "למשל: יש נזילה בשירותים בקומה 2, לשלוח לשלמה חיים, דחוף, להזכיר לי ביום ראשון") + '"></textarea>' +
@@ -84,7 +84,7 @@
     var ANDROID = /Android/i.test(navigator.userAgent);
     var tip = sh.querySelector(".vc-tip");
     function setState(t){ var el = sh.querySelector("#vcState"); if (el) el.textContent = t; }
-    function setTip(t, warn){ if (tip) { tip.textContent = t; tip.style.color = warn ? "#b86e00" : ""; } }
+    function setTip(t, warn){ if (tip) { tip.textContent = t; tip.style.color = warn ? "#785200" : ""; } }
     function ui(rec_){
       if (mic) { mic.classList.toggle("rec", rec_); mic.setAttribute("aria-label", rec_ ? "עצירה" : "התחלת הקלטה"); }
       if (barsEl) barsEl.classList.toggle("idle", !rec_);
@@ -192,18 +192,18 @@
     var items = Array.isArray(v.items) ? v.items : [];
     var title = v.title || "";
     if (kind === "purchase" && items.length) title = "להזמין" + (v.assignee ? " מ" + v.assignee : "") + ": " + items.map(function(x){ return x.name + (x.qty ? " " + x.qty + (x.unit ? " " + x.unit : "") : ""); }).join(", ");
-    var sh = sheet('<div class="sh-head"><div><h3>הסוכן הבין</h3><div style="font-size:12.5px;color:#645c50">תקן אם צריך – שום דבר לא נשמר עד שתלחץ "צור"</div></div>' + X + '</div>' +
-      '<div style="background:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#645c50">"' + esc(text) + '"</div>' +
-      (warn ? '<div class="vc-tip" style="color:#b86e00">' + esc(warn) + ' – מילאתי מהטקסט, אפשר לתקן.</div>' : '') +
+    var sh = sheet('<div class="sh-head"><div><h3>הסוכן הבין</h3><div style="font-size:12.5px;color:#526078">תקן אם צריך – שום דבר לא נשמר עד שתלחץ "צור"</div></div>' + X + '</div>' +
+      '<div style="background:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#526078">"' + esc(text) + '"</div>' +
+      (warn ? '<div class="vc-tip" style="color:#785200">' + esc(warn) + ' – מילאתי מהטקסט, אפשר לתקן.</div>' : '') +
       '<div class="vc-sec">' + ic("spark", 15) + ' מה ליצור</div>' +
       '<div class="vc-seg" id="vcKind"><button type="button" data-k="ops_task">משימת תפעול</button><button type="button" data-k="my_task">משימה שלי</button><button type="button" data-k="purchase">רכש</button></div>' +
       '<div class="vc-card" style="margin-top:10px">' +
-        '<div class="vc-f"><span class="vc-fi" style="background:#6c4fd81c;color:#6c4fd8">' + ic("task", 16) + '</span><label>מה</label><input id="vcTitle" value="' + esc(title) + '"></div>' +
-        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#5f7f3a1c;color:#5f7f3a">' + ic("place", 16) + '</span><label>איפה</label><input id="vcPlace" value="' + esc(v.place || "") + '" placeholder="לא נאמר"></div>' +
-        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#e07a1f1c;color:#e07a1f">' + ic("who", 16) + '</span><label>איש מקצוע</label><select id="vcWho"><option value="">לא שובץ</option>' + names.map(opt).join("") + '</select></div>' +
-        '<div class="vc-f"><span class="vc-fi" style="background:#d6362f1c;color:#d6362f">' + ic("alert", 16) + '</span><label>דחיפות</label><div class="vc-urg" id="vcUrg"><button type="button" class="n" data-u="0">רגיל</button><button type="button" data-u="1">דחוף</button></div></div>' +
-        '<div class="vc-f"><span class="vc-fi" style="background:#2f74d01c;color:#2f74d0">' + ic("cal", 16) + '</span><label>עד מתי</label><input id="vcDue" type="date" value="' + esc(v.due || "") + '"></div>' +
-        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#d991001c;color:#d99100">' + ic("clock", 16) + '</span><label>תזכורת לי</label><input id="vcRemind" type="date" value="' + esc(v.remind || "") + '"></div>' +
+        '<div class="vc-f"><span class="vc-fi" style="background:#33496e1c;color:#33496e">' + ic("task", 16) + '</span><label>מה</label><input id="vcTitle" value="' + esc(title) + '"></div>' +
+        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#5f7f3a1c;color:#155e4a">' + ic("place", 16) + '</span><label>איפה</label><input id="vcPlace" value="' + esc(v.place || "") + '" placeholder="לא נאמר"></div>' +
+        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#8a64201c;color:#8a6420">' + ic("who", 16) + '</span><label>איש מקצוע</label><select id="vcWho"><option value="">לא שובץ</option>' + names.map(opt).join("") + '</select></div>' +
+        '<div class="vc-f"><span class="vc-fi" style="background:#a8341d1c;color:#a8341d">' + ic("alert", 16) + '</span><label>דחיפות</label><div class="vc-urg" id="vcUrg"><button type="button" class="n" data-u="0">רגיל</button><button type="button" data-u="1">דחוף</button></div></div>' +
+        '<div class="vc-f"><span class="vc-fi" style="background:#101c301c;color:#101c30">' + ic("cal", 16) + '</span><label>עד מתי</label><input id="vcDue" type="date" value="' + esc(v.due || "") + '"></div>' +
+        '<div class="vc-f vc-ops"><span class="vc-fi" style="background:#b98f3c1c;color:#b98f3c">' + ic("clock", 16) + '</span><label>תזכורת לי</label><input id="vcRemind" type="date" value="' + esc(v.remind || "") + '"></div>' +
       '</div>' +
       (v.notes ? '<div class="vc-tip">פרטים נוספים שייכנסו להערות: ' + esc(v.notes) + '</div>' : '') +
       '<div class="vc-row" id="vcActs"></div>');

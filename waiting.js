@@ -43,12 +43,12 @@
   const ic = (n, s) => `<svg viewBox="0 0 24 24" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ""}</svg>`;
 
   const SRC = {
-    task:  { l: "משימות",             full: "משימות שנשלחו לאנשי מקצוע", c: "#8c491a", bg: "#ffe1d0", dot: "#c67139", tab: "tasks" },
-    quote: { l: "הצעות מחיר",        full: "בקשות להצעת מחיר",          c: "#5a3fc0", bg: "#ece7fd", dot: "#6c4fd8", tab: "projects" },
-    doc:   { l: "מסמכים מספקים",     full: "בקשת מסמך מספק",             c: "#3f4a2c", bg: "#e1eecc", dot: "#5f7f3a", tab: "contacts" },
+    task:  { l: "משימות",             full: "משימות שנשלחו לאנשי מקצוע", c: "#785711", bg: "#f8edd2", dot: "#101c30", tab: "tasks" },
+    quote: { l: "הצעות מחיר",        full: "בקשות להצעת מחיר",          c: "#5a3fc0", bg: "#edf1f5", dot: "#33496e", tab: "projects" },
+    doc:   { l: "מסמכים מספקים",     full: "בקשת מסמך מספק",             c: "#155e4a", bg: "#e0f0ea", dot: "#2f7d66", tab: "contacts" },
     order: { l: "הזמנות רכש",        full: "הזמנות שלא סומנו כהתקבלו",   c: "#0b6e6e", bg: "#d6f1ef", dot: "#0e8a8a", tab: "procurement" },
-    lic:   { l: "רישוי",              full: "רישוי – ממתין לבודק",        c: "#9a3412", bg: "#ffd9cc", dot: "#b4441a", tab: "licensing" },
-    acct:  { l: "מנהל החשבונות",     full: "משלוחים למנהל החשבונות",     c: "#2563c4", bg: "#e1ecfb", dot: "#2f74d0", tab: "accountant" }
+    lic:   { l: "רישוי",              full: "רישוי – ממתין לבודק",        c: "#785200", bg: "#fae6df", dot: "#a8341d", tab: "licensing" },
+    acct:  { l: "מנהל החשבונות",     full: "משלוחים למנהל החשבונות",     c: "#0d4f5c", bg: "#e3eff3", dot: "#101c30", tab: "accountant" }
   };
 
   /* ---------- הגדרות (uiPrefs.waiting) ---------- */
@@ -260,45 +260,45 @@
 .wt-sec{display:flex;flex-direction:column;gap:12px}
 .wt-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .wt-h .t{flex:1 1 220px;min-width:0}
-.wt-h .t small{display:block;font-size:12.5px;color:#645c50;font-weight:500;margin-top:2px}
+.wt-h .t small{display:block;font-size:12.5px;color:#526078;font-weight:500;margin-top:2px}
 .wt-pills{display:flex;gap:6px;flex-wrap:wrap}
-.wt-pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eee7db;color:#4d463c}.wt-pill.over{background:#ffd9cc;color:#8c491a}
+.wt-pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#edf1f5;color:#3a475e}.wt-pill.over{background:#fae6df;color:#785711}
 .wt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.wt-seg{display:inline-flex;background:#eee7db;border-radius:999px;padding:3px;gap:2px}
-.wt-seg button{border:0;background:transparent;min-height:32px;padding:0 12px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;color:#4d463c;cursor:pointer}
-.wt-seg button.on{background:#fff;color:#201e1d;box-shadow:0 1px 3px rgba(46,43,37,.18)}
-.wt-chip{min-height:32px;padding:0 11px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;background:transparent;border:1px solid var(--wc,#201e1d);color:var(--wc,#201e1d)}
-.wt-chip.on{background:#201e1d;border-color:#201e1d;color:#f9f4ed}
-.wt-x{width:36px;height:36px;border-radius:11px;border:0;background:#eee7db;color:#4d463c;display:inline-grid;place-items:center;cursor:pointer}
-.wt-grp{background:#fbf7f0;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(32,30,29,.08)}
+.wt-seg{display:inline-flex;background:#edf1f5;border-radius:999px;padding:3px;gap:2px}
+.wt-seg button{border:0;background:transparent;min-height:32px;padding:0 12px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;color:#3a475e;cursor:pointer}
+.wt-seg button.on{background:#fff;color:#101c30;box-shadow:0 1px 3px rgba(16,28,48,.18)}
+.wt-chip{min-height:32px;padding:0 11px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;background:transparent;border:1px solid var(--wc,#101c30);color:var(--wc,#101c30)}
+.wt-chip.on{background:#101c30;border-color:#101c30;color:#fffdf7}
+.wt-x{width:36px;height:36px;border-radius:11px;border:0;background:#edf1f5;color:#3a475e;display:inline-grid;place-items:center;cursor:pointer}
+.wt-grp{background:#ffffff;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(16,28,48,.08)}
 .wt-gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.wt-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff9f2;flex:0 0 auto}
-.wt-gh .n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.wt-gh .n b{font-size:15px}.wt-gh .n span{font-size:12px;color:#645c50}
-.wt-it{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:8px 10px;flex-wrap:wrap;border:1px solid rgba(32,30,29,.07)}
+.wt-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#f9fbfc;flex:0 0 auto}
+.wt-gh .n{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}.wt-gh .n b{font-size:15px}.wt-gh .n span{font-size:12px;color:#526078}
+.wt-it{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:8px 10px;flex-wrap:wrap;border:1px solid rgba(16,28,48,.07)}
 .wt-ic{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center}
 .wt-it .tx{flex:1 1 220px;min-width:0;text-align:right;border:0;background:transparent;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.wt-it .tx b{font-size:14px;font-weight:600}.wt-it .tx small{font-size:12px;color:#645c50}
+.wt-it .tx b{font-size:14px;font-weight:600}.wt-it .tx small{font-size:12px;color:#526078}
 .wt-age{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px}
-.wt-days{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#e1eecc;color:#3f4a2c}
-.wt-days.over{background:#ffefd6;color:#9a5a00}.wt-days.hot{background:#ffd9cc;color:#8c491a}
-.wt-meter{width:96px;height:5px;border-radius:999px;background:#eee7db;overflow:hidden}.wt-meter span{display:block;height:100%;border-radius:999px;background:#5f7f3a}
-.wt-meter.over span{background:#c98a1b}.wt-meter.hot span{background:#8c491a}
+.wt-days{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#e0f0ea;color:#155e4a}
+.wt-days.over{background:#f8edd2;color:#785200}.wt-days.hot{background:#fae6df;color:#785711}
+.wt-meter{width:96px;height:5px;border-radius:999px;background:#edf1f5;overflow:hidden}.wt-meter span{display:block;height:100%;border-radius:999px;background:#2f7d66}
+.wt-meter.over span{background:#b98f3c}.wt-meter.hot span{background:#785711}
 .wt-btns{display:flex;gap:6px;flex-wrap:wrap}
 .wt-b{min-height:36px;padding:0 11px;border-radius:11px;border:0;font:inherit;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
-.wt-b.wa{background:#dff3e4;color:#1f6a3a}.wt-b.ok{background:#e1eecc;color:#3f4a2c}.wt-b.sn{background:#eee7db;color:#4d463c}.wt-b.main{background:#2b2723;color:#fff;border-radius:999px;min-height:38px;padding:0 14px}
-.wt-quiet{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4d463c;background:#eee7db;border-radius:12px;padding:7px 10px}
-.wt-more{align-self:flex-start;border:0;background:transparent;color:#8c491a;font:inherit;font-weight:600;font-size:13px;min-height:36px;cursor:pointer}
-.wt-strip{display:flex;align-items:center;gap:10px;background:#fff6ee;border:1px dashed #e0a24a;border-radius:14px;padding:8px 10px;flex-wrap:wrap;margin:6px 0;font-family:inherit}
-.wt-strip.hot{border-color:#c4703a;background:#fff0e6}
-.wt-strip .tx{flex:1 1 150px;min-width:0;font-size:13px;line-height:1.35;color:#201e1d}.wt-strip .tx span{color:#645c50}
-#wtModal{position:fixed;inset:0;background:rgba(32,30,29,.4);z-index:760;display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
+.wt-b.wa{background:#dff3e4;color:#1f6a3a}.wt-b.ok{background:#e0f0ea;color:#155e4a}.wt-b.sn{background:#edf1f5;color:#3a475e}.wt-b.main{background:#101c30;color:#fff;border-radius:999px;min-height:38px;padding:0 14px}
+.wt-quiet{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3a475e;background:#edf1f5;border-radius:12px;padding:7px 10px}
+.wt-more{align-self:flex-start;border:0;background:transparent;color:#785711;font:inherit;font-weight:600;font-size:13px;min-height:36px;cursor:pointer}
+.wt-strip{display:flex;align-items:center;gap:10px;background:#f4f7fa;border:1px dashed #d9b566;border-radius:14px;padding:8px 10px;flex-wrap:wrap;margin:6px 0;font-family:inherit}
+.wt-strip.hot{border-color:#b98f3c;background:#f4f7fa}
+.wt-strip .tx{flex:1 1 150px;min-width:0;font-size:13px;line-height:1.35;color:#101c30}.wt-strip .tx span{color:#526078}
+#wtModal{position:fixed;inset:0;background:rgba(16,28,48,.4);z-index:760;display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
 #wtModal.show{display:flex}
-#wtModal .bx{background:#fbf7f0;border-radius:22px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(46,43,37,.25);font-family:inherit}
+#wtModal .bx{background:#ffffff;border-radius:22px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(16,28,48,.25);font-family:inherit}
 #wtModal h3{margin:0;font-family:var(--font-heading,"Suez One",serif);font-weight:400;font-size:20px}
 #wtModal label.row{display:flex;align-items:center;gap:10px;font-size:14px;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer}
-#wtModal input[type=checkbox]{width:19px;height:19px;accent-color:#c67139;flex:0 0 auto}
-#wtModal input[type=number]{width:62px;min-height:40px;border-radius:12px;border:1px solid rgba(32,30,29,.18);background:#fff;font:inherit;text-align:center}
-#wtModal .bubble{background:#dcf5d9;border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13.5px;line-height:1.5;white-space:pre-line}
+#wtModal input[type=checkbox]{width:19px;height:19px;accent-color:#101c30;flex:0 0 auto}
+#wtModal input[type=number]{width:62px;min-height:40px;border-radius:12px;border:1px solid rgba(16,28,48,.18);background:#fff;font:inherit;text-align:center}
+#wtModal .bubble{background:#e0f0ea;border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13.5px;line-height:1.5;white-space:pre-line}
 @media (max-width:760px){.wt-it .wt-btns{width:100%}.wt-it .wt-btns .wt-b{flex:1;justify-content:center}.wt-age{min-width:0}#wtModal{align-items:flex-end;padding:12px 0 0}#wtModal .bx{border-radius:22px 22px 0 0}}
 @media print{#wtModal{display:none !important}}`;
     document.head.appendChild(st);
@@ -310,7 +310,7 @@
   /* כל כפתור נושא את המפתחות של הפריטים שלו (data-wt-i="t12,q3_4"), והפריטים נשלפים מחדש בלחיצה */
   const reg = x => esc(x.map(it => it.key).join(","));
   const fromKeys = s => { const K = String(s || "").split(",").filter(Boolean); invalidate(); const all = collect(); return K.map(k => all.find(x => x.key === k)).filter(Boolean); };
-  const avColor = n => { try { return tkAvaColor(n); } catch (e) { return "#c67139"; } };              // eslint-disable-line no-undef
+  const avColor = n => { try { return tkAvaColor(n); } catch (e) { return "#b98f3c"; } };              // eslint-disable-line no-undef
   const initials = n => { try { return tkInitials(n); } catch (e) { return String(n || "?").charAt(0); } }; // eslint-disable-line no-undef
   function daysTxt(it){ if (it.lateLabel) return it.days <= 1 ? "יום באיחור" : it.days + " ימים באיחור"; return it.days === 0 ? "היום" : it.days === 1 ? "יום אחד" : it.days + " ימים"; }
   function itemHtml(it, quiet, withRemind){
@@ -350,14 +350,14 @@
         const a = g.items[0].acct;
         const subs = [...new Set(g.items.map(x => SRC[x.src].l))].join(" · ");
         const multi = g.items.length > 1;
-        return `<div class="wt-grp"><div class="wt-gh"><span class="wt-av" style="background:${a ? "#2f74d0" : avColor(g.person)}">${esc(initials(g.person))}</span>
+        return `<div class="wt-grp"><div class="wt-gh"><span class="wt-av" style="background:${a ? "#101c30" : avColor(g.person)}">${esc(initials(g.person))}</span>
           <span class="n"><b>${esc(g.person)}</b><span>${multi ? g.items.length + " דברים פתוחים · " : ""}${esc(subs)}</span></span>
           ${multi && !quiet ? `<button type="button" class="wt-b main" data-wt="remind" data-wt-i="${reg(g.items)}">${ic("wa", 15)}תזכורת אחת על ${g.items.length === 2 ? "שניהם" : "כולם"}</button>` : ""}</div>
           ${g.items.map(it => itemHtml(it, quiet, !multi)).join("")}</div>`;
       }).join("");
       if (G.length > gs.length || U.all) body += `<button type="button" class="wt-more" data-wt="all">${U.all ? "הצגת פחות" : "הצגת כל " + G.length + " האנשים"}</button>`;
     }
-    if (!L.length) body = `<div class="wt-grp" style="font-size:13.5px;color:#645c50">אין כאן כרגע.</div>`;
+    if (!L.length) body = `<div class="wt-grp" style="font-size:13.5px;color:#526078">אין כאן כרגע.</div>`;
     return `<section class="db-sec db-in wt-sec" style="--i:2">
       <div class="wt-h"><div class="db-sec-h t" style="margin:0">${ic("clock", 18)}ממתינים לתשובה<small>כל מה ששלחת ועוד לא חזרו אליך · מזכירים אחרי ${N} ימים</small></div>
         <span class="wt-pills"><span class="wt-pill">${vis.length} ממתינים</span>${over ? `<span class="wt-pill over">${over} עבר הזמן</span>` : ""}${snoozedN ? `<button type="button" class="wt-pill" style="border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700" data-wt="snoozed">${U.showSnoozed ? "הסתרת" : ""} ${snoozedN} נדחו</button>` : ""}</span>
@@ -376,7 +376,7 @@
     css();
     const quiet = quietNow();
     const i = reg([it]);
-    return `<div class="wt-strip ${it.hot ? "hot" : ""}" data-wt-strip="${esc(key)}">${ic("clock", 18).replace('stroke="currentColor"', 'stroke="#b86e00"')}
+    return `<div class="wt-strip ${it.hot ? "hot" : ""}" data-wt-strip="${esc(key)}">${ic("clock", 18).replace('stroke="currentColor"', 'stroke="#785200"')}
       <span class="tx"><b>ממתין ל${esc(it.ask)} · ${esc(daysTxt(it))}</b><br><span>${esc(it.meta)}${it.snoozed ? " · נדחה עד " + sdate(W().snooze[it.key]) : ""}</span></span>
       ${quiet ? "" : `<button type="button" class="wt-b wa" data-wt="remind" data-wt-i="${i}">${ic("wa", 14)}תזכורת</button>`}
       <button type="button" class="wt-b ok" data-wt="answered" data-wt-i="${i}">${ic("check", 14)}חזרו אליי</button></div>`;
@@ -389,12 +389,12 @@
     const vis = collect().filter(x => !x.snoozed);
     if (!vis.length) return "";
     const G = groupsOf(vis), over = vis.filter(x => x.over).length;
-    return `<section class="wt-home" style="background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(46,43,37,.08)">
-      <div style="display:flex;align-items:center;gap:8px"><span style="color:#b86e00;display:inline-flex">${ic("clock", 17)}</span><b style="flex:1;font-size:15px">ממתינים לתשובה · ${vis.length}</b>${over ? `<span class="wt-pill over">${over} עבר הזמן</span>` : ""}</div>
+    return `<section class="wt-home" style="background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(16,28,48,.08)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="color:#785200;display:inline-flex">${ic("clock", 17)}</span><b style="flex:1;font-size:15px">ממתינים לתשובה · ${vis.length}</b>${over ? `<span class="wt-pill over">${over} עבר הזמן</span>` : ""}</div>
       ${G.slice(0, 3).map(g => { const a = g.items[0].acct; const top = g.items.reduce((m, x) => x.days > m.days ? x : m, g.items[0]);
-        return `<button type="button" data-wt="person" data-wt-i="${reg(g.items)}" style="display:flex;align-items:center;gap:10px;border:0;background:#fbf7f0;border-radius:14px;padding:9px 10px;text-align:right;font:inherit;color:#201e1d;cursor:pointer;width:100%">
-          <span class="wt-av" style="width:36px;height:36px;font-size:12.5px;background:${a ? "#2f74d0" : avColor(g.person)}">${esc(initials(g.person))}</span>
-          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:14px">${esc(g.person)}</b><span style="font-size:12px;color:#645c50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.items.length > 1 ? g.items.length + " דברים · " + g.items.map(x => SRC[x.src].l).filter((v, i, z) => z.indexOf(v) === i).join(", ") : top.title)}</span></span>
+        return `<button type="button" data-wt="person" data-wt-i="${reg(g.items)}" style="display:flex;align-items:center;gap:10px;border:0;background:#ffffff;border-radius:14px;padding:9px 10px;text-align:right;font:inherit;color:#101c30;cursor:pointer;width:100%">
+          <span class="wt-av" style="width:36px;height:36px;font-size:12.5px;background:${a ? "#101c30" : avColor(g.person)}">${esc(initials(g.person))}</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column"><b style="font-size:14px">${esc(g.person)}</b><span style="font-size:12px;color:#526078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.items.length > 1 ? g.items.length + " דברים · " + g.items.map(x => SRC[x.src].l).filter((v, i, z) => z.indexOf(v) === i).join(", ") : top.title)}</span></span>
           <span class="wt-days ${top.hot ? "hot" : top.over ? "over" : ""}">${esc(daysTxt(top))}</span></button>`; }).join("")}
       ${G.length > 3 ? `<button type="button" class="wt-more" data-wt="home-all">כל ${G.length} האנשים</button>` : ""}
     </section>`;
@@ -402,11 +402,11 @@
   function personSheet(items){
     if (!items.length) return;
     const a = items[0].acct, name = a ? "מנהל החשבונות" : items[0].person, quiet = quietNow();
-    const html = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="wt-av" style="width:42px;height:42px;background:${a ? "#2f74d0" : avColor(name)}">${esc(initials(name))}</span>
-        <div style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">${esc(name)}</b><span style="font-size:12.5px;color:#645c50">${items.length > 1 ? items.length + " דברים מחכים לתשובה" : "מחכה לתשובה"}</span></div>
+    const html = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="wt-av" style="width:42px;height:42px;background:${a ? "#101c30" : avColor(name)}">${esc(initials(name))}</span>
+        <div style="flex:1;display:flex;flex-direction:column"><b style="font-size:16px">${esc(name)}</b><span style="font-size:12.5px;color:#526078">${items.length > 1 ? items.length + " דברים מחכים לתשובה" : "מחכה לתשובה"}</span></div>
         <button class="sh-x" type="button" data-sh-close aria-label="סגירה">${ic("x", 18)}</button></div>
-      <div style="display:flex;flex-direction:column;gap:6px" id="wtPsItems">${items.map(it => `<label style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 11px;font-size:13.5px"><input type="checkbox" checked data-wt-pk="${esc(it.key)}" style="width:19px;height:19px;accent-color:#c67139;flex:0 0 auto"><span style="flex:1;min-width:0">${esc(it.title)}<small style="display:block;color:#645c50;font-size:11.5px">${esc(it.meta)}</small></span><span class="wt-days ${it.hot ? "hot" : it.over ? "over" : ""}">${esc(daysTxt(it))}</span></label>`).join("")}</div>
-      <div class="bubble" id="wtPsMsg" style="background:#dcf5d9;border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13.5px;line-height:1.5;white-space:pre-line;margin-top:10px">${esc(msgFor(items))}</div>
+      <div style="display:flex;flex-direction:column;gap:6px" id="wtPsItems">${items.map(it => `<label style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 11px;font-size:13.5px"><input type="checkbox" checked data-wt-pk="${esc(it.key)}" style="width:19px;height:19px;accent-color:#101c30;flex:0 0 auto"><span style="flex:1;min-width:0">${esc(it.title)}<small style="display:block;color:#526078;font-size:11.5px">${esc(it.meta)}</small></span><span class="wt-days ${it.hot ? "hot" : it.over ? "over" : ""}">${esc(daysTxt(it))}</span></label>`).join("")}</div>
+      <div class="bubble" id="wtPsMsg" style="background:#e0f0ea;border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13.5px;line-height:1.5;white-space:pre-line;margin-top:10px">${esc(msgFor(items))}</div>
       ${quiet ? `<div class="wt-quiet" style="margin-top:10px">${ic("moon", 15)}${esc(quiet)}</div>` : `<button type="button" data-wt="p-send" style="margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:0;background:#1f8a4c;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer">${ic("wa", 18)}${items.length > 1 ? "שליחת תזכורת אחת בוואטסאפ" : "שליחת תזכורת בוואטסאפ"}</button>`}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
         <button type="button" data-wt="p-ok" class="wt-b ok" style="justify-content:center;min-height:44px">${items.length > 1 ? "סימון שחזרו אליי" : "חזרו אליי"}</button>
@@ -421,7 +421,7 @@
     if (!window.shSheet) return;
     window.shSheet(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="flex:1;font-size:16px">ממתינים לתשובה</b><button class="sh-x" type="button" data-sh-close aria-label="סגירה">${ic("x", 18)}</button></div>
       <div style="display:flex;flex-direction:column;gap:6px">${G.map(g => { const top = g.items.reduce((m, x) => x.days > m.days ? x : m, g.items[0]);
-        return `<button type="button" data-wt="person" data-wt-i="${reg(g.items)}" style="display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:12px;padding:9px 10px;text-align:right;font:inherit;color:#201e1d;cursor:pointer"><span class="wt-av" style="width:34px;height:34px;font-size:12px;background:${g.items[0].acct ? "#2f74d0" : avColor(g.person)}">${esc(initials(g.person))}</span><span style="flex:1;min-width:0"><b style="font-size:14px">${esc(g.person)}</b><small style="display:block;color:#645c50;font-size:12px">${esc(g.items.map(x => x.title).join(" · "))}</small></span><span class="wt-days ${top.hot ? "hot" : top.over ? "over" : ""}">${esc(daysTxt(top))}</span></button>`; }).join("")}</div>`);
+        return `<button type="button" data-wt="person" data-wt-i="${reg(g.items)}" style="display:flex;align-items:center;gap:10px;border:0;background:#fff;border-radius:12px;padding:9px 10px;text-align:right;font:inherit;color:#101c30;cursor:pointer"><span class="wt-av" style="width:34px;height:34px;font-size:12px;background:${g.items[0].acct ? "#101c30" : avColor(g.person)}">${esc(initials(g.person))}</span><span style="flex:1;min-width:0"><b style="font-size:14px">${esc(g.person)}</b><small style="display:block;color:#526078;font-size:12px">${esc(g.items.map(x => x.title).join(" · "))}</small></span><span class="wt-days ${top.hot ? "hot" : top.over ? "over" : ""}">${esc(daysTxt(top))}</span></button>`; }).join("")}</div>`);
   }
 
   /* ---------- הגדרות ---------- */
@@ -432,14 +432,14 @@
     const w = W(), N = follow();
     const sample = msgFor([{ src: "task", person: "שלמה חיים", line: "תיקון נזילה בשירותים קומה 2", since: today() }, { src: "task", person: "שלמה חיים", line: "החלפת נורות במסדרון", since: today() }]);
     m.innerHTML = `<div class="bx" role="dialog" aria-modal="true" aria-label="הגדרות מעקב">
-      <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>הגדרה אחת לכל האפליקציה</h3><div style="font-size:12.5px;color:#645c50">חלה על לוח הבקרה ועל הפס "ממתין" בכל הטאבים</div></div><button type="button" class="wt-x" data-wt="m-close" aria-label="סגירה">${ic("x", 16)}</button></div>
+      <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>הגדרה אחת לכל האפליקציה</h3><div style="font-size:12.5px;color:#526078">חלה על לוח הבקרה ועל הפס "ממתין" בכל הטאבים</div></div><button type="button" class="wt-x" data-wt="m-close" aria-label="סגירה">${ic("x", 16)}</button></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap">להזכיר אחרי <input type="number" id="wtDays" min="1" max="30" value="${N}"> ימים בלי תשובה</label>
-      <div style="font-size:12.5px;font-weight:700;color:#645c50">מה נכנס למעקב</div>
+      <div style="font-size:12.5px;font-weight:700;color:#526078">מה נכנס למעקב</div>
       ${Object.keys(SRC).map(k => `<label class="row"><input type="checkbox" data-wt-src="${k}" ${w.src[k] !== false ? "checked" : ""}><span style="width:10px;height:10px;border-radius:50%;background:${SRC[k].dot}"></span><span style="flex:1">${SRC[k].full}</span></label>`).join("")}
       <label class="row"><input type="checkbox" id="wtQuiet" ${w.quiet ? "checked" : ""}>לא להציע תזכורות בשבת ובין 22:00–07:00</label>
-      <div style="font-size:12.5px;font-weight:700;color:#645c50">כך נראית תזכורת מרוכזת</div>
+      <div style="font-size:12.5px;font-weight:700;color:#526078">כך נראית תזכורת מרוכזת</div>
       <div class="bubble">${esc(sample)}</div>
-      <div style="font-size:12px;color:#645c50;line-height:1.5">הפתיחה והסיום לקוחים מהנוסח הקבוע של ההודעות לאנשי מקצוע (בחלון השליחה במשימות).</div>
+      <div style="font-size:12px;color:#526078;line-height:1.5">הפתיחה והסיום לקוחים מהנוסח הקבוע של ההודעות לאנשי מקצוע (בחלון השליחה במשימות).</div>
       <div style="display:flex;gap:8px"><button type="button" class="wt-b main" data-wt="m-save">שמירה</button><button type="button" class="wt-b sn" data-wt="m-close">ביטול</button></div>
     </div>`;
     m.classList.add("show");

@@ -13,7 +13,7 @@
   var isAdmin = function(){ try { return currentRole === "admin"; } catch (e) { return false; } };   // eslint-disable-line no-undef
   var label = function(t){ try { return tabLabels[t] || t; } catch (e) { return t; } };               // eslint-disable-line no-undef
   var TABS = ["tasks", "procurement", "licensing", "equipment", "keys", "contacts", "files", "projects", "finance"];
-  var COL = function(t){ return "var(--m-" + t + ", #645c50)"; };
+  var COL = function(t){ return "var(--m-" + t + ", #526078)"; };
   var TEMPLATES = [
     { l: "איש תחזוקה", tabs: { tasks: "edit", equipment: "edit", licensing: "view" } },
     { l: "טבח", tabs: { procurement: "edit" } },
@@ -26,9 +26,9 @@
   var close = function(){ if (window.shClose) window.shClose(); };
   var note = function(m){ if (window.shNote) window.shNote(m); };
   var X = '<button class="sh-x" type="button" data-sh-close aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  var head = function(t, s){ return '<div class="sh-head"><div><h3>' + esc(t) + '</h3>' + (s ? '<div style="font-size:12.5px;color:#645c50">' + esc(s) + '</div>' : '') + '</div>' + X + '</div>'; };
+  var head = function(t, s){ return '<div class="sh-head"><div><h3>' + esc(t) + '</h3>' + (s ? '<div style="font-size:12.5px;color:#526078">' + esc(s) + '</div>' : '') + '</div>' + X + '</div>'; };
   var chip = function(t, lv){ return '<span style="display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,' + COL(t) + ' 13%, transparent);color:' + COL(t) + '">' + esc(label(t)) + (lv ? ' · ' + (lv === "edit" ? "עריכה" : "צפייה") : '') + '</span>'; };
-  var btn = function(attr, txt, dark, extra){ return '<button type="button" ' + attr + ' style="' + (extra || "") + 'min-height:42px;border:none;border-radius:12px;padding:0 14px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;' + (dark ? "background:#2b2723;color:#fff" : "background:#eee7db;color:#201e1d") + '">' + txt + '</button>'; };
+  var btn = function(attr, txt, dark, extra){ return '<button type="button" ' + attr + ' style="' + (extra || "") + 'min-height:42px;border:none;border-radius:12px;padding:0 14px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;' + (dark ? "background:#101c30;color:#fff" : "background:#edf1f5;color:#101c30") + '">' + txt + '</button>'; };
 
   async function list(){
     var snap = await col().get();
@@ -44,19 +44,19 @@
     try { users = await list(); } catch (e) { if (sh) sh.innerHTML = '<div class="sh-grab"></div>' + head("משתמשים והרשאות") + '<div class="sh-note"><p>לא הצלחתי לטעון את רשימת המשתמשים: ' + esc(e && e.message || e) + '</p></div>'; return; }
     if (!sh || !document.body.contains(sh)) return;
     var h = head("משתמשים והרשאות", "רק אתה רואה את המסך הזה") +
-      '<div style="background:#e1ecfb;color:#1d4f9e;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:600;margin-bottom:10px">כל משתמש רואה רק את הטאבים שסימנת. הנתונים של שאר הטאבים לא נטענים אליו בכלל, וגם חוקי האבטחה בענן חוסמים אותם.</div>';
+      '<div style="background:#e3eff3;color:#1d4f9e;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:600;margin-bottom:10px">כל משתמש רואה רק את הטאבים שסימנת. הנתונים של שאר הטאבים לא נטענים אליו בכלל, וגם חוקי האבטחה בענן חוסמים אותם.</div>';
     /* משתמשים מובנים */
     try {
       Object.keys(UID_TO_ROLE).forEach(function(uid){                                             // eslint-disable-line no-undef
         var r = UID_TO_ROLE[uid]; if (r === "admin") return;                                       // eslint-disable-line no-undef
         var R = ROLES[r] || {};                                                                    // eslint-disable-line no-undef
-        h += '<div class="sh-sgrp" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px"><span class="sh-ico" style="background:#2b2723;color:#fff;border-radius:50%;width:40px;height:40px;font-weight:700">' + esc(String(R.label || r).charAt(0)) + '</span><div style="flex:1"><b>' + esc(R.label || r) + '</b><div style="font-size:12px;color:#645c50">משתמש מובנה · ההרשאות שלו קבועות</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + (R.tabs || []).map(function(t){ return chip(t); }).join("") + '</div></div>';
+        h += '<div class="sh-sgrp" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px"><span class="sh-ico" style="background:#101c30;color:#fff;border-radius:50%;width:40px;height:40px;font-weight:700">' + esc(String(R.label || r).charAt(0)) + '</span><div style="flex:1"><b>' + esc(R.label || r) + '</b><div style="font-size:12px;color:#526078">משתמש מובנה · ההרשאות שלו קבועות</div></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + (R.tabs || []).map(function(t){ return chip(t); }).join("") + '</div></div>';
       });
     } catch (e) {}
     users.forEach(function(u, i){
       var on = u.active === true, tabs = u.tabs || {};
-      h += '<div class="sh-sgrp" style="padding:10px 12px;' + (on ? "" : "opacity:.6") + '"><div style="display:flex;align-items:center;gap:10px"><span class="sh-ico" style="background:#6c4fd8;color:#fff;border-radius:50%;width:40px;height:40px;font-weight:700">' + esc(String(u.name || "?").charAt(0)) + '</span>' +
-        '<div style="flex:1;min-width:0"><b>' + esc(u.name || "משתמש") + '</b><div style="font-size:12px;color:#645c50">' + esc(u.email || "") + (on ? "" : " · מושבת") + '</div></div>' +
+      h += '<div class="sh-sgrp" style="padding:10px 12px;' + (on ? "" : "opacity:.6") + '"><div style="display:flex;align-items:center;gap:10px"><span class="sh-ico" style="background:#33496e;color:#fff;border-radius:50%;width:40px;height:40px;font-weight:700">' + esc(String(u.name || "?").charAt(0)) + '</span>' +
+        '<div style="flex:1;min-width:0"><b>' + esc(u.name || "משתמש") + '</b><div style="font-size:12px;color:#526078">' + esc(u.email || "") + (on ? "" : " · מושבת") + '</div></div>' +
         btn('data-u-edit="' + i + '"', "עריכה") + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + TABS.filter(function(t){ return tabs[t]; }).map(function(t){ return chip(t, tabs[t]); }).join("") + '</div></div>';
     });
@@ -72,24 +72,24 @@
   function form(u){
     var isNew = !u; u = u || { name: "", email: "", phone: "", tabs: {}, active: true };
     var lv = Object.assign({}, u.tabs || {});
-    var inp = function(id, lab, val, type, dis){ return '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#645c50">' + lab + '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(val) + '"' + (dis ? " disabled" : "") + ' dir="auto" style="height:44px;border-radius:12px;border:1.5px solid rgba(32,30,29,.16);padding:0 12px;font-family:inherit;font-size:15px;background:' + (dis ? "#eee7db" : "#fff") + '"></label>'; };
+    var inp = function(id, lab, val, type, dis){ return '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#526078">' + lab + '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(val) + '"' + (dis ? " disabled" : "") + ' dir="auto" style="height:44px;border-radius:12px;border:1.5px solid rgba(16,28,48,.16);padding:0 12px;font-family:inherit;font-size:15px;background:' + (dis ? "#edf1f5" : "#fff") + '"></label>'; };
     function rows(){
       return TABS.map(function(t){
         var v = lv[t] || "";
-        var seg = function(val, txt){ return '<button type="button" data-lv="' + t + '|' + val + '" style="border:none;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;' + (v === val ? "background:#fff;color:#201e1d;box-shadow:0 1px 3px rgba(0,0,0,.12)" : "background:none;color:#645c50") + '">' + txt + '</button>'; };
-        return '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(32,30,29,.08)"><span style="width:10px;height:10px;border-radius:50%;background:' + COL(t) + '"></span><b style="flex:1;font-size:13.5px">' + esc(label(t)) + '</b>' +
-          '<span style="display:inline-flex;background:#eee7db;border-radius:10px;padding:3px">' + seg("", "אין") + seg("view", "צפייה") + seg("edit", "עריכה") + '</span></div>';
+        var seg = function(val, txt){ return '<button type="button" data-lv="' + t + '|' + val + '" style="border:none;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;' + (v === val ? "background:#fff;color:#101c30;box-shadow:0 1px 3px rgba(0,0,0,.12)" : "background:none;color:#526078") + '">' + txt + '</button>'; };
+        return '<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(16,28,48,.08)"><span style="width:10px;height:10px;border-radius:50%;background:' + COL(t) + '"></span><b style="flex:1;font-size:13.5px">' + esc(label(t)) + '</b>' +
+          '<span style="display:inline-flex;background:#edf1f5;border-radius:10px;padding:3px">' + seg("", "אין") + seg("view", "צפייה") + seg("edit", "עריכה") + '</span></div>';
       }).join("");
     }
     var h = head(isNew ? "משתמש חדש" : "עריכת משתמש", "בלי לגעת בקוד – הכל מכאן") +
-      (isNew ? '<div style="font-size:12px;font-weight:700;color:#645c50;margin-bottom:6px">התחל מתבנית</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + TEMPLATES.map(function(x, i){ return '<button type="button" data-tpl="' + i + '" style="border:1.5px solid rgba(32,30,29,.14);background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">' + esc(x.l) + '</button>'; }).join("") + '</div>' : '') +
+      (isNew ? '<div style="font-size:12px;font-weight:700;color:#526078;margin-bottom:6px">התחל מתבנית</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + TEMPLATES.map(function(x, i){ return '<button type="button" data-tpl="' + i + '" style="border:1.5px solid rgba(16,28,48,.14);background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer">' + esc(x.l) + '</button>'; }).join("") + '</div>' : '') +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' + inp("uName", "שם", u.name) + inp("uPhone", "טלפון (לווטסאפ)", u.phone, "tel") + '</div>' +
       '<div style="margin-top:8px">' + inp("uEmail", "אימייל (לכניסה)", u.email, "email", !isNew) + '</div>' +
       '<div class="sh-gt">מה הוא יראה</div><div id="uRows" style="background:#fff;border-radius:14px;padding:0 12px">' + rows() + '</div>' +
-      '<div style="font-size:12px;color:#645c50;margin-top:6px">צוות ותורנים ודוח למנהל חשבונות לא ניתנים למשתמשים נוספים (שכר ופרטי בנק). "צפייה" – רואה ולא יכול לשמור שינויים.</div>' +
+      '<div style="font-size:12px;color:#526078;margin-top:6px">צוות ותורנים ודוח למנהל חשבונות לא ניתנים למשתמשים נוספים (שכר ופרטי בנק). "צפייה" – רואה ולא יכול לשמור שינויים.</div>' +
       (!isNew ? '<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700;font-size:13.5px"><input type="checkbox" id="uActive"' + (u.active === true ? " checked" : "") + ' style="width:20px;height:20px">המשתמש פעיל (הורדת הסימון חוסמת לו את הכניסה)</label>' : '') +
       '<div style="display:flex;gap:8px;margin-top:14px">' + btn("data-u-save", isNew ? "צור משתמש ושלח הזמנה" : "שמירה", true, "flex:1;") + btn("data-u-back", "חזרה") + '</div>' +
-      '<div id="uMsg" style="font-size:13px;margin-top:8px;color:#b86e00"></div>';
+      '<div id="uMsg" style="font-size:13px;margin-top:8px;color:#785200"></div>';
     var sh = sheet(h); if (!sh) return;
     sh.onclick = async function(e){
       var t = e.target.closest && e.target.closest("[data-lv],[data-tpl],[data-u-save],[data-u-back]"); if (!t) return;
@@ -146,7 +146,7 @@
     var ph = String(u.phone || "").replace(/\D/g, "").replace(/^0/, "972");
     var wa = "https://wa.me/" + (ph || "") + "?text=" + encodeURIComponent(text);
     var sh = sheet(head("המשתמש נוצר") + '<div class="sh-note"><p>נשלח ל-' + esc(u.email) + ' מייל לבחירת סיסמה.\nעכשיו שלח לו את ההודעה בווטסאפ כדי שידע מה לעשות.</p></div>' +
-      '<a href="' + esc(wa) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:14px;background:#18864c;color:#fff;font-weight:700;text-decoration:none;font-size:15px">שליחת הודעה בווטסאפ</a>' +
+      '<a href="' + esc(wa) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:14px;background:#155e4a;color:#fff;font-weight:700;text-decoration:none;font-size:15px">שליחת הודעה בווטסאפ</a>' +
       '<div style="margin-top:8px">' + btn("data-sh-close", "סיום", false, "width:100%;") + '</div>');
     if (sh) sh.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("[data-sh-close]")) setTimeout(window.openUsersAdmin, 250); });
   }

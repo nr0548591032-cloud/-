@@ -19,7 +19,7 @@
   var close = function(){ if (window.shClose) window.shClose(); };
   var note = function(m){ if (window.shNote) window.shNote(m); else console.info(m); };
   var X = '<button class="sh-x" type="button" data-sh-close aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  var head = function(t, s){ return '<div class="sh-head"><div><h3>' + esc(t) + '</h3>' + (s ? '<div style="font-size:12.5px;color:#645c50">' + esc(s) + '</div>' : '') + '</div>' + X + '</div>'; };
+  var head = function(t, s){ return '<div class="sh-head"><div><h3>' + esc(t) + '</h3>' + (s ? '<div style="font-size:12.5px;color:#526078">' + esc(s) + '</div>' : '') + '</div>' + X + '</div>'; };
 
   /* איזה מסמך שייך לאיזה טאב */
   var KEY_TAB = {
@@ -117,10 +117,10 @@
     return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" }) + " " + t;
   }
   var KIND = {
-    del: { l: "נמחק/ה", c: "var(--red, #d6362f)", undo: "להחזיר" },
-    add: { l: "חדש/ה", c: "var(--green, #18864c)", undo: "לבטל" },
+    del: { l: "נמחק/ה", c: "var(--red, #a8341d)", undo: "להחזיר" },
+    add: { l: "חדש/ה", c: "var(--green, #155e4a)", undo: "לבטל" },
     chg: { l: "עודכן/ה", c: "#2f6fd6", undo: "להחזיר כמו שהיה" },
-    other: { l: "עודכן", c: "#8a7f70", undo: "" }
+    other: { l: "עודכן", c: "#526078", undo: "" }
   };
   function row(ev, i){
     var k = KIND[ev.kind], name = ev.item ? itemName(ev.item) : "";
@@ -134,10 +134,10 @@
       (k.undo ? '<button type="button" data-hs="' + i + '">' + k.undo + '</button>' : '') + '</div>';
   }
 
-  var CSS = '.hs-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.hs-chips button{flex:0 0 auto;border:1px solid #e3dbcf;background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#4a443c;cursor:pointer}' +
-    '.hs-chips button.on{background:#2b2723;color:#fff;border-color:#2b2723}.hs-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #efe8dd}.hs-row i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}' +
-    '.hs-row span{flex:1;min-width:0}.hs-row b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs-row small{display:block;font-size:11.5px;color:#7a7166;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.hs-row button{border:none;border-radius:10px;background:#eee7db;color:#201e1d;font-family:inherit;font-size:12px;font-weight:700;padding:7px 11px;cursor:pointer;white-space:nowrap}.hs-day{font-size:12px;font-weight:700;color:#8a7f70;margin:12px 0 2px}.hs-info{font-size:12.5px;color:#645c50;line-height:1.55;background:#f6f2ec;border-radius:12px;padding:9px 12px;margin-bottom:10px}';
+  var CSS = '.hs-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.hs-chips button{flex:0 0 auto;border:1px solid #dbe3ea;background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;color:#3a475e;cursor:pointer}' +
+    '.hs-chips button.on{background:#101c30;color:#fff;border-color:#101c30}.hs-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #dbe3ea}.hs-row i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}' +
+    '.hs-row span{flex:1;min-width:0}.hs-row b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs-row small{display:block;font-size:11.5px;color:#526078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.hs-row button{border:none;border-radius:10px;background:#edf1f5;color:#101c30;font-family:inherit;font-size:12px;font-weight:700;padding:7px 11px;cursor:pointer;white-space:nowrap}.hs-day{font-size:12px;font-weight:700;color:#526078;margin:12px 0 2px}.hs-info{font-size:12.5px;color:#526078;line-height:1.55;background:#f6f2ec;border-radius:12px;padding:9px 12px;margin-bottom:10px}';
   function css(){ if (!document.getElementById("hsCss")) { var s = document.createElement("style"); s.id = "hsCss"; s.textContent = CSS; document.head.appendChild(s); } }
 
   var current = [];
@@ -264,10 +264,10 @@
   } catch (e) { console.warn("undo:", e); }
   window.__hsUndoToast = undoToast;   // לבדיקות בלבד: מציג את ההודעה בלי לשמור כלום
   var ust = document.createElement("style");
-  ust.textContent = '#hsUndo{position:fixed;bottom:100px;right:16px;left:16px;max-width:460px;margin:0 auto;z-index:9998;background:#2b2723;color:#fff;border-radius:16px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}' +
+  ust.textContent = '#hsUndo{position:fixed;bottom:100px;right:16px;left:16px;max-width:460px;margin:0 auto;z-index:9998;background:#101c30;color:#fff;border-radius:16px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(0,0,0,.3);transform:translateY(20px);opacity:0;pointer-events:none;transition:.2s}' +
     '#hsUndo.on{transform:none;opacity:1;pointer-events:auto}#hsUndo .ok{color:#7fd6a4;font-weight:700}#hsUndo .m{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '#hsUndo button{background:#c67139;color:#fff;border:none;border-radius:12px;height:36px;padding:0 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}' +
-    '#hsUndo .c{width:28px;height:28px;border-radius:50%;border:3px solid #c67139;border-left-color:#5a524a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 auto}' +
+    '#hsUndo button{background:#101c30;color:#fff;border:none;border-radius:12px;height:36px;padding:0 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}' +
+    '#hsUndo .c{width:28px;height:28px;border-radius:50%;border:3px solid #b98f3c;border-left-color:#5a524a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 auto}' +
     '@media (min-width:761px){#hsUndo{bottom:24px}}';
   document.head.appendChild(ust);
 

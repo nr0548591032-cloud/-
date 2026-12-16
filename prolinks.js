@@ -217,16 +217,16 @@
 
   var st = document.createElement("style");
   st.textContent = '#proInbox{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}#proInbox:empty{display:none}' +
-    '.pi-card{background:#fbf7f0;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08);border:2px solid #eee7db}.pi-card.done{border-color:#18864c}' +
-    '.pi-h{display:flex;align-items:center;gap:10px}.pi-h b{display:block;font-size:15px}.pi-h small{display:block;font-size:12px;color:#7a7166}' +
-    '.pi-i{width:38px;height:38px;border-radius:12px;background:#2f74d0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}.done .pi-i{background:#18864c}' +
-    '.pi-ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pi-ph a{position:relative;display:block}.pi-ph img{width:100%;height:120px;object-fit:cover;border-radius:12px;background:#d9d1c4;display:block}.pi-ph span{position:absolute;bottom:6px;right:6px;background:#ffffffd9;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700;color:#3f4a2c}' +
+    '.pi-card{background:#ffffff;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08);border:2px solid #edf1f5}.pi-card.done{border-color:#155e4a}' +
+    '.pi-h{display:flex;align-items:center;gap:10px}.pi-h b{display:block;font-size:15px}.pi-h small{display:block;font-size:12px;color:#526078}' +
+    '.pi-i{width:38px;height:38px;border-radius:12px;background:#101c30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}.done .pi-i{background:#155e4a}' +
+    '.pi-ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pi-ph a{position:relative;display:block}.pi-ph img{width:100%;height:120px;object-fit:cover;border-radius:12px;background:#dbe3ea;display:block}.pi-ph span{position:absolute;bottom:6px;right:6px;background:#ffffffd9;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700;color:#155e4a}' +
     '.pi-note{font-size:13.5px;background:#fff;border-radius:10px;padding:8px 10px}' +
-    '.pi-a{display:flex;gap:8px}.pi-a button{flex:0 0 auto;height:44px;border:none;border-radius:13px;background:#eee7db;color:#201e1d;font-family:inherit;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}.pi-a button.ok{flex:1;background:#18864c;color:#fff}' +
-    '.pi-sub{font-size:12px;color:#7a7166}' +
-    '.pi-wait{background:#fbf7f0;border-radius:18px;padding:10px 14px;box-shadow:0 1px 2px rgba(46,43,37,.10)}.pi-wh{font-size:12.5px;font-weight:700;color:#645c50;margin-bottom:4px}' +
-    '.pi-wr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(32,30,29,.08);font-size:13.5px;font-weight:600}.pi-wr:nth-child(2){border-top:none}.pi-wr span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.pi-wr .pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#eee7db;color:#645c50;white-space:nowrap}.pi-wr .pill.open{background:#e1ecfb;color:#2563c4}.pi-wr .pill.late{background:#fde3e1;color:#d6362f}';
+    '.pi-a{display:flex;gap:8px}.pi-a button{flex:0 0 auto;height:44px;border:none;border-radius:13px;background:#edf1f5;color:#101c30;font-family:inherit;font-size:14px;font-weight:700;padding:0 14px;cursor:pointer}.pi-a button.ok{flex:1;background:#155e4a;color:#fff}' +
+    '.pi-sub{font-size:12px;color:#526078}' +
+    '.pi-wait{background:#ffffff;border-radius:18px;padding:10px 14px;box-shadow:0 1px 2px rgba(16,28,48,.10)}.pi-wh{font-size:12.5px;font-weight:700;color:#526078;margin-bottom:4px}' +
+    '.pi-wr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(16,28,48,.08);font-size:13.5px;font-weight:600}.pi-wr:nth-child(2){border-top:none}.pi-wr span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.pi-wr .pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#edf1f5;color:#526078;white-space:nowrap}.pi-wr .pill.open{background:#e3eff3;color:#0d4f5c}.pi-wr .pill.late{background:#fae6df;color:#a8341d}';
   document.head.appendChild(st);
 
   /* הפעלה אחרי שהאפליקציה נטענה */

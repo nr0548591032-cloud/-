@@ -176,28 +176,28 @@
     var f = function(lab, key, val){
       if (val == null || val === "") return "";
       var u = unc.indexOf(key) !== -1;
-      return '<div style="background:' + (u ? "#fff8e8" : "#fff") + ';border:1.5px solid ' + (u ? "#f0c56a" : "rgba(32,30,29,.12)") + ';border-radius:12px;padding:7px 10px">' +
-        '<div style="font-size:11px;font-weight:700;color:#645c50">' + esc(lab) + (u ? ' · <span style="color:#b86e00">בדוק</span>' : '') + '</div><div style="font-weight:600;font-size:14px">' + esc(val) + '</div></div>';
+      return '<div style="background:' + (u ? "#f4f7fa" : "#fff") + ';border:1.5px solid ' + (u ? "#d9b566" : "rgba(16,28,48,.12)") + ';border-radius:12px;padding:7px 10px">' +
+        '<div style="font-size:11px;font-weight:700;color:#526078">' + esc(lab) + (u ? ' · <span style="color:#785200">בדוק</span>' : '') + '</div><div style="font-weight:600;font-size:14px">' + esc(val) + '</div></div>';
     };
     var money = function(n){ return n == null || n === "" ? "" : "₪" + Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 }); };
     var t = d.doc_type || "other";
-    var html = '<div class="sh-head"><div><h3>הסוכן קרא את המסמך</h3><div style="font-size:12.5px;color:#645c50">שום דבר לא נשמר עד שתלחץ על כפתור למטה</div></div>' + X + '</div>' +
-      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="sh-ico" style="background:#fde8f2;color:#d63f8c;width:38px;height:38px">✦</span><div><b>' + esc(d.doc_type_he || "מסמך") + '</b><div style="font-size:12px;color:#645c50">' + esc(file.name || "") + '</div></div></div>' +
+    var html = '<div class="sh-head"><div><h3>הסוכן קרא את המסמך</h3><div style="font-size:12.5px;color:#526078">שום דבר לא נשמר עד שתלחץ על כפתור למטה</div></div>' + X + '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="sh-ico" style="background:#fde8f2;color:#8a3c2a;width:38px;height:38px">✦</span><div><b>' + esc(d.doc_type_he || "מסמך") + '</b><div style="font-size:12px;color:#526078">' + esc(file.name || "") + '</div></div></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
         f("ספק / גורם", "supplier", d.supplier) + f("תאריך", "date", d.date) + f("סכום", "total", money(d.total)) + f("מספר מסמך", "doc_number", d.doc_number) +
         f("בתוקף עד", "valid_until", d.valid_until) + f("בודק", "inspector", d.inspector) + '</div>' +
       (d.subject ? '<div style="margin-top:8px;font-size:13.5px;background:#fff;border-radius:12px;padding:8px 10px">' + esc(d.subject) + '</div>' : '');
-    if (Array.isArray(d.defects) && d.defects.length) html += '<div class="sh-gt">ליקויים שנמצאו (' + d.defects.length + ')</div><div style="background:#fff;border-radius:12px;padding:6px 12px;font-size:13px">' + d.defects.map(function(x){ return '<div style="padding:5px 0;border-top:1px solid rgba(32,30,29,.08)">• ' + esc(x) + '</div>'; }).join("") + '</div>';
+    if (Array.isArray(d.defects) && d.defects.length) html += '<div class="sh-gt">ליקויים שנמצאו (' + d.defects.length + ')</div><div style="background:#fff;border-radius:12px;padding:6px 12px;font-size:13px">' + d.defects.map(function(x){ return '<div style="padding:5px 0;border-top:1px solid rgba(16,28,48,.08)">• ' + esc(x) + '</div>'; }).join("") + '</div>';
 
     var acts = [];
     var dd = D() || {};
     if (DOC_TYPES[t]) {
       var tasks = (dd.tasks || []).filter(function(x){ return x && x.status !== "בוצע" && similar(x.assignee, d.supplier); }).slice(0, 3);
-      if (tasks.length) html += '<div class="sh-gt">משימות פתוחות של הספק</div><div style="background:#fff;border-radius:12px;padding:4px 12px;font-size:13px">' + tasks.map(function(x){ return '<div style="padding:6px 0;border-top:1px solid rgba(32,30,29,.08)"><b>#' + esc(x.taskNumber || "") + '</b> ' + esc(x.desc || "") + '</div>'; }).join("") + '<div style="font-size:12px;color:#645c50;padding:4px 0 6px">בשלב הבא ייפתח חלון השיוך הרגיל, ושם תבחר את המשימה</div></div>';
+      if (tasks.length) html += '<div class="sh-gt">משימות פתוחות של הספק</div><div style="background:#fff;border-radius:12px;padding:4px 12px;font-size:13px">' + tasks.map(function(x){ return '<div style="padding:6px 0;border-top:1px solid rgba(16,28,48,.08)"><b>#' + esc(x.taskNumber || "") + '</b> ' + esc(x.desc || "") + '</div>'; }).join("") + '<div style="font-size:12px;color:#526078;padding:4px 0 6px">בשלב הבא ייפתח חלון השיוך הרגיל, ושם תבחר את המשימה</div></div>';
       var topic = TAB_TOPIC[tab] || "תחזוקה";
       html += '<div class="sh-gt">איך לשמור</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
-        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#645c50">נושא<select id="aiTopic" style="height:42px;border-radius:12px;border:1.5px solid rgba(32,30,29,.16);padding:0 8px;font-family:inherit;font-size:14px">' + TOPICS.map(function(x){ return '<option' + (x === topic ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></label>' +
-        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#645c50">סוג המסמך<select id="aiDocType" style="height:42px;border-radius:12px;border:1.5px solid rgba(32,30,29,.16);padding:0 8px;font-family:inherit;font-size:14px">' +
+        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#526078">נושא<select id="aiTopic" style="height:42px;border-radius:12px;border:1.5px solid rgba(16,28,48,.16);padding:0 8px;font-family:inherit;font-size:14px">' + TOPICS.map(function(x){ return '<option' + (x === topic ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></label>' +
+        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#526078">סוג המסמך<select id="aiDocType" style="height:42px;border-radius:12px;border:1.5px solid rgba(16,28,48,.16);padding:0 8px;font-family:inherit;font-size:14px">' +
           [["חשבונית", "חשבונית (דורש תשלום)"], ["קבלה", "קבלה (כבר שולם)"], ["אחר", "אחר (למשל אישור עבודה)"]].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === DOC_TYPES[t] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></label></div>';
       acts.push({ id: "save", l: "שמור בחשבוניות וקבלות ושייך", main: true });
     } else if (t === "price_list") {
@@ -206,7 +206,7 @@
     } else if (t === "inspection_certificate" || t === "defects_report") {
       var lic = (dd.licensing || []).filter(function(r){ return r && !r.renewedToId && (similar(r.inspector, d.inspector || d.supplier) || similar(r.name, d.subject) || similar(r.type, d.subject)); }).slice(0, 3);
       if (lic.length) html += '<div class="sh-gt">אישורים שנראים קשורים</div>' + lic.map(function(r, i){ return '<button class="sh-res" type="button" data-ai-lic="' + i + '" style="background:#fff;border-radius:12px;margin-bottom:6px"><span style="flex:1"><b>' + esc(r.name || r.type || "אישור") + '</b><small>' + esc([r.inspector, r.expiry ? "תוקף נוכחי " + r.expiry : ""].filter(Boolean).join(" · ")) + '</small></span><span class="sh-side">פתח</span></button>'; }).join("");
-      html += '<div style="font-size:12.5px;color:#645c50;margin-top:6px">בשלב זה פותחים את האישור ומעדכנים בו את התוקף. עדכון אוטומטי של התוקף יגיע בשלב הבא.</div>';
+      html += '<div style="font-size:12.5px;color:#526078;margin-top:6px">בשלב זה פותחים את האישור ומעדכנים בו את התוקף. עדכון אוטומטי של התוקף יגיע בשלב הבא.</div>';
       acts.push({ id: "lic", l: "לטאב רישוי ובטיחות" });
       acts.push({ id: "saveOther", l: "שמור את הקובץ בחשבוניות וקבלות" });
       sh._lic = lic;
@@ -234,13 +234,13 @@
     var needSel = !document.getElementById("aiTopic") && html.indexOf('id="aiTopic"') === -1;
     var otherHtml = '<details style="margin-top:12px;background:#fff;border-radius:14px;padding:4px 12px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px;padding:9px 0">לייבא למקום אחר באפליקציה…</summary>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 0 10px">' + other.map(function(o){
-        return '<button type="button" data-ai-act="' + o.id + '" style="min-height:44px;border:1.5px solid rgba(32,30,29,.14);background:#fbf7f0;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center"><span aria-hidden="true">' + o.ico + '</span>' + esc(o.l) + '</button>'; }).join("") + '</div>' +
-      (needSel ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#645c50">נושא (לחשבוניות)<select id="aiTopic" style="height:40px;border-radius:12px;border:1.5px solid rgba(32,30,29,.16);padding:0 8px;font-family:inherit;font-size:14px">' + TOPICS.map(function(x){ return '<option' + (x === (TAB_TOPIC[tab] || "אחר") ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></label>' +
-        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#645c50">סוג המסמך<select id="aiDocType" style="height:40px;border-radius:12px;border:1.5px solid rgba(32,30,29,.16);padding:0 8px;font-family:inherit;font-size:14px"><option value="אחר" selected>אחר</option><option value="חשבונית">חשבונית (דורש תשלום)</option><option value="קבלה">קבלה (כבר שולם)</option></select></label></div>' : '') +
+        return '<button type="button" data-ai-act="' + o.id + '" style="min-height:44px;border:1.5px solid rgba(16,28,48,.14);background:#ffffff;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center"><span aria-hidden="true">' + o.ico + '</span>' + esc(o.l) + '</button>'; }).join("") + '</div>' +
+      (needSel ? '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#526078">נושא (לחשבוניות)<select id="aiTopic" style="height:40px;border-radius:12px;border:1.5px solid rgba(16,28,48,.16);padding:0 8px;font-family:inherit;font-size:14px">' + TOPICS.map(function(x){ return '<option' + (x === (TAB_TOPIC[tab] || "אחר") ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></label>' +
+        '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#526078">סוג המסמך<select id="aiDocType" style="height:40px;border-radius:12px;border:1.5px solid rgba(16,28,48,.16);padding:0 8px;font-family:inherit;font-size:14px"><option value="אחר" selected>אחר</option><option value="חשבונית">חשבונית (דורש תשלום)</option><option value="קבלה">קבלה (כבר שולם)</option></select></label></div>' : '') +
       '</details>';
     html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">' + acts.map(function(a){
       return '<button type="button" data-ai-act="' + a.id + '" style="height:48px;border:none;border-radius:14px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;' +
-        (a.main ? "background:#2b2723;color:#fff" : "background:#eee7db;color:#201e1d") + '">' + esc(a.l) + '</button>'; }).join("") + '</div>' + otherHtml;
+        (a.main ? "background:#101c30;color:#fff" : "background:#edf1f5;color:#101c30") + '">' + esc(a.l) + '</button>'; }).join("") + '</div>' + otherHtml;
     sh.innerHTML = '<div class="sh-grab"></div>' + html;
 
     sh.onclick = async function(e){

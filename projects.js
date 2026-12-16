@@ -64,11 +64,11 @@
 
   /* ---------- שלבים וקטגוריות ---------- */
   const STAGES = [
-    { v: "פתוח",   l: "איסוף הצעות",   c: "#c67139", bg: "#ffe1d0", fg: "#8c491a" },
-    { v: "בבדיקה", l: "השוואה והחלטה", c: "#6c4fd8", bg: "#ece7fd", fg: "#5a3fc0" },
-    { v: "בביצוע", l: "בביצוע",        c: "#2f74d0", bg: "#e1ecfb", fg: "#2563c4" },
-    { v: "הושלם",  l: "הושלם",         c: "#5f7f3a", bg: "#e1eecc", fg: "#3f4a2c" },
-    { v: "בוטל",   l: "בוטל / נדחה",   c: "#82796a", bg: "#eee7db", fg: "#4d463c" }
+    { v: "פתוח",   l: "איסוף הצעות",   c: "#101c30", bg: "#f8edd2", fg: "#785711" },
+    { v: "בבדיקה", l: "השוואה והחלטה", c: "#33496e", bg: "#edf1f5", fg: "#5a3fc0" },
+    { v: "בביצוע", l: "בביצוע",        c: "#101c30", bg: "#e3eff3", fg: "#0d4f5c" },
+    { v: "הושלם",  l: "הושלם",         c: "#2f7d66", bg: "#e0f0ea", fg: "#155e4a" },
+    { v: "בוטל",   l: "בוטל / נדחה",   c: "#526078", bg: "#edf1f5", fg: "#3a475e" }
   ];
   const stage = p => STAGES.find(s => s.v === (p && p.status)) || STAGES[0];
   const stageIdx = p => Math.max(0, STAGES.indexOf(stage(p)));
@@ -162,67 +162,67 @@
     st.textContent = `
 #pjDrawer{display:none}#pjDrawer.show{display:block}
 #pjDrawer *,#pjModal *{box-sizing:border-box}#pjDrawer button,#pjModal button{font-family:inherit;cursor:pointer}
-#pjModal{position:fixed;inset:0;background:rgba(32,30,29,.40);z-index:700;display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
+#pjModal{position:fixed;inset:0;background:rgba(16,28,48,.40);z-index:700;display:none;align-items:center;justify-content:center;padding:16px;direction:rtl}
 #pjModal.show{display:flex}
-#pjModal textarea{width:100%;min-width:0;border-radius:12px;border:1px solid rgba(32,30,29,.18);background:#fbf7f0;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:#201e1d;resize:vertical}
+#pjModal textarea{width:100%;min-width:0;border-radius:12px;border:1px solid rgba(16,28,48,.18);background:#ffffff;padding:10px 12px;font:inherit;font-size:14px;line-height:1.5;color:#101c30;resize:vertical}
 #pjModal input[type=search]{min-height:0}
-#pjModal .ct-f input:focus,#pjModal textarea:focus{outline:2px solid #c67139;outline-offset:1px}
-.pj-ic{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--sbg,#ffe1d0);color:var(--sfg,#8c491a)}
+#pjModal .ct-f input:focus,#pjModal textarea:focus{outline:2px solid #b98f3c;outline-offset:1px}
+.pj-ic{flex:0 0 44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--sbg,#f8edd2);color:var(--sfg,#785711)}
 .pj-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--sbg);color:var(--sfg);white-space:nowrap}
 .pj-st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc)}
-.pj-steps{display:flex;gap:4px}.pj-steps i{flex:1;height:5px;border-radius:999px;background:#eee7db}.pj-steps i.on{background:var(--sc)}
-.pj-card{border-top:4px solid var(--sc,#c67139)}
+.pj-steps{display:flex;gap:4px}.pj-steps i{flex:1;height:5px;border-radius:999px;background:#edf1f5}.pj-steps i.on{background:var(--sc)}
+.pj-card{border-top:4px solid var(--sc,#b98f3c)}
 .pj-card.arch{opacity:.8}
 .pj-bars{display:flex;flex-direction:column;gap:6px}
 .pj-bar{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px}
-.pj-bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4d463c;font-weight:600}
-.pj-bar .t{height:9px;border-radius:999px;background:#eee7db;overflow:hidden}.pj-bar .t span{display:block;height:100%;border-radius:999px;background:#c9b9a3;transform-origin:right;animation:pjGrow .6s ease both}
-.pj-bar.best .t span{background:#5f7f3a}.pj-bar.pick .t span{background:#2f74d0}
-.pj-bar .v{font-weight:700;color:#201e1d;white-space:nowrap}.pj-bar.wait .t{background:repeating-linear-gradient(-45deg,#eee7db 0 6px,#f8f2e9 6px 12px)}.pj-bar.wait .v{font-weight:500;color:#8c491a}
+.pj-bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3a475e;font-weight:600}
+.pj-bar .t{height:9px;border-radius:999px;background:#edf1f5;overflow:hidden}.pj-bar .t span{display:block;height:100%;border-radius:999px;background:#b9c5d1;transform-origin:right;animation:pjGrow .6s ease both}
+.pj-bar.best .t span{background:#2f7d66}.pj-bar.pick .t span{background:#101c30}
+.pj-bar .v{font-weight:700;color:#101c30;white-space:nowrap}.pj-bar.wait .t{background:repeating-linear-gradient(-45deg,#edf1f5 0 6px,#f4f7fa 6px 12px)}.pj-bar.wait .v{font-weight:500;color:#785711}
 @keyframes pjGrow{from{transform:scaleX(0)}to{transform:none}}
 .pj-flags{display:flex;flex-wrap:wrap;gap:6px}
 .pj-qs{display:flex;flex-direction:column;gap:12px}
-.pj-q{background:#fff;border-radius:18px;border:1.5px solid rgba(32,30,29,.10);padding:13px;display:flex;flex-direction:column;gap:9px;position:relative;animation:ctIn .3s ease both}
-.pj-q.best{border-color:#7a8a5e}.pj-q.pick{border-color:#2f74d0;box-shadow:0 0 0 3px #e1ecfb}.pj-q.wait{border-style:dashed;background:#fffaf4}.pj-q.dec{opacity:.6}
+.pj-q{background:#fff;border-radius:18px;border:1.5px solid rgba(16,28,48,.10);padding:13px;display:flex;flex-direction:column;gap:9px;position:relative;animation:ctIn .3s ease both}
+.pj-q.best{border-color:#2f7d66}.pj-q.pick{border-color:#101c30;box-shadow:0 0 0 3px #e3eff3}.pj-q.wait{border-style:dashed;background:#f4f7fa}.pj-q.dec{opacity:.6}
 .pj-q-top{display:flex;gap:10px;align-items:flex-start}
 .pj-q-top .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.pj-q-top .nm{font-weight:700;font-size:15px;color:#201e1d;overflow-wrap:anywhere;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pj-q-top .sb{font-size:12px;color:#645c50}
+.pj-q-top .nm{font-weight:700;font-size:15px;color:#101c30;overflow-wrap:anywhere;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pj-q-top .sb{font-size:12px;color:#526078}
 .pj-q-pr{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:0 0 auto}
-.pj-q-pr b{font-family:var(--font-heading,"Suez One",serif);font-weight:400;font-size:21px;color:#201e1d;white-space:nowrap}
-.pj-q-pr small{font-size:11.5px;color:#645c50;white-space:nowrap}
-.pj-diff{font-size:12.5px;font-weight:600;color:#8c491a}.pj-diff.ok{color:#3f4a2c}
-.pj-items{background:#fbf7f0;border-radius:12px;padding:4px 10px}
-.pj-items summary{cursor:pointer;font-size:13px;font-weight:600;color:#4d463c;min-height:34px;display:flex;align-items:center}
-.pj-items div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(32,30,29,.07)}
+.pj-q-pr b{font-family:var(--font-heading,"Suez One",serif);font-weight:400;font-size:21px;color:#101c30;white-space:nowrap}
+.pj-q-pr small{font-size:11.5px;color:#526078;white-space:nowrap}
+.pj-diff{font-size:12.5px;font-weight:600;color:#785711}.pj-diff.ok{color:#155e4a}
+.pj-items{background:#ffffff;border-radius:12px;padding:4px 10px}
+.pj-items summary{cursor:pointer;font-size:13px;font-weight:600;color:#3a475e;min-height:34px;display:flex;align-items:center}
+.pj-items div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(16,28,48,.07)}
 .pj-items div span{overflow-wrap:anywhere;min-width:0}.pj-items div b{white-space:nowrap}
 .pj-qa{display:flex;flex-wrap:wrap;gap:6px}
 .pj-qa .ab{flex:0 1 auto;min-height:38px;border-radius:12px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:13px;font-weight:600;text-decoration:none}
-.pj-qa .ab.pri{background:#2b2723;color:#fff}
+.pj-qa .ab.pri{background:#101c30;color:#fff}
 .pj-money{display:flex;flex-direction:column;gap:10px}
 .pj-mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
-.pj-mrow .t{height:12px;border-radius:999px;background:#eee7db;overflow:hidden}.pj-mrow .t span{display:block;height:100%;border-radius:999px;animation:pjGrow .6s ease both;transform-origin:right}
+.pj-mrow .t{height:12px;border-radius:999px;background:#edf1f5;overflow:hidden}.pj-mrow .t span{display:block;height:100%;border-radius:999px;animation:pjGrow .6s ease both;transform-origin:right}
 .pj-mrow b{white-space:nowrap}
-.pj-ai{background:linear-gradient(135deg,#fff6ee,#f4efff);border:1.5px solid #e6dcfb}
-.pj-ai h4::before{background:#6c4fd8 !important}
+.pj-ai{background:linear-gradient(135deg,#f4f7fa,#f4efff);border:1.5px solid #e6dcfb}
+.pj-ai h4::before{background:#33496e !important}
 .pj-ai ul{margin:0;padding:0 18px 0 0;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.45}
-.pj-rec{background:#fff;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;border-right:4px solid #6c4fd8}
-.pj-ask{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:6px 0;border-top:1px solid rgba(32,30,29,.07)}
-.pj-ask div{flex:1;min-width:0}.pj-ask small{display:block;color:#645c50;font-size:12px}
+.pj-rec{background:#fff;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;border-right:4px solid #33496e}
+.pj-ask{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:6px 0;border-top:1px solid rgba(16,28,48,.07)}
+.pj-ask div{flex:1;min-width:0}.pj-ask small{display:block;color:#526078;font-size:12px}
 .pj-ven{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow-y:auto;padding:2px}
 .pj-ven label{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer;border:1.5px solid transparent}
-.pj-ven label:has(input:checked){border-color:#c67139;background:#fff6ee}
-.pj-ven input{width:20px;height:20px;accent-color:#c67139;flex:0 0 auto}
-.pj-ven .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.pj-ven .t span{font-size:12px;color:#645c50}
-.pj-ven .why{font-size:11px;font-weight:700;color:#3f4a2c;background:#e1eecc;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pj-ven label:has(input:checked){border-color:#b98f3c;background:#f4f7fa}
+.pj-ven input{width:20px;height:20px;accent-color:#101c30;flex:0 0 auto}
+.pj-ven .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.pj-ven .t span{font-size:12px;color:#526078}
+.pj-ven .why{font-size:11px;font-weight:700;color:#155e4a;background:#e0f0ea;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .pj-sendrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 12px;flex-wrap:wrap}
-.pj-sendrow .t{flex:1 1 140px;min-width:0;font-size:14px;font-weight:600}.pj-sendrow .t small{display:block;font-weight:400;color:#645c50;font-size:12px}
+.pj-sendrow .t{flex:1 1 140px;min-width:0;font-size:14px;font-weight:600}.pj-sendrow .t small{display:block;font-weight:400;color:#526078;font-size:12px}
 .pj-sendrow.sent{background:#f0f6e8}
-.pj-unc{background:#fff8e8 !important;border-color:#f0c56a !important}
-.pj-hint{font-size:12.5px;color:#645c50;line-height:1.5}
+.pj-unc{background:#f4f7fa !important;border-color:#d9b566 !important}
+.pj-hint{font-size:12.5px;color:#526078;line-height:1.5}
 .pj-prog{display:flex;flex-direction:column;gap:6px}
 .pj-prog div{display:flex;gap:8px;align-items:center;font-size:13.5px;background:#fff;border-radius:10px;padding:8px 10px}
-.pj-tag-ai{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#ece7fd;color:#5a3fc0}
+.pj-tag-ai{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#edf1f5;color:#5a3fc0}
 #pjDrawer .ct-acts.wide .ab{white-space:nowrap;padding:0 10px}
 .pj-empty-cta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 @media (max-width:760px){body.sh-on .ct-card.pj-card{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;padding:12px 13px}
@@ -464,7 +464,7 @@
       (sorted.length >= 2 && !c.chosen && ed ? `<div class="pj-hint">כשמחליטים – ב"הצעות מחיר" לוחצים "בחירה בהצעה". אפשר לפתוח באותו רגע משימה לביצוע אצל הספק.</div>` : "");
   }
   function moneyBars(p, c, cs){
-    const rows = [["תקציב", num(p.budget), "#c9b9a3"], ["ההצעה שנבחרה", c.chosen ? qGross(c.chosen) : 0, "#2f74d0"], ["הוצא בפועל", cs.spent, "#c67139"], ["שולם", cs.paid, "#5f7f3a"]].filter(r => r[1] > 0 || r[0] === "הוצא בפועל");
+    const rows = [["תקציב", num(p.budget), "#b9c5d1"], ["ההצעה שנבחרה", c.chosen ? qGross(c.chosen) : 0, "#101c30"], ["הוצא בפועל", cs.spent, "#b98f3c"], ["שולם", cs.paid, "#2f7d66"]].filter(r => r[1] > 0 || r[0] === "הוצא בפועל");
     const max = Math.max(1, ...rows.map(r => r[1]));
     const over = num(p.budget) && cs.spent > num(p.budget);
     return `<div class="pj-money">${rows.map(r => `<div class="pj-mrow"><span>${r[0]}</span><span class="t"><span style="width:${Math.max(r[1] ? 4 : 0, Math.round(r[1] / max * 100))}%;background:${r[2]}"></span></span><b>${money(r[1])}</b></div>`).join("")}</div>
@@ -478,20 +478,20 @@
     if (!a) {
       if (c.recv.length < 1) return "";
       return `<div class="ct-box pj-ai"><h4>ניתוח AI של ההצעות</h4><div class="ct-soft">הסוכן משווה מה כלול בכל הצעה, מה חסר, מע"מ, תוקף והיסטוריית הספק אצלך – וממליץ, עם שאלות לשלוח לספקים לפני שמחליטים.</div>
-        ${ed ? `<button type="button" class="ct-btn pri" style="align-self:flex-start;background:#6c4fd8;border-color:#6c4fd8" data-pj="ai-compare" data-id="${p.id}">${ic("spark", 16)}${c.recv.length === 1 ? "ניתוח ההצעה" : "השוואה וניתוח " + c.recv.length + " הצעות"}</button>` : ""}</div>`;
+        ${ed ? `<button type="button" class="ct-btn pri" style="align-self:flex-start;background:#33496e;border-color:#33496e" data-pj="ai-compare" data-id="${p.id}">${ic("spark", 16)}${c.recv.length === 1 ? "ניתוח ההצעה" : "השוואה וניתוח " + c.recv.length + " הצעות"}</button>` : ""}</div>`;
     }
     const stale = (p.quotes || []).filter(qReal).length !== (p.ai.n || 0) || (p.ai.sig && p.ai.sig !== aiSig(p));
     const per = Array.isArray(a.quotes) ? a.quotes : [];
     const qs = Array.isArray(a.questions) ? a.questions : [];
     return `<div class="ct-box pj-ai"><h4>ניתוח AI · ${fdate(p.ai.at)}</h4>
-      ${stale ? `<div class="ct-alert"><span class="ic w">${ic("alert", 18)}</span><div class="tx">הניתוח הזה ישן – ההצעות השתנו מאז<small>הוא עדיין מתייחס להצעות כפי שהיו ב-${fdate(p.ai.at)} (למשל הצעה קודמת של ספק שעודכנה). לניתוח נכון לוחצים "ניתוח מחדש".</small></div>${ed ? `<button type="button" class="ct-btn pri" style="flex:0 0 auto;background:#6c4fd8;border-color:#6c4fd8" data-pj="ai-compare" data-id="${p.id}">${ic("spark", 15)}ניתוח מחדש</button>` : ""}</div>` : ""}
+      ${stale ? `<div class="ct-alert"><span class="ic w">${ic("alert", 18)}</span><div class="tx">הניתוח הזה ישן – ההצעות השתנו מאז<small>הוא עדיין מתייחס להצעות כפי שהיו ב-${fdate(p.ai.at)} (למשל הצעה קודמת של ספק שעודכנה). לניתוח נכון לוחצים "ניתוח מחדש".</small></div>${ed ? `<button type="button" class="ct-btn pri" style="flex:0 0 auto;background:#33496e;border-color:#33496e" data-pj="ai-compare" data-id="${p.id}">${ic("spark", 15)}ניתוח מחדש</button>` : ""}</div>` : ""}
       <div style="display:flex;flex-direction:column;gap:10px${stale ? ";opacity:.55" : ""}">
       ${a.summary ? `<div style="font-size:14px;line-height:1.55">${esc(a.summary)}</div>` : ""}
       ${a.recommendation && a.recommendation.vendor ? `<div class="pj-rec"><b>המלצה: ${esc(a.recommendation.vendor)}</b><br>${esc(a.recommendation.reason || "")}</div>` : ""}
       ${(a.warnings || []).length ? `<div><b style="font-size:13px">שים לב</b><ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
       ${per.length ? `<details class="pj-items"><summary>פירוט לכל ספק (${per.length})</summary>${per.map(x => `<div style="display:block"><b>${esc(x.vendor || "")}</b>${x.price_with_vat ? " · " + money(x.price_with_vat) + " כולל מע\"מ" : ""}
-          ${(x.includes || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px"><span style="color:#3f4a2c">כלול:</span> ${esc(x.includes.join(" · "))}</div>` : ""}
-          ${(x.missing_or_unclear || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px"><span style="color:#8c491a">חסר / לא ברור:</span> ${esc(x.missing_or_unclear.join(" · "))}</div>` : ""}
+          ${(x.includes || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px"><span style="color:#155e4a">כלול:</span> ${esc(x.includes.join(" · "))}</div>` : ""}
+          ${(x.missing_or_unclear || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px"><span style="color:#785711">חסר / לא ברור:</span> ${esc(x.missing_or_unclear.join(" · "))}</div>` : ""}
           ${(x.pros || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px">👍 ${esc(x.pros.join(" · "))}</div>` : ""}
           ${(x.cons || []).length ? `<div style="border:0;padding:2px 0;display:block;font-size:12.5px">👎 ${esc(x.cons.join(" · "))}</div>` : ""}</div>`).join("")}</details>` : ""}
       ${qs.length ? `<div><b style="font-size:13px">שאלות לספקים לפני החלטה</b>${qs.map((x, i) => `<div class="pj-ask"><div>${esc(x.question || "")}<small>${esc(x.vendor || "")}</small></div>${ed && x.vendor ? `<button type="button" class="ct-act" data-pj="ask" data-id="${p.id}" data-i="${i}">${ic("wa", 14)}שאל</button>` : ""}</div>`).join("")}</div>` : ""}
@@ -531,7 +531,7 @@
     const vers = Array.isArray(q.versions) ? q.versions : [];
     const vGross = v => v.vat === "ex" ? Math.round(num(v.price) * (1 + VAT()) * 100) / 100 : num(v.price);
     const versHtml = vers.length ? `<details class="pj-items"><summary>${vers.length === 1 ? "גרסה קודמת" : vers.length + " גרסאות קודמות"}${num(vers[vers.length - 1].price) ? " · קודם " + money(vGross(vers[vers.length - 1])) : ""}</summary>${vers.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => `<div style="align-items:center;flex-wrap:wrap">
-        <span>${num(v.price) ? `<b>${money(vGross(v))}</b> ` : ""}${v.date ? "הצעה מ-" + fdate(v.date) : ""}${v.at ? ` <small style="color:#645c50">(הוחלפה ${fdate(v.at)})</small>` : ""}${(v.items || []).length ? ` · ${v.items.length} סעיפים` : ""}</span>
+        <span>${num(v.price) ? `<b>${money(vGross(v))}</b> ` : ""}${v.date ? "הצעה מ-" + fdate(v.date) : ""}${v.at ? ` <small style="color:#526078">(הוחלפה ${fdate(v.at)})</small>` : ""}${(v.items || []).length ? ` · ${v.items.length} סעיפים` : ""}</span>
         <span style="display:flex;gap:6px;flex:0 0 auto">${v.fileUrl ? `<button type="button" class="ct-act" data-pj="v-file" data-id="${p.id}" data-q="${q.id}" data-v="${i}">${ic("doc", 13)}קובץ</button>` : ""}${ed ? `<button type="button" class="ct-act" data-pj="v-split" data-id="${p.id}" data-q="${q.id}" data-v="${i}" title="אם זו לא הייתה גרסה קודמת אלא הצעה נוספת – מחזירים אותה כהצעה נפרדת">להצעה נפרדת</button>` : ""}</span></div>`).join("")}</details>` : "";
     /* כפילות מאותו ספק (נוצרה לפני התיקון) – אפשר לאחד: הישנה עוברת לגרסאות של החדשה */
     const older = ed && !wait && !q.declined ? c.quotes.find(o => o !== q && !qWaiting(o) && !o.declined && (qPrice(o) > 0 || o.fileUrl) && sameVendor(o.vendor, q.vendor) && qStamp(o) < qStamp(q)) : null;
@@ -550,7 +550,7 @@
         <span class="ct-av ${ct ? (ct.contactType === "ספק" ? "sup" : ct.contactType === "שניהם" ? "both" : "pro") : "both"}" style="width:40px;height:40px;font-size:14px">${esc((typeof ctInitials === "function" ? ctInitials(q.vendor) : String(q.vendor || "?").charAt(0)))}</span>
         <div class="t"><div class="nm">${esc(q.vendor || "ספק ללא שם")}${pick ? `<span class="ct-tag ok">${ic("trophy", 12)}נבחרה</span>` : ""}</div>
           <div class="sb">${ct ? `${typeof ctStars === "function" && ct.rating ? ctStars(ct.rating, 12) + " · " : ""}${esc(ct.specialty || "")}` : "לא באנשי הקשר"}</div></div>
-        <div class="pj-q-pr">${wait ? `<b style="font-size:15px;color:#8c491a">ממתין</b><small>נשלחה בקשה ${q.requestedAt ? "ב-" + sdate(q.requestedAt) + (daysSince(q.requestedAt) ? " (לפני " + daysSince(q.requestedAt) + " ימים)" : "") : ""}</small>`
+        <div class="pj-q-pr">${wait ? `<b style="font-size:15px;color:#785711">ממתין</b><small>נשלחה בקשה ${q.requestedAt ? "ב-" + sdate(q.requestedAt) + (daysSince(q.requestedAt) ? " (לפני " + daysSince(q.requestedAt) + " ימים)" : "") : ""}</small>`
           : q.declined ? `<b style="font-size:15px">—</b>` : `<b>${money(g)}</b><small>${q.vat === "ex" ? `${money(qPrice(q))} + מע"מ` : q.vat === "inc" ? "כולל מע\"מ" : "מע\"מ לא צוין"}</small>`}</div>
       </div>
       ${diff}
@@ -580,7 +580,7 @@
         return `<button type="button" class="ct-tl" data-pj="job" data-v="${esc(j.pro || j.title || "")}"><span class="dot f">${ic("coin", 15)}</span><span class="tx">${esc(j.title || "")}<small>${esc([j.pro, j.amount ? money(j.amount) : j.noCharge ? "ללא תשלום" : "ללא סכום", st.text].filter(Boolean).join(" · "))}</small></span></button>`; }).join("")
         : `<div class="ct-soft">עוד אין חשבוניות. חשבונית שמשויכת למשימה של הפרויקט נכנסת לכאן לבד, וממשיכה כרגיל לדוח למנהל החשבונות. רכישה בלי משימה – בוחרים את הפרויקט בחלון השיוך בחשבוניות וקבלות.</div>`}
       ${ed ? `<button type="button" class="ct-lnk" style="align-self:flex-start" data-pj="pay-link" data-id="${p.id}">קישור תשלום קיים לפרויקט</button>` : ""}
-      ${cs.jobs.length ? `<div style="border-top:1px solid rgba(32,30,29,.1);padding-top:8px">${moneyBars(p, c, cs)}</div>` : ""}</div>`;
+      ${cs.jobs.length ? `<div style="border-top:1px solid rgba(16,28,48,.1);padding-top:8px">${moneyBars(p, c, cs)}</div>` : ""}</div>`;
     const done = ed && p.status === "בביצוע" ? `<button type="button" class="ct-btn" style="align-self:flex-start" data-pj="stage" data-id="${p.id}" data-v="הושלם">${ic("check", 16)}סימון הפרויקט כהושלם</button>` : "";
     return chosen + tasksHtml + jobsHtml + done;
   }
@@ -696,7 +696,7 @@
     const items = (Array.isArray(f.items) ? f.items : []).map(x => `${x.text || ""}${num(x.amount) ? " | " + num(x.amount) : ""}`).join("\n");
     const prevTxt = newVer ? [qPrice(q) ? money(qGross(q)) : "", q.date ? "מ-" + fdate(q.date) : ""].filter(Boolean).join(" ") : "";
     modal(mh(newVer ? "הצעה מעודכנת" : q ? "עריכת הצעת מחיר" : "הצעת מחיר חדשה", p.name || "") + `<div class="ct-modal-b">
-      ${newVer ? `<div class="ct-alert" style="background:#e1ecfb"><span class="ic i">${ic("doc", 18)}</span><div class="tx">זו גרסה חדשה של ההצעה של ${esc(q.vendor || "הספק")}<small>הפרטים למטה מהקובץ החדש. ההצעה הקודמת${prevTxt ? " (" + esc(prevTxt) + ")" : ""} נשמרת בכרטיס תחת "גרסאות קודמות".</small></div></div>` : ""}
+      ${newVer ? `<div class="ct-alert" style="background:#e3eff3"><span class="ic i">${ic("doc", 18)}</span><div class="tx">זו גרסה חדשה של ההצעה של ${esc(q.vendor || "הספק")}<small>הפרטים למטה מהקובץ החדש. ההצעה הקודמת${prevTxt ? " (" + esc(prevTxt) + ")" : ""} נשמרת בכרטיס תחת "גרסאות קודמות".</small></div></div>` : ""}
       ${f.aiCheck || unc.length ? `<div class="ct-alert" style="background:#f4efff"><span class="ic i">${ic("spark", 18)}</span><div class="tx">הסוכן מילא את הפרטים מהקובץ<small>${unc.length ? (newVer ? "שדות בצהוב – קשה היה לקרוא, או שלא נמצאו בקובץ החדש ונשארו מהקודם. כדאי לבדוק" : "שדות בצהוב היה קשה לקרוא – כדאי לבדוק") : "כדאי לעבור במהירות ולוודא"}</small></div></div>` : ""}
       <label class="ct-f">ספק *<input type="text" id="pjqVendor" class="${u("supplier")}" list="pjqVendors" value="${esc(f.vendor || "")}" placeholder="שם הספק / בעל המקצוע" autofocus><datalist id="pjqVendors">${names.map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist></label>
       <div class="ct-g2">
