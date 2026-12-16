@@ -49,35 +49,21 @@
 
 /* ---- קבוצות ומספרים בסרגל הצד ---- */
 (function(){
+  /* סדר התפריט לפי תחום. טאב שלא ברשימה יופיע בסוף. */
   var GROUPS = [
-    { before:"dashboard",   title:"שוטף" },
-    { before:"procurement", title:"רכש וספקים" },
-    { before:"accountant",  title:"כספים" },
-    { before:"staff",       title:"תפעול" }
+    { title:"",            tabs:["dashboard","tasks"] },
+    { title:"תפעול",       tabs:["licensing","equipment","keys","staff"] },
+    { title:"רכש וספקים",  tabs:["procurement","contacts","projects"] },
+    { title:"כספים",       tabs:["accountant","finance","files"] }
   ];
 
+  /* אותם מספרים בדיוק כמו בטלפון ובלוח (מחושבים ב-shell.js) */
   function counts(){
     var out = {};
     try{
-      var d = (typeof data !== "undefined") ? data : window.data;   /* data מוגדר ב-let ולכן אינו window.data */
-      if(!d) return out;
-      if(Array.isArray(d.tasks)){
-        var open = d.tasks.filter(function(t){
-          var s = (t && (t.status || t.state)) || "";
-          return String(s).indexOf("בוצע") === -1 && String(s).indexOf("הושלם") === -1;
-        }).length;
-        if(open) out.tasks = { n:open, urgent:false };
-      }
-      if(Array.isArray(d.licensing)){
-        var today = new Date();
-        var late = d.licensing.filter(function(l){
-          var x = l && (l.expiry || l.expiryDate || l.validUntil);
-          if(!x) return false;
-          var dt = new Date(x);
-          return !isNaN(dt) && dt < today;
-        }).length;
-        if(late) out.licensing = { n:late, urgent:true };
-      }
+      var c = window.shCounts ? window.shCounts() : {};
+      if(c.tasks) out.tasks = { n:c.tasks.n, urgent:false };
+      if(c.licensing) out.licensing = { n:c.licensing.n, urgent:true };
     }catch(err){}
     return out;
   }
@@ -88,16 +74,25 @@
     var btns = nav.querySelectorAll("button[data-tab]");
     if(!btns.length) return;
 
+    /* הסדר הרצוי. אם הוא כבר כזה – לא נוגעים (אחרת המעקב אחרי שינויים היה רץ בלי סוף) */
+    var by = {}, left = [], want = [], i;
+    for(i=0;i<btns.length;i++){ by[btns[i].dataset.tab] = btns[i]; left.push(btns[i].dataset.tab); }
     GROUPS.forEach(function(g){
-      var btn = nav.querySelector('button[data-tab="' + g.before + '"]');
-      if(!btn) return;
-      var prev = btn.previousElementSibling;
-      if(prev && prev.classList.contains("nav-group-title")) return;
-      var h = document.createElement("div");
-      h.className = "nav-group-title";
-      h.textContent = g.title;
-      nav.insertBefore(h, btn);
+      var mine = g.tabs.filter(function(t){ return by[t]; });
+      if(!mine.length) return;
+      if(g.title) want.push(g.title);
+      mine.forEach(function(t){ want.push(by[t]); left.splice(left.indexOf(t), 1); });
     });
+    left.forEach(function(t){ want.push(by[t]); });
+    var now = [].slice.call(nav.children), same = now.length === want.length && want.every(function(w, j){
+      return typeof w === "string" ? now[j].classList.contains("nav-group-title") && now[j].textContent === w : now[j] === w; });
+    if(!same){
+      [].slice.call(nav.querySelectorAll(".nav-group-title")).forEach(function(h){ h.remove(); });
+      want.forEach(function(w){
+        if(typeof w !== "string"){ nav.appendChild(w); return; }
+        var h = document.createElement("div"); h.className = "nav-group-title"; h.textContent = w; nav.appendChild(h);
+      });
+    }
 
     var c = counts();
     btns.forEach(function(b){
@@ -106,7 +101,7 @@
       if(!info){ if(old) old.remove(); return; }
       var el = old || document.createElement("span");
       el.className = "nav-count" + (info.urgent ? " urgent" : "");
-      el.textContent = info.n;
+      if(el.textContent !== String(info.n)) el.textContent = info.n;
       if(!old) b.appendChild(el);
     });
   }

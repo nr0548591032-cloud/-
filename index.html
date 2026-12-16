@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#1d1a17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
@@ -1411,8 +1411,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="theme.css?v=20261167">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="lux.css?v=20261167">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3827,7 +3828,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261166; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261167; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -4590,7 +4591,7 @@ const tabIcons = {dashboard:svgIcon("dashboard"), tasks:svgIcon("tasks"), equipm
   const workSlipSlot = document.getElementById("workSlipIconSlot");
   if(workSlipSlot) workSlipSlot.innerHTML = svgIcon("whatsapp", 15);
 }
-const tabLabels = {dashboard:"לוח בקרה", tasks:"משימות", equipment:"ציוד ותחזוקה", procurement:"רכש ואספקה", licensing:"רישוי ובטיחות", staff:"צוות ותורנים", accountant:"דוח למנהל חשבונות", finance:"כספים שוטפים", keys:"מפתחות", files:"חשבוניות וקבלות", projects:"פרויקטים", contacts:"אנשי קשר וספקים"};
+const tabLabels = {dashboard:"הבניין", tasks:"משימות", equipment:"ציוד ותחזוקה", procurement:"רכש ואספקה", licensing:"רישוי ובטיחות", staff:"צוות ותורנים", accountant:"דוח למנהל חשבונות", finance:"כספים שוטפים", keys:"מפתחות", files:"חשבוניות וקבלות", projects:"פרויקטים", contacts:"אנשי קשר וספקים"};
 
 const ROLES = {
   admin: { label:"מנהל", tabs:null },
@@ -7269,6 +7270,17 @@ function tkOpenSlipForTask(t){
   return true;
 }
 
+// אותו חלון, עם כמה משימות של אותו איש מקצוע מסומנות מראש (מ"הבניין" ומ"דבר אחד בכל פעם")
+function tkOpenSlipForTasks(list){
+  list = (list || []).filter(Boolean);
+  if(!list.length) return false;
+  if(!tkOpenSlipForTask(list[0])) return false;
+  const ok = new Set(workSlipCandidates().map(r => r.id));
+  wsSelectedIds = list.map(t => t.id).filter(id => ok.has(id));
+  renderWorkSlipTasks();
+  return true;
+}
+
 /* ---------- משימה מתוך רישוי ובטיחות ---------- */
 function tkCreateFromLic(licId){
   const lic = data.licensing.find(l => l.id === licId);
@@ -8869,7 +8881,13 @@ function lcVisible(){
   const y = yearSel ? yearSel.value : "";
   return y ? data.licensing.filter(r => String(r.schoolYear || currentSchoolYearStart()) === y) : data.licensing.slice();
 }
+/* אישור סופי של השנה הנוכחית שלא הוזן לו תאריך תפוגה – לא תגיע עליו התראה */
+function lcNoDate(row){
+  return !!row && !row.expiry && !row.isBundle && !row.isPayment && !lcRenewed(row) && row.freq !== "ללא תדירות קבועה" &&
+    row.processStatus === LIC_FINAL && Number(row.schoolYear) === currentSchoolYearStart();
+}
 function lcMatches(row, f){
+  if(f === "nodate") return lcNoDate(row);
   if(f === "all") return true;
   const tone = lcTone(row);
   if(f === "bad") return tone === "bad";
@@ -9001,9 +9019,9 @@ function renderLic(){
   const yearSel = document.getElementById("licYearFilter");
   document.getElementById("lcSub").textContent = `${yearSel && yearSel.value ? "שנת " + schoolYearLabel(Number(yearSel.value)) : "כל השנים"} · ${live.length} אישורים${missDocs ? ` · ${missDocs} מסמכים חסרים` : ""}`;
 
-  const pills = [["all","הכל",""],["bad","פג תוקף","var(--red)"],["warn","מתקרב","var(--amber)"],["docs","חסרים מסמכים","var(--violet)"],["proc","בתהליך",""],["done","סגור","var(--green)"]];
+  const pills = [["all","הכל",""],["bad","פג תוקף","var(--red)"],["warn","מתקרב","var(--amber)"],["docs","חסרים מסמכים","var(--violet)"],["proc","בתהליך",""],["done","סגור","var(--green)"]].concat(all.some(lcNoDate) || licUi.f === "nodate" ? [["nodate","בלי תאריך תפוגה","var(--amber)"]] : []);
   document.getElementById("lcPills").innerHTML = pills.map(([k, l, c]) => `<button type="button" class="lc-fchip ${licUi.f === k ? "on" : ""}" data-lc-act="filter" data-f="${k}" aria-pressed="${licUi.f === k}">${c ? `<i style="background:${c}"></i>` : ""}${l} <b>${all.filter(r => lcMatches(r, k)).length}</b></button>`).join("")
-    + (pct === null ? "" : `<div class="lc-overall"><span class="lc-prog"><i style="width:${pct}%;background:var(--green)"></i></span><span><b style="color:var(--ink)">${pct}%</b> בתוקף</span></div>`);
+    + (pct === null ? "" : `<div class="lc-overall"><span class="lc-prog"><i style="width:${pct}%;background:var(--green)"></i></span><span><b style="color:var(--ink)">${pct}%</b> בתוקף${live.some(lcNoDate) ? ` · ל-${live.filter(lcNoDate).length} אין תאריך` : ""}</span></div>`);
   const fo = document.getElementById("lcFocus");
   if(fo) fo.innerHTML = licUi.view === "cards" ? lcFocusHtml(all) : "";
   document.querySelectorAll("#lcViews button").forEach(b => b.classList.toggle("on", b.dataset.v === licUi.view));
@@ -11731,6 +11749,31 @@ function buildInstallmentTabs(){
 const HEB_MONTHS = ["תשרי","חשון","כסלו","טבת","שבט","אדר","ניסן","אייר","סיון","תמוז","אב","אלול"];
 const HEB_MONTHS_LEAP = ["תשרי","חשון","כסלו","טבת","שבט","אדר א'","אדר ב'","ניסן","אייר","סיון","תמוז","אב","אלול"];
 function instMeta(i){ return (data.installmentMeta || [])[i] || null; }
+/* הפעימה הנוכחית: הראשונה שעוד לא נסגרה ולא שולמה כולה. אם כולן גמורות – האחרונה */
+function instCurrentIdx(){
+  const all = data.installments || [];
+  for(let i = 0; i < all.length; i++){
+    const L = scRowsOf(i);
+    if(L.length && !L.every(r => r.periodClosed || acctStatusOf(r) === "שולם")) return i;
+  }
+  return all.length - 1;
+}
+/* לפני כמה ימים הסתיים החודש האחרון של הפעימה (לפי חודשים עבריים). null = לא ידוע או עוד לא הסתיימה */
+const INST_HEB_EN = { Tishri:"תשרי", Heshvan:"חשון", Kislev:"כסלו", Tevet:"טבת", Shevat:"שבט", "Adar I":"אדר א'", "Adar II":"אדר ב'", Adar:"אדר", Nisan:"ניסן", Iyar:"אייר", Sivan:"סיון", Tamuz:"תמוז", Av:"אב", Elul:"אלול" };
+function instEndedDays(i){
+  const m = instMeta(i); if(!m || !m.start || !(m.count > 0)) return null;
+  const list = m.leap ? HEB_MONTHS_LEAP : HEB_MONTHS, at = list.indexOf(m.start); if(at < 0) return null;
+  const mine = list.slice(at, at + Number(m.count)), end = mine[mine.length - 1];
+  const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { month: "long" });
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  for(let n = 0; n <= 75; n++){
+    const h = INST_HEB_EN[f.format(d)];
+    if(h === end) return n === 0 ? null : n;
+    if(mine.includes(h)) return null;          // עוד באמצע הפעימה
+    d.setDate(d.getDate() - 1);
+  }
+  return null;
+}
 function instMonthLabel(instIdx, m){
   const meta = instMeta(instIdx);
   if(meta && meta.start){
@@ -13374,8 +13417,18 @@ function acxAddMonthsYMD(ymd, n){
   return acxYMD(new Date(y, mo + n, Math.min(day, last)));
 }
 function acxRecurringList(){ return (data.recurring || []).filter(r => r && String(r.name || r.vendor || "").trim()); }
+/* המועד הבא בפועל: אם לתקופה של nextDue כבר קיים חיוב בדוח – המועד הבא הוא התקופה שאחריה.
+   קריאה בלבד: לא משנה את nextDue. מחזיר "" אם אין מועד (או תשלום חד פעמי שכבר חויב). */
+function recEffDue(r){
+  let d = String((r && r.nextDue) || "");
+  if(!/^\d{4}-\d{2}-\d{2}/.test(d)) return d;
+  const step = ACX_FREQ_MONTHS[r.freq];
+  for(let i = 0; i < 36 && acxRecBill(r, d.slice(0, 7)); i++){ if(!step) return ""; d = acxAddMonthsYMD(d, step); }
+  return d;
+}
 function acxRecPeriodKey(r){
-  if(r && r.nextDue && /^\d{4}-\d{2}/.test(r.nextDue)) return r.nextDue.slice(0, 7);
+  const eff = recEffDue(r) || (r && r.nextDue) || "";
+  if(/^\d{4}-\d{2}/.test(eff)) return eff.slice(0, 7);
   return acxYM(new Date());
 }
 function acxRecBill(r, period){ return (data.vendorPayments || []).find(v => v && v.recurringId === r.id && v.period === period) || null; }
@@ -13384,7 +13437,7 @@ function acxRecDue(){
   const horizon = t.getTime() + 14 * 86400000;
   return acxRecurringList().filter(r => {
     if(acxRecBill(r, acxRecPeriodKey(r))) return false;
-    if(r.nextDue){ const d = new Date(r.nextDue + "T00:00:00"); return !isNaN(d) && d.getTime() <= horizon; }
+    if(r.nextDue){ const d = new Date(recEffDue(r) + "T00:00:00"); return !isNaN(d) && d.getTime() <= horizon; }
     return r.freq === "חודשי";
   }).sort((a, b) => String(a.nextDue || "").localeCompare(String(b.nextDue || "")));
 }
@@ -13415,7 +13468,7 @@ function acxBillRecurring(id, opts){
   };
   data.vendorPayments.push(row);
   r.lastBilled = period;
-  if(r.nextDue && ACX_FREQ_MONTHS[r.freq]) r.nextDue = acxAddMonthsYMD(r.nextDue, ACX_FREQ_MONTHS[r.freq]);
+  if(r.nextDue && ACX_FREQ_MONTHS[r.freq]) r.nextDue = recEffDue(r) || r.nextDue;   // החיוב שנוצר עכשיו כבר ברשימה, ולכן זה המועד שאחריו
   scheduleSave("vendorPayments", "vendorPaySaved");
   scheduleSave("recurring", "financeSaved");
   try{ renderFinance(); }catch(e){ console.error(e); }
@@ -13662,7 +13715,7 @@ function acxDrFixedHtml(it){
   if(!it.fixed) return "";
   const r = it.row.recurringId ? (data.recurring || []).find(x => x.id === it.row.recurringId) : null;
   const ex = acxExtrasFor(it);
-  const info = r ? [r.freq, (parseFloat(r.amount) || 0) > 0 ? "בדרך כלל " + fmtMoney(r.amount) : "סכום משתנה", r.nextDue ? "החיוב הבא " + acxFmtD(r.nextDue + "T12:00:00") : ""].filter(Boolean).join(" · ") : "הוצאה קבועה שנרשמה ידנית";
+  const info = r ? [r.freq, (parseFloat(r.amount) || 0) > 0 ? "בדרך כלל " + fmtMoney(r.amount) : "סכום משתנה", r.nextDue ? "החיוב הבא " + acxFmtD((recEffDue(r) || r.nextDue) + "T12:00:00") : ""].filter(Boolean).join(" · ") : "הוצאה קבועה שנרשמה ידנית";
   return `<div class="tk-sec-h">${svgIcon("calendar", 16)}הוצאה קבועה${it.row.period ? `<span class="r">${escHtml(acxPeriodLabel(it.row.period))}</span>` : ""}</div>
     <p class="acx-m-note">${escHtml(info)}. אם החשבון של התקופה שונה, מעדכנים את הסכום למטה לפני האישור.</p>
     ${ex.length ? acxFixedLinesHtml(it) + `<p class="acx-m-note">החד פעמי הוא תשלום נפרד (מגיע ממשימה), ומוצג כאן כדי לראות את כל מה ששולם לספק בחודש.</p>` : `<p class="acx-m-note">תיקון או עבודה חד פעמית אצל אותו ספק נפתחים כמשימה רגילה, ויוצגו כאן לצד החיוב הקבוע.</p>`}`;
@@ -17121,12 +17174,13 @@ function renderFinance(){
     if(row.freq==="חודשי") monthlyTotal += (parseFloat(row.amount)||0);
     else if(row.freq==="דו-חודשי") monthlyTotal += (parseFloat(row.amount)||0) / 2;
     if(row.nextDue){
-      const diff = (new Date(row.nextDue) - today)/86400000;
-      if(diff <= 14) dueSoon++;
+      const eff = recEffDue(row);
+      if(eff && (new Date(eff) - today)/86400000 <= 14) dueSoon++;
     }
     const tr = document.createElement("tr");
     tr.dataset.recId = row.id;
-    const urgency = row.nextDue ? licUrgency(row.nextDue) : "";
+    const effDue = row.nextDue ? recEffDue(row) : "", billedNow = !!row.nextDue && effDue !== row.nextDue;
+    const urgency = effDue ? licUrgency(effDue) : "";
     if(urgency==="late") tr.classList.add("card-bad");
     else if(urgency==="open") tr.classList.add("card-warn");
     tr.innerHTML = `
@@ -17144,7 +17198,7 @@ function renderFinance(){
             <option ${row.freq==="שנתי"?"selected":""}>שנתי</option>
             <option ${row.freq==="חד פעמי"?"selected":""}>חד פעמי</option>
           </select></td>
-      <td><input type="date" value="${escHtml(row.nextDue)}" data-f="nextDue"> ${urgency?`<span class="pill ${urgency}">${urgency==="late"?"באיחור":"קרוב"}</span>`:""}</td>
+      <td><input type="date" value="${escHtml(row.nextDue)}" data-f="nextDue"> ${billedNow && urgency!=="late" ? `<span class="pill done">חויב</span>` : urgency?`<span class="pill ${urgency}">${urgency==="late"?"באיחור":"קרוב"}</span>`:""}</td>
       <td><input type="text" value="${escHtml(typeof acxRecLastPaid === "function" ? acxRecLastPaid(row) : row.lastPaid)}" readonly style="width:90px" aria-label="שולם לאחרונה"></td>
       <td><input type="text" value="${escHtml(row.notes)}" data-f="notes" style="min-width:100px"></td>
       <td class="row-actions">
@@ -17396,6 +17450,7 @@ function populateKeyFilters(){
   if(rawVals.includes(curRaw)) rawSel.value = curRaw;
 }
 
+let keysShown = 24, keysShownSig = "";
 function renderKeyCards(){
   const grid = document.getElementById("keysGrid");
   if(!grid) return;
@@ -17418,7 +17473,11 @@ function renderKeyCards(){
   }
   try{ renderKeyCountHead(); }catch(e){}
   if(list.length===0){ grid.innerHTML = `<div class="empty-hint">אין מפתחות התואמים לסינון</div>`; return; }
-  grid.innerHTML = list.map(k => keysCountMode ? keyCountRowHtml(k) : keyCardHtml(k)).join("");
+  const sig = [qTokens.join(" "), floorF, rawF, statusF].join("|");
+  if(sig !== keysShownSig){ keysShownSig = sig; keysShown = 24; }
+  const cut = !keysCountMode && window.innerWidth <= 760 && list.length > keysShown;
+  grid.innerHTML = (cut ? list.slice(0, keysShown) : list).map(k => keysCountMode ? keyCountRowHtml(k) : keyCardHtml(k)).join("")
+    + (cut ? `<button type="button" class="btn ghost keys-more" onclick="keysShown+=48;renderKeyCards()">הצגת עוד · נשארו ${list.length - keysShown}</button>` : "");
 }
 function keyCardHtml(k){
   const loaned = keyLoanedCount(k.id);
@@ -20289,7 +20348,7 @@ function dbCollect(){
   const cSoon = cStates.filter(x => x.st.k === "soon");
   const cExpiredRecent = cStates.filter(x => x.st.k === "expired" && x.n !== null && x.n >= -30);
 
-  const rec = (data.recurring || []).map(r => ({ r, n: r.nextDue ? tkDaysTo(r.nextDue) : null }));
+  const rec = (data.recurring || []).map(r => { const due = dbSafe(() => recEffDue(r), r.nextDue || ""); return { r, due, n: due ? tkDaysTo(due) : null }; });
   const recLate = rec.filter(x => x.n !== null && x.n < 0);
   const recSoon = rec.filter(x => x.n !== null && x.n >= 0 && x.n <= 14);
   const recMonthly = (data.recurring || []).filter(r => r.freq === "חודשי").reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
@@ -20306,14 +20365,19 @@ function dbCollect(){
     if(row && !row.noCharge && row.approved && row.paymentStatus === "חסר פרטים") payMissing.push({ key: "v" + row.id, name: row.vendor || "—", type: "ספק", total: parseFloat(row.amount) || 0 });
   });
 
-  const lastInstIdx = (data.installments || []).length - 1;
+  const lastInstIdx = dbSafe(() => instCurrentIdx(), (data.installments || []).length - 1);
   const lastInst = lastInstIdx >= 0 ? (data.installments[lastInstIdx] || []).filter(r => r && (r.name || computeStaffTotal(r) > 0)) : [];
   const staff = {
     idx: lastInstIdx, count: lastInst.length,
     total: lastInst.reduce((s, r) => s + dbSafe(() => computeStaffTotal(r), 0), 0),
     approved: lastInst.filter(r => r.approved).length,
-    paid: lastInst.filter(r => r.paymentStatus === "שולם").length
+    paid: lastInst.filter(r => r.paymentStatus === "שולם").length,
+    checks: dbSafe(() => scRowsOf(lastInstIdx).map(scCheckRow), []), ended: dbSafe(() => instEndedDays(lastInstIdx), null)
   };
+  staff.missing = staff.checks.filter(x => x.miss.length && !x.paid);
+  const oldOpen = data.tasks.filter(t => Number(t.schoolYear || Y) < Y && tkStatus(t) !== "בוצע" && !dbSafe(() => typeof tkArchived === "function" && tkArchived(t), false));
+  const licNoDate = data.licensing.filter(r => dbSafe(() => lcNoDate(r), false));
+  const toApprove = (data.vendorPayments || []).filter(r => r && !r.approved && !r.noCharge && !r.paid && (parseFloat(r.amount) || 0) > 0 && dbSafe(() => { const j = jobForVendorPayment(r); return !(j && j.noCharge); }, true));
 
   const sp = dbSafe(() => {
     if(!window.SP || !SP.S) return null;
@@ -20330,10 +20394,21 @@ function dbCollect(){
 
   return { Y, today, yearTasks, open, done, late, dueToday, week, urgent, byStatus, maint, spark, jobs, waiting, waitingSum, noReceipt, noAmount,
     costItems, costTotal, budget, months, curMonth, lic, licWithExp, licExpired, licSoon, licValid, licProc, licMissing,
-    equip, contracts, warrSoon, cActive, cSoon, cExpiredRecent, rec, recLate, recSoon, recMonthly, keysLoaned, keysStale, keysLate, payMissing, staff, sp, procYear, proj,
+    equip, contracts, warrSoon, cActive, cSoon, cExpiredRecent, rec, recLate, recSoon, recMonthly, keysLoaned, keysStale, keysLate, payMissing, staff, sp, procYear, proj, oldOpen, licNoDate, toApprove,
     my: dbSafe(() => (typeof mtDash === "function" && mtIsAdmin()) ? mtDash() : null, null) };
 }
 
+function dbStaffOpen(idx){
+  const b = document.querySelectorAll("#installmentTabs button")[idx];
+  if(activeInstallment !== idx && b) b.click();
+}
+function dbOldTasksOpen(list){
+  const ys = document.getElementById("tasksYearFilter");
+  if(typeof mtSync === "function" && data.uiPrefs && data.uiPrefs.tasksMode === "mine"){ data.uiPrefs.tasksMode = "ops"; saveUiPrefs(); mtSync(); }
+  if(ys){ ys.value = ""; data.uiPrefs.tasksYear = ""; saveUiPrefs(); renderTasks(); }
+  if(list.length === 1) tkOpen(list[0].id);
+  else setTimeout(() => dbFlash(document.querySelector(`#tab-tasks [data-tk-card="${list[0].id}"]`)), 120);
+}
 /* ---------- דורש טיפול: רשימה אחת לפי חומרה ---------- */
 function dbAlerts(D){
   const A = [];
@@ -20387,7 +20462,13 @@ function dbAlerts(D){
   if(D.sp && D.sp.reqs) add(3, "list", `${D.sp.reqs} בקשות פתוחות מהמטבח`, "רכש ואספקה", null, dbGo("procurement", () => dbSpOpen("basket")), "procurement");
   if(D.sp && D.sp.auto && D.sp.auto.length) add(2, "list", `העגלה מולאה אוטומטית: ${D.sp.auto.map(x => x.c.name).join(", ")}`, "לבדוק ולשלוח לספק – שום דבר לא נשלח לבד", null, dbGo("procurement", () => { dbSpOpen("basket"); setTimeout(() => dbSafe(() => SP.bkGoStep(2)), 60); }), "procurement");
   if(D.keysLate && D.keysLate.length) add(2, "keys", `${D.keysLate.length === 1 ? "מפתח אחד" : D.keysLate.length + " מפתחות"} באיחור החזרה`, [...new Set(D.keysLate.map(l => l.holder))].slice(0, 3).join(", "), null, dbGo("keys", () => dbKeysOpen("alerts")), "keys");
-  if(D.keysStale.length) add(3, "keys", `${D.keysStale.length} מפתחות אצל מי שכבר לא פעיל`, [...new Set(D.keysStale.map(l => l.holder))].slice(0, 3).join(", "), null, dbGo("keys", () => dbKeysOpen("alerts")), "keys");
+  if(D.keysStale.length) add(3, "keys", D.keysStale.length === 1 ? "מפתח אחד אצל מי שכבר לא פעיל" : `${D.keysStale.length} מפתחות אצל מי שכבר לא פעיל`, [...new Set(D.keysStale.map(l => l.holder))].slice(0, 3).join(", "), null, dbGo("keys", () => dbKeysOpen("alerts")), "keys");
+  if(D.staff.missing.length) add(D.staff.ended ? 2 : 3, "wallet", `פעימה ${D.staff.idx + 1}: ל-${D.staff.missing.length} ${D.staff.missing.length === 1 ? "עובד" : "עובדים"} חסרים פרטים`, [D.staff.ended ? `הסתיימה לפני ${D.staff.ended === 1 ? "יום" : D.staff.ended + " ימים"}` : "", `${D.staff.checks.length - D.staff.missing.length} מתוך ${D.staff.checks.length} מוכנים`].filter(Boolean).join(" · "), null, dbGo("staff", () => dbStaffOpen(D.staff.idx)), "staff");
+  else if(D.staff.ended && D.staff.checks.some(x => !x.r.approved && !x.paid)) add(2, "wallet", `פעימה ${D.staff.idx + 1} הסתיימה ועוד לא נסגרה`, `${D.staff.checks.filter(x => !x.r.approved && !x.paid).length} עובדים מחכים לאישור · ${fmtMoney(Math.round(D.staff.total))}`, null, dbGo("staff", () => dbStaffOpen(D.staff.idx)), "staff");
+  if(D.toApprove.length) add(2, "wallet", D.toApprove.length === 1 ? `מחכה לאישור שלך: ${D.toApprove[0].vendor || "תשלום"}` : `${D.toApprove.length} תשלומים מחכים לאישור שלך`, fmtMoney(D.toApprove.reduce((x, r) => x + (parseFloat(r.amount) || 0), 0)), null, dbGo("accountant", () => dbAcctOpen(D.toApprove.length === 1 ? "v" + D.toApprove[0].id : "")), "accountant");
+  if(D.noReceipt) add(3, "receipt", D.noReceipt === 1 ? "קבלה אחת חסרה" : `${D.noReceipt} קבלות חסרות`, fmtMoney(D.jobs.filter(j => j.missingReceipt).reduce((x, j) => x + (j.amount || 0), 0)) + " שולמו, והקבלה עוד לא נכנסה", null, dbGo("files", () => setJobsFilter("receipt")), "files");
+  if(D.licNoDate.length) add(3, "shield", D.licNoDate.length === 1 ? `בלי תאריך תפוגה: ${D.licNoDate[0].type || "אישור"}` : `ל-${D.licNoDate.length} אישורים אין תאריך תפוגה`, "בלי תאריך לא תגיע התראה לפני שהאישור פג", null, dbGo("licensing", () => { if(D.licNoDate.length === 1) return lcGoto(D.licNoDate[0].id); licUi.view = "cards"; licUi.f = "nodate"; renderLic(); }), "licensing");
+  if(D.oldOpen.length) add(3, "tasks", D.oldOpen.length === 1 ? `עבודה משנה קודמת עדיין פתוחה: ${D.oldOpen[0].desc || ""}` : `${D.oldOpen.length} עבודות משנה קודמת עדיין פתוחות`, D.oldOpen.slice(0, 3).map(t => t.desc || tkCode(t)).join(" · "), null, dbGo("tasks", () => dbOldTasksOpen(D.oldOpen)), "tasks");
   A.sort((a, b) => a.lvl - b.lvl || (a.n === null ? 999 : a.n) - (b.n === null ? 999 : b.n));
   return A;
 }
@@ -20517,7 +20598,7 @@ function dbWeekHtml(D){
     const items = [];
     if(dbAllowed("tasks")) D.open.filter(t => t.due === iso).sort((a, b) => tkPrio(a) - tkPrio(b)).forEach(t => items.push({ c: tkPrio(t) === 1 ? DB_TONE.bad : (TK_STATUS_COLOR[tkStatus(t)] || DB_TONE.warn), t: t.desc || "משימה", act: dbGo("tasks", () => tkOpen(t.id)) }));
     if(dbAllowed("licensing")) D.lic.filter(x => x.r.expiry === iso).forEach(x => items.push({ c: DB_TONE.bad, t: "תפוגה: " + (x.r.type || "אישור"), act: dbGo("licensing", () => lcGoto(x.r.id)) }));
-    if(dbAllowed("finance")) D.rec.filter(x => x.r.nextDue === iso).forEach(x => items.push({ c: DB_TONE.gold, t: "תשלום: " + (x.r.name || ""), act: dbGo("finance", () => dbRecOpen(x.r.id)) }));
+    if(dbAllowed("finance")) D.rec.filter(x => x.due === iso).forEach(x => items.push({ c: DB_TONE.gold, t: "תשלום: " + (x.r.name || ""), act: dbGo("finance", () => dbRecOpen(x.r.id)) }));
     if(dbAllowed("equipment")){
       D.contracts.filter(c => c.end === iso).forEach(c => items.push({ c: DB_TONE.info, t: "סיום חוזה: " + (c.name || c.supplier || ""), act: dbGo("equipment", () => { eqUi.view = "contracts"; renderEquipment(); eqOpen("contract", c.id); }) }));
       D.equip.filter(e => e.warrantyEnd === iso).forEach(e => items.push({ c: DB_TONE.soft, t: "סוף אחריות: " + (e.name || ""), act: dbGo("equipment", () => { eqUi.view = "equip"; renderEquipment(); eqOpen("equip", e.id); }) }));
@@ -20685,7 +20766,7 @@ function renderDashboard(opts){
   }
   root.className = "db-wrap" + (enter ? " db-enter" : " db-static");
   root.innerHTML = [
-    dbSafe(() => dbHeroHtml(D, H, alerts), ""),
+    (window.luxHero && window.innerWidth > 760 && dbSafe(() => luxHero(D, H, alerts), "")) || dbSafe(() => dbHeroHtml(D, H, alerts), ""),
     D.my ? `<div class="db-row2">${dbSafe(() => dbAlertsHtml(alerts), "")}${dbSafe(() => dbMyHtml(D), "")}</div>` : dbSafe(() => dbAlertsHtml(alerts), ""),
     dbSafe(() => window.wtDashHtml ? wtDashHtml() : dbNoReplyHtml(D), ""),
     dbSafe(() => dbKpisHtml(D), ""),
@@ -30746,17 +30827,18 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js"></script>
-<script src="shell.js"></script>
+<script src="theme.js?v=20261167"></script>
+<script src="shell.js?v=20261167"></script>
 <script src="ai.js?v=20261151"></script>
 <script src="users.js"></script>
 <script src="history.js?v=20261151"></script>
 <script src="voice.js"></script>
-<script src="prolinks.js?v=20261153"></script>
+<script src="prolinks.js?v=20261167"></script>
 <script src="mgrlinks.js?v=20261166"></script>
 <script src="mashlinks.js?v=20261166"></script>
 <script src="projects.js?v=20261163"></script>
 <script src="waiting.js?v=20261151"></script>
+<script src="lux.js?v=20261167"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
