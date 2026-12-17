@@ -1184,28 +1184,20 @@
     const S = c.recv.slice().sort((a, b) => qGross(a) - qGross(b));
     const a = p.ai && p.ai.data;
     const row = q => { const pick = c.chosen && c.chosen.id === q.id, best = qGross(q) === c.min;
-      return `<tr class="${pick ? "pick" : best ? "best" : ""}"><td><b>${esc(q.vendor || "—")}</b>${pick ? ' <span class="tg b">נבחרה</span>' : best && S.length > 1 ? ' <span class="tg g">הזולה</span>' : ""}${q.subject ? `<div class="s">${esc(q.subject)}</div>` : ""}</td>
-        <td class="n"><b>${money(qGross(q))}</b>${q.vat === "ex" ? `<div class="s">${money(qPrice(q))} + מע"מ</div>` : q.vat === "inc" ? '<div class="s">כולל מע"מ</div>' : ""}</td>
+      return `<tr class="${pick ? "pick" : best ? "best" : ""}"><td><b>${esc(q.vendor || "—")}</b>${pick ? ' <span class="ok">נבחרה</span>' : best && S.length > 1 ? ' <span class="ok">הזולה</span>' : ""}${q.subject ? `<div class="s">${esc(q.subject)}</div>` : ""}</td>
+        <td class="pr" style="white-space:nowrap">${money(qGross(q))}${q.vat === "ex" ? `<div class="s">${money(qPrice(q))} + מע"מ</div>` : q.vat === "inc" ? '<div class="s">כולל מע"מ</div>' : ""}</td>
         <td class="n">${best ? "—" : "+" + money(qGross(q) - c.min)}</td><td>${q.validUntil ? fdate(q.validUntil) : "—"}</td>
         <td>${esc(q.notes || "")}${(q.items || []).length ? `<div class="s">${q.items.slice(0, 8).map(x => esc(x.text) + (num(x.amount) ? " (" + money(x.amount) + ")" : "")).join(" · ")}</div>` : ""}</td></tr>`; };
     const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>השוואת הצעות מחיר – ${esc(p.name || "")}</title>
-      <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&family=Suez+One&display=swap" rel="stylesheet">
-      <style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;color:#201e1d;margin:0;font-size:12.5px}
-      .hd{background:linear-gradient(135deg,#c67139,#a35a1f);color:#fff;border-radius:16px;padding:18px 20px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end}
-      h1{font-family:"Suez One",serif;font-weight:400;margin:0;font-size:24px}.hd .k{opacity:.9;font-size:12px}
-      .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.meta div{background:#fbf7f0;border-radius:12px;padding:9px 11px}.meta span{display:block;color:#645c50;font-size:11px}.meta b{font-size:14px}
-      table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px}th{background:#2b2723;color:#fff;text-align:right;padding:8px;font-size:11.5px}th:first-child{border-radius:0 10px 0 0}th:last-child{border-radius:10px 0 0 0}
-      td{padding:9px 8px;border-bottom:1px solid #eee7db;vertical-align:top}td.n{white-space:nowrap}tr.best td{background:#f0f6e8}tr.pick td{background:#eaf2ff}
-      .s{color:#645c50;font-size:11px;margin-top:2px}.tg{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px}.tg.g{background:#e1eecc;color:#3f4a2c}.tg.b{background:#e1ecfb;color:#2563c4}
-      .ai{margin-top:14px;background:#f6f2ff;border-radius:14px;padding:12px 14px;border-right:4px solid #6c4fd8}.ai h3{margin:0 0 6px;font-size:13.5px}.ai ul{margin:4px 0;padding-right:18px}
-      .desc{background:#fbf7f0;border-radius:12px;padding:10px 12px;white-space:pre-line}.ft{margin-top:18px;color:#82796a;font-size:10.5px;text-align:center}</style></head><body>
-      <div class="hd"><div><div class="k">השוואת הצעות מחיר</div><h1>${esc(p.name || "פרויקט")}</h1></div><div class="k">${esc([p.category, p.location].filter(Boolean).join(" · "))}<br>הופק ${fdate(today())}</div></div>
-      <div class="meta"><div><span>הצעות</span><b>${S.length}</b></div><div><span>הזולה</span><b>${money(c.min)}</b></div><div><span>פער בין הזולה ליקרה</span><b>${money(c.max - c.min)}</b></div><div><span>תקציב</span><b>${num(p.budget) ? money(p.budget) : "—"}</b></div></div>
-      ${p.desc ? `<div class="desc">${esc(p.desc)}</div>` : ""}
+      <style>${reportBaseCss()}
+      tr.pick td{background:#fbf5e6}.s{color:#4c5a72;font-size:12px;margin-top:2px}td.pr{font-family:'Frank Ruhl Libre',serif;font-size:21px;line-height:1.2}td.pr .s{font-family:Rubik,sans-serif}.desc2{white-space:pre-line;font-size:14px;margin:12px 0 4px}.cr h3{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:20px;margin:0 0 4px}.cr ul{margin:6px 0 0;padding-right:18px}</style></head><body>
+      <div class="head"><div><h1>${esc(p.name || "פרויקט")}</h1><div class="sub">השוואת הצעות מחיר · ${esc([p.category, p.location].filter(Boolean).join(" · "))}${p.category || p.location ? " · " : ""}${fdate(today())}</div></div><div class="logo">${docArt("projects")}</div></div>
+      <div class="stats"><div class="stat"><div class="l">הצעות</div><div class="v">${S.length}</div></div><div class="stat"><div class="l">הזולה</div><div class="v">${money(c.min)}</div></div><div class="stat"><div class="l">הפער</div><div class="v">${money(c.max - c.min)}</div></div><div class="stat"><div class="l">תקציב</div><div class="v">${num(p.budget) ? money(p.budget) : "לא נקבע"}</div></div></div>
+      ${p.desc ? `<div class="desc2">${esc(p.desc)}</div>` : ""}
       <table><thead><tr><th>ספק</th><th>מחיר (כולל מע"מ)</th><th>מעל הזולה</th><th>בתוקף עד</th><th>פירוט והערות</th></tr></thead><tbody>${S.map(row).join("")}</tbody></table>
-      ${a ? `<div class="ai"><h3>ניתוח AI (${fdate(p.ai.at)})</h3>${a.summary ? `<div>${esc(a.summary)}</div>` : ""}${a.recommendation && a.recommendation.vendor ? `<div style="margin-top:6px"><b>המלצה: ${esc(a.recommendation.vendor)}</b> – ${esc(a.recommendation.reason || "")}</div>` : ""}${(a.warnings || []).length ? `<ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</div>` : ""}
-      ${c.chosen ? `<div style="margin-top:14px;font-size:13.5px"><b>ההחלטה:</b> ${esc(c.chosen.vendor)} · ${money(qGross(c.chosen))}${p.chosenAt ? " · " + fdate(p.chosenAt) : ""}</div>` : ""}
-      <div class="ft">ניהול הבניין · מחירים לפני מע"מ הוצגו בתוספת מע"מ ${Math.round(VAT() * 100)}% לצורך השוואה</div></body></html>`;
+      ${a ? `<div class="cr"><h3>מה הסוכן מציע <span class="s">(${fdate(p.ai.at)})</span></h3>${a.summary ? `<div>${esc(a.summary)}</div>` : ""}${a.recommendation && a.recommendation.vendor ? `<div style="margin-top:6px"><b>המלצה: ${esc(a.recommendation.vendor)}</b> – ${esc(a.recommendation.reason || "")}</div>` : ""}${(a.warnings || []).length ? `<ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</div>` : ""}
+      ${c.chosen ? `<div class="cr"><b>ההחלטה:</b> ${esc(c.chosen.vendor)} · ${money(qGross(c.chosen))}${p.chosenAt ? " · " + fdate(p.chosenAt) : ""}</div>` : `<h2>החלטה</h2><div class="sg" style="margin-top:6px"><div>הספק שנבחר:</div><div>אישר, חתימה ותאריך:</div></div>`}
+      <div class="foot">מחירים לפני מע"מ הוצגו בתוספת מע"מ ${Math.round(VAT() * 100)}% לצורך השוואה</div></body></html>`;
     try { openPrintWindow(html); } catch (e) { const w = window.open("", "_blank"); if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 600); } } // eslint-disable-line no-undef
   }
 

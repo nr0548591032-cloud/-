@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>תורנים – ניהול הבניין</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Suez+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <!--
@@ -17,94 +17,96 @@
 -->
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f0ea;font-family:Rubik,system-ui,sans-serif;color:#201e1d;font-size:15px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#eaeff3;font-family:Rubik,system-ui,sans-serif;color:#101c30;font-size:15px;-webkit-text-size-adjust:100%}
 button,input,textarea{font-family:inherit}
 .h{font-family:"Suez One",Rubik,serif;font-weight:400}
 .wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
-.top{background:#2b2723;color:#fff;padding:18px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
+.top{background:#101c30;color:#fff;padding:18px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;align-items:center;gap:10px}
 .ico{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.mut{color:#645c50;font-size:13px}
+.mut{color:#526078;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}
-.stats small{display:block;font-size:11.5px;color:#d8cfc2}.stats b{font-size:18px;font-weight:800}
+.stats small{display:block;font-size:11.5px;color:#cfd8e4}.stats b{font-size:18px;font-weight:800}
 .liv{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;font-size:13px}.liv[hidden]{display:none}.liv i{width:9px;height:9px;border-radius:50%;background:#3fbf73;flex:0 0 auto}
-.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e9e2d6;color:#4a443d}.mzr b.ok{background:#e6f4ea;color:#14643a}.mzr b.hld{background:#fff0d4;color:#7a4700}
-.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#2b2723;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#201e1d;border:2px solid #d9b978}
+.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#edf1f5;color:#526078}.mzr b.ok{background:#e0f0ea;color:#155e4a}.mzr b.hld{background:#f8edd2;color:#5f4100}
+.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#101c30;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#101c30;border:2px solid #b98f3c}
 .bar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;display:flex}
 .bar i{display:block;height:8px;transition:width .3s}
 .saved{font-size:12px;color:#bfe7cd;min-height:16px}
-.card{background:#fbf7f0;border-radius:18px;box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card{background:#ffffff;border-radius:18px;box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px}
 .info{display:flex;gap:10px;font-size:13.5px;line-height:1.55}
-.tabs{margin:14px 14px 0;background:#e6ded1;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.tabs button{border:0;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:700;background:transparent;color:#201e1d;cursor:pointer;min-height:44px}
-.tabs button.on{background:#fbf7f0;box-shadow:0 1px 4px rgba(46,43,37,.18)}
+.tabs{margin:14px 14px 0;background:#dbe3ea;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs button{border:0;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:700;background:transparent;color:#101c30;cursor:pointer;min-height:44px}
+.tabs button.on{background:#ffffff;box-shadow:0 1px 4px rgba(16,28,48,.18)}
 .emp{border:2px solid transparent}
-.emp.d-ok{border-color:#18864c}.emp.d-q{border-color:#e0902f}.emp.d-no{border-color:#d6362f}
+.emp.d-ok{border-color:#155e4a}.emp.d-q{border-color:#b98f3c}.emp.d-no{border-color:#a8341d}
 .eh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.av{width:42px;height:42px;border-radius:50%;background:#2b2723;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.av{width:42px;height:42px;border-radius:50%;background:#101c30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
 .nm{font-weight:700;font-size:17px}
-.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e1ecfb;color:#245aa8;margin-top:3px}
-.tot{text-align:left;flex:0 0 auto}.tot small{display:block;font-size:11.5px;color:#645c50}.tot b{font-size:21px;font-weight:800}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e3eff3;color:#0d4f5c;margin-top:3px}
+.tot{text-align:left;flex:0 0 auto}.tot small{display:block;font-size:11.5px;color:#526078}.tot b{font-size:21px;font-weight:800}
 .lines{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.lh{font-size:12px;font-weight:700;color:#645c50}
+.lh{font-size:12px;font-weight:700;color:#526078}
 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.ln small{display:block;font-size:12.5px;color:#645c50}.ln .a{font-weight:700;white-space:nowrap}.ln .neg{color:#8c491a}
-.sub{font-size:12px;color:#1f7a5c}
-.note{background:#fff0d4;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#6b4a00}
-.chg{background:#eef3fb;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#2c4a73}
-.upd{display:flex;gap:6px;align-items:center;background:#e8b04a;color:#201e1d;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
-.prev{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
-.bank{font-size:12.5px;color:#645c50}
+.ln small{display:block;font-size:12.5px;color:#526078}.ln .a{font-weight:700;white-space:nowrap}.ln .neg{color:#a8341d}
+.sub{font-size:12px;color:#155e4a}
+.note{background:#f8edd2;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#5f4100}
+.chg{background:#e3eff3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#0d4f5c}
+.upd{display:flex;gap:6px;align-items:center;background:#d9b566;color:#101c30;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
+.prev{background:#edf1f5;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+.bank{font-size:12.5px;color:#526078}
 .dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:2px solid #e2d9ca;cursor:pointer}
-.dec .ok{color:#18864c}.dec .q{color:#a35f00}.dec .no{color:#c22a22}
-.dec .ok.on{background:#18864c;border-color:#18864c;color:#fff}.dec .q.on{background:#d97f17;border-color:#d97f17;color:#fff}.dec .no.on{background:#d6362f;border-color:#d6362f;color:#fff}
+.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:2px solid #c3ced8;cursor:pointer}
+.dec .ok{color:#155e4a}.dec .q{color:#785200}.dec .no{color:#a8341d}
+.dec .ok.on{background:#155e4a;border-color:#155e4a;color:#fff}.dec .q.on{background:#785200;border-color:#785200;color:#fff}.dec .no.on{background:#a8341d;border-color:#a8341d;color:#fff}
 .dec button[disabled]{cursor:default}
 .cm{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.cm label{font-size:12.5px;font-weight:700;color:#645c50}
-textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(32,30,29,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#201e1d}
+.cm label{font-size:12.5px;font-weight:700;color:#526078}
+textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(16,28,48,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#101c30}
 .sug{display:flex;align-items:center;gap:8px}
-.sug .in{flex:1;display:flex;align-items:center;border:1.5px solid rgba(32,30,29,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
-.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#201e1d}
-.fine{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#645c50;line-height:1.45}
+.sug .in{flex:1;display:flex;align-items:center;border:1.5px solid rgba(16,28,48,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
+.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#101c30}
+.fine{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#526078;line-height:1.45}
 .ro{font-size:13.5px;line-height:1.5}
 .srow{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
 .srow .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .st{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .tline{display:flex;justify-content:space-between;font-size:13.5px}
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 14px}
-.dl button{background:#fbf7f0;border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;box-shadow:0 1px 2px rgba(46,43,37,.10),0 6px 16px rgba(46,43,37,.07);cursor:pointer;min-height:44px;color:#201e1d}
-.dl b{font-size:14px}.dl small{font-size:11.5px;color:#645c50;line-height:1.35}
+.dl button{background:#ffffff;border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;box-shadow:0 1px 2px rgba(16,28,48,.10),0 6px 16px rgba(16,28,48,.07);cursor:pointer;min-height:44px;color:#101c30}
+.dl b{font-size:14px}.dl small{font-size:11.5px;color:#526078;line-height:1.35}
 .dl .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-.signed{margin:10px 14px 0;width:calc(100% - 28px);background:#e6f4ea;border:2px solid #18864c;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#14643a;cursor:pointer;text-align:right}
-.send{background:#2b2723;color:#fff}
-.send label{font-size:12.5px;font-weight:700;color:#d8cfc2}
+.signed{margin:10px 14px 0;width:calc(100% - 28px);background:#e0f0ea;border:2px solid #155e4a;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#155e4a;cursor:pointer;text-align:right}
+.send{background:#101c30;color:#fff}
+.send label{font-size:12.5px;font-weight:700;color:#cfd8e4}
 .send input{height:48px;border-radius:12px;border:0;padding:0 12px;font-size:16px}
 .big{min-height:54px;border:0;border-radius:15px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%}
-.big.go{background:#e8b04a;color:#201e1d}.big[disabled]{opacity:.55;cursor:default}
-.lock{background:#e6f4ea;border:2px solid #18864c}
-.warn{background:#fde3e1;border:2px solid #d6362f}
-.center{text-align:center;padding:60px 24px;color:#645c50;line-height:1.6}
+.big.go{background:#d9b566;color:#101c30}.big[disabled]{opacity:.55;cursor:default}
+.lock{background:#e0f0ea;border:2px solid #155e4a}
+.warn{background:#fae6df;border:2px solid #a8341d}
+.center{text-align:center;padding:60px 24px;color:#526078;line-height:1.6}
 .sh{font-size:17px;font-weight:800;margin:18px 18px 8px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2723;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
-.toast.bad{background:#b3261e}
-.mov{position:fixed;inset:0;background:rgba(32,30,29,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
-.mbox{background:#fbf7f0;border-radius:20px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101c30;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
+.toast.bad{background:#a8341d}
+.mov{position:fixed;inset:0;background:rgba(16,28,48,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
+.mbox{background:#ffffff;border-radius:20px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .mbox .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mbox button{min-height:48px;border-radius:13px;border:0;font-size:15px;font-weight:700;cursor:pointer}
-.res{font-size:12.5px;color:#645c50;text-align:center;margin-top:-4px}
-.role{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}.role.ok{border-color:#18864c}.role.hld{border-color:#c96a10}
-.role .ln{font-size:15px}.hold{border-top:1px solid #eadfcd;padding-top:10px;display:flex;flex-direction:column;gap:12px}.hold .lab{font-size:12.5px;font-weight:700;color:#645c50;margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button,.chips label{min-height:44px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;border:2px solid #e2d9ca;background:#fff;color:#201e1d;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.chips .on{background:#2b2723;border-color:#2b2723;color:#fff}.chips input{border:0;background:transparent;font-size:13.5px;min-height:40px;color:inherit;color-scheme:light}.chips .on input{color-scheme:dark}
-.amt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}.amt span{display:flex;align-items:center;gap:4px;border:2px solid #e2d9ca;border-radius:12px;padding:0 10px;height:46px}.amt input{width:84px;border:0;outline:0;font-size:16px;font-weight:700;background:transparent}
-.sumr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:#7a4700}.lnk{background:none;border:0;color:#245aa8;font-weight:700;font-size:13.5px;min-height:44px;cursor:pointer;padding:0 4px}
-.all{margin:14px 14px 0;width:calc(100% - 28px);min-height:52px;border:0;border-radius:15px;background:#18864c;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lg button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;background:#fff;border:2px solid #e2d9ca;cursor:pointer}.lg .miss{color:#b3261e}.lg .good{color:#18864c}
-.le{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:2px 10px;font-size:13.5px;line-height:1.5}.le b.miss{color:#b3261e}.le b.good{color:#14643a}.x{width:44px;height:44px;border:0;background:none;color:#645c50;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.jl{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
-.mbox input[type=date],.mbox select{height:48px;border-radius:12px;border:1.5px solid rgba(32,30,29,.15);padding:0 10px;font-size:16px;font-family:inherit;width:100%;background:#fff;color:#201e1d}.mbox label{font-size:12.5px;font-weight:700;color:#645c50;display:flex;flex-direction:column;gap:5px}
+.res{font-size:12.5px;color:#526078;text-align:center;margin-top:-4px}
+.role{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}.role.ok{border-color:#155e4a}.role.hld{border-color:#b98f3c}
+.role .ln{font-size:15px}.hold{border-top:1px solid #dbe3ea;padding-top:10px;display:flex;flex-direction:column;gap:12px}.hold .lab{font-size:12.5px;font-weight:700;color:#526078;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button,.chips label{min-height:44px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600;border:2px solid #c3ced8;background:#fff;color:#101c30;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.chips .on{background:#101c30;border-color:#101c30;color:#fff}.chips input{border:0;background:transparent;font-size:13.5px;min-height:40px;color:inherit;color-scheme:light}.chips .on input{color-scheme:dark}
+.amt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}.amt span{display:flex;align-items:center;gap:4px;border:2px solid #c3ced8;border-radius:12px;padding:0 10px;height:46px}.amt input{width:84px;border:0;outline:0;font-size:16px;font-weight:700;background:transparent}
+.sumr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:#5f4100}.lnk{background:none;border:0;color:#0d4f5c;font-weight:700;font-size:13.5px;min-height:44px;cursor:pointer;padding:0 4px}
+.all{margin:14px 14px 0;width:calc(100% - 28px);min-height:52px;border:0;border-radius:15px;background:#155e4a;color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lg button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;background:#fff;border:2px solid #c3ced8;cursor:pointer}.lg .miss{color:#a8341d}.lg .good{color:#155e4a}
+.le{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:2px 10px;font-size:13.5px;line-height:1.5}.le b.miss{color:#a8341d}.le b.good{color:#155e4a}.x{width:44px;height:44px;border:0;background:none;color:#526078;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.jl{background:#edf1f5;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.mbox input[type=date],.mbox select{height:48px;border-radius:12px;border:1.5px solid rgba(16,28,48,.15);padding:0 10px;font-size:16px;font-family:inherit;width:100%;background:#fff;color:#101c30}.mbox label{font-size:12.5px;font-weight:700;color:#526078;display:flex;flex-direction:column;gap:5px}
 </style>
+<link rel="stylesheet" href="/links.css?v=1">
+<script src="/luxart.js"></script>
 </head>
 <body>
 <div id="app"><div class="center">טוען…</div></div>
@@ -164,7 +166,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     modal('<div class="h" style="font-size:19px">' + esc(w.name) + " · " + LT[t] + '</div>' +
       (R.length > 1 ? '<label>באיזו תורנות<select id="lr">' + R.map(function(r){ return '<option value="' + esc(r.k) + '">' + esc(r.t) + '</option>'; }).join("") + '</select></label>' : '') +
       '<label>תאריך<input type="date" id="ld" value="' + iso(new Date()) + '" max="' + iso(new Date()) + '"></label><label>' + (t === "note" ? "ההערה" : "הערה (לא חובה)") + '<textarea id="ln" rows="2" maxlength="400"></textarea></label>' +
-      '<div class="b2"><button type="button" data-a="l-yes" style="background:#18864c;color:#fff">רישום</button><button type="button" data-a="m-no" style="background:#eee7db">ביטול</button></div>');
+      '<div class="b2"><button type="button" data-a="l-yes" style="background:#155e4a;color:#fff">רישום</button><button type="button" data-a="m-no" style="background:#edf1f5">ביטול</button></div>');
     if (t === "note") setTimeout(function(){ var n = document.getElementById("ln"); if (n) n.focus(); }, 60);
   }
   function addLog(b){
@@ -199,16 +201,15 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   function draw(){
     var A = all(), n = A.filter(function(x){ return dec(x.k).d; }).length, left = A.length - n, held = A.reduce(function(s, x){ return s + heldAmt(x); }, 0), tot = A.reduce(function(s, x){ return s + (Number(x.r.a) || 0); }, 0), lg = D.status === "log";
     if (!TAB || (lg && TAB === "chk")) TAB = lg ? "log" : "chk";
-    var h = '<div class="wrap"><header class="top"><div class="row"><span class="ico" style="background:#c67139;color:#fff">' + svg(BLD) + '</span><div><div class="h" style="font-size:18px">ניהול הבניין</div><div style="font-size:12.5px;color:#d8cfc2">הדף הקבוע של המשגיח</div></div></div>' +
-      '<div><div class="h" style="font-size:23px;line-height:1.25">' + (TAB === "log" ? "יומן התורנים" : "בדיקת תורנויות") + '</div><div style="font-size:14px;color:#d8cfc2;margin-top:2px">' + esc(D.label || "") + '</div></div>' +
-      '<div class="stats"><div><small>תורנים</small><b>' + W().length + '</b></div><div><small>תורנויות</small><b>' + A.length + '</b></div>' + (lg ? '<div><small>רישומים</small><b style="color:#f2c14e">' + Object.keys(LOG).filter(function(i){ return LOG[i].i === D.inst; }).length + '</b></div>' : '<div><small>נבדקו</small><b style="color:#f2c14e">' + n + '/' + A.length + '</b></div>') + '</div><div class="saved" id="saved">כל סימון נשמר מיד</div></header>';
+    var h = '<div class="wrap"><header class="top">' + (window.LX_ART ? '<svg class="art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="#d9b566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + window.LX_ART.staff + '</svg>' : "") + '<div><div class="h ttl">' + (TAB === "log" ? "יומן התורנים" : "בדיקת תורנויות") + '</div><div class="subt">' + esc(D.label || "") + '</div></div>' +
+      '<div class="stats"><div><small>תורנים</small><b>' + W().length + '</b></div><div><small>תורנויות</small><b>' + A.length + '</b></div>' + (lg ? '<div><small>רישומים</small><b style="color:#ecd08d">' + Object.keys(LOG).filter(function(i){ return LOG[i].i === D.inst; }).length + '</b></div>' : '<div><small>נבדקו</small><b style="color:#ecd08d">' + n + '/' + A.length + '</b></div>') + '</div><div class="saved" id="saved">כל סימון נשמר מיד</div></header>';
     if (!lg) h += '<div class="tabs" role="tablist"><button type="button" role="tab" data-a="tab" data-v="chk" class="' + (TAB === "chk" ? "on" : "") + '" aria-selected="' + (TAB === "chk") + '">בדיקת הפעימה</button><button type="button" role="tab" data-a="tab" data-v="log" class="' + (TAB === "log" ? "on" : "") + '" aria-selected="' + (TAB === "log") + '">יומן</button></div>';
     if (!W().length) h += '<div class="center">אין עדיין תורנים ברשימה.</div>';
     if (TAB === "chk") {
       if (D.status === "submitted") h += '<div class="card lock"><div class="info">' + svg(CHECK, 22) + '<div><b>הבדיקה נשלחה ל' + esc(who()) + '</b><br>אם משהו השתנה, בקש ממנו לפתוח שוב לסימון. היומן ממשיך לעבוד כרגיל.</div></div></div>';
       else if (left) h += '<button type="button" class="all" data-a="all">' + svg(CHECK, 20) + (n ? "כל השאר בוצע" : "הכול בוצע") + ' (' + left + ')</button>';
       h += W().map(function(w){ return '<article class="card" id="c' + esc(w.id) + '">' + headHtml(w, true) + (w.roles || []).map(function(r){ return roleHtml(w, r); }).join("") + '</article>'; }).join("");
-      if (editable() && A.length) h += '<section class="card send"><div style="font-size:13.5px;color:#d8cfc2">' + (held ? 'עיכוב של ' + money(held) + ' מתוך ' + money(tot) : 'אין עיכובים') + '</div><button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? (left === 1 ? "נשארה עוד תורנות אחת" : "נשארו עוד " + left + " תורנויות") : "סיימתי, לשלוח ל" + esc(who())) + '</button></section>';
+      if (editable() && A.length) h += '<section class="card send"><div style="font-size:13.5px;color:#cfd8e4">' + (held ? 'עיכוב של ' + money(held) + ' מתוך ' + money(tot) : 'אין עיכובים') + '</div><button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? (left === 1 ? "נשארה עוד תורנות אחת" : "נשארו עוד " + left + " תורנויות") : "סיימתי, לשלוח ל" + esc(who())) + '</button></section>';
     } else {
       h += '<div class="card"><div class="info"><div>רשום כאן במשך הפעימה מי לא הגיע ומי עשה יפה. כשמגיע זמן התשלום, הרישומים מחכים לך ליד כל תורן. ' + esc(who()) + ' רואה את היומן, המנהל לא.</div></div></div>' + W().map(function(w, i){
         var L = logs(w);
@@ -232,7 +233,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     if (a === "m-no") { unmodal(); return; }
     if (a === "log") { askLog(W()[Number(b.getAttribute("data-i"))], v); return; }
     if (a === "l-yes") { addLog(b); return; }
-    if (a === "l-del") { modal('<div class="h" style="font-size:19px">להסיר את הרישום?</div><div class="b2"><button type="button" data-a="l-dy" data-v="' + esc(v) + '" style="background:#d6362f;color:#fff">הסרה</button><button type="button" data-a="m-no" style="background:#eee7db">ביטול</button></div>'); return; }
+    if (a === "l-del") { modal('<div class="h" style="font-size:19px">להסיר את הרישום?</div><div class="b2"><button type="button" data-a="l-dy" data-v="' + esc(v) + '" style="background:#a8341d;color:#fff">הסרה</button><button type="button" data-a="m-no" style="background:#edf1f5">ביטול</button></div>'); return; }
     if (a === "l-dy") { delLog(v); return; }
     if (!editable()) return;
     if (a !== "submit") flush();
@@ -247,7 +248,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     if (a === "until") { put([{ k: k, v: { until: v } }]); soft(); return; }
     if (a === "open") { OPEN = k; soft(); return; }
     if (a === "all") { put(all().filter(function(y){ return !dec(y.k).d; }).map(function(y){ return { k: y.k, v: { d: "ok" } }; })); soft(); return; }
-    if (a === "submit") { flush(); var H = all().filter(function(y){ return isHold(dec(y.k)); }).length; modal('<div class="h" style="font-size:19px">לשלוח ל' + esc(who()) + '?</div><div style="font-size:14.5px;line-height:1.6">' + (H ? (H === 1 ? "תורנות אחת" : H + " תורנויות") + " עם עיכוב, והשאר בוצעו." : "כל התורנויות בוצעו.") + '</div><div class="b2"><button type="button" data-a="s-yes" style="background:#18864c;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#eee7db">חזרה</button></div>'); return; }
+    if (a === "submit") { flush(); var H = all().filter(function(y){ return isHold(dec(y.k)); }).length; modal('<div class="h" style="font-size:19px">לשלוח ל' + esc(who()) + '?</div><div style="font-size:14.5px;line-height:1.6">' + (H ? (H === 1 ? "תורנות אחת" : H + " תורנויות") + " עם עיכוב, והשאר בוצעו." : "כל התורנויות בוצעו.") + '</div><div class="b2"><button type="button" data-a="s-yes" style="background:#155e4a;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#edf1f5">חזרה</button></div>'); return; }
     if (a === "s-yes") {
       b.disabled = true; var t = Date.now();
       ref.get({ source: "server" }).then(function(s){
@@ -274,11 +275,11 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     if (D && (D.inst !== v.inst || D.status !== v.status)) { TAB = ""; OPEN = ""; }
     D = v; DEC = nd; LOG = v.log || {};
   }
-  if (!/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center">הקישור לא תקין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
+  if (!/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור לא תקין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
   ref = db.collection("mashLinks").doc(token);
   var first = true, last = "";
   ref.onSnapshot(function(s){
-    if (!s.exists) { if (s.metadata.fromCache) return; app.innerHTML = '<div class="center">הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
+    if (!s.exists) { if (s.metadata.fromCache) return; app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
     if (s.metadata.hasPendingWrites && !first) return;
     var v = s.data() || {}, g = JSON.stringify([v.workers, v.dec, v.log, v.status, v.inst, v.label]);
     var changed = !first && D && D.updatedAt !== v.updatedAt && JSON.stringify(D.workers) !== JSON.stringify(v.workers);

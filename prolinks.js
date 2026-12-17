@@ -33,14 +33,19 @@
     if (OK) loadUpdates();
   }
 
+  /* הטלפון שלי, מאנשי הקשר – לכפתור "הודעה לנפתלי" בדפי הקישור. אין איש קשר כזה = אין כפתור */
+  window.selfWa = function(){ try { var c = findContactByName("נפתלי רוזנברג"); return c && c.phone ? String(formatPhoneForWhatsApp(c.phone)).replace(/\D/g, "") : ""; } catch (e) { return ""; } };   // eslint-disable-line no-undef
+  var isInv = function(u){ return u.kind === "note" && /^\[חשבונית\]/.test(u.note || ""); };
+
   /* יצירת/עדכון הקישור למשימה. מחזיר כתובת, או "" אם הקישורים עוד לא פעילים */
   window.proLinkFor = function(t){
     if (!OK || !t || !isAdmin()) return "";
     if (!t.proToken) { t.proToken = rnd(20); try { tkSave(); } catch (e) {} }                       // eslint-disable-line no-undef
-    var photos = (t.docs || []).filter(function(d){ return d && d.fileUrl && /\.(jpe?g|png|webp|heic)(\?|$)/i.test(d.fileUrl + "") && d.docType !== "תמונת ביצוע"; }).map(function(d){ return d.fileUrl; }).slice(0, 4);
+    var photos = (t.docs || []).filter(function(d){ return d && d.fileUrl && /\.(jpe?g|png|webp|heic)(\?|$)/i.test(d.fileUrl + "") && (d.docType !== "תמונת ביצוע" || /לפני/.test(d.name || "")); }).map(function(d){ return d.fileUrl; }).slice(0, 4);
     var doc = { taskId: t.id, code: (function(){ try { return tkCode(t); } catch (e) { return ""; } })(), title: t.desc || "", place: t.place || "",   // eslint-disable-line no-undef
       notes: t.notes || "", due: t.due || "", dueHe: (function(){ try { return t.due ? fmtDateHe(t.due) : ""; } catch (e) { return t.due || ""; } })(),   // eslint-disable-line no-undef
-      assignee: t.assignee || "", photos: photos, from: "נפתלי רוזנברג", updatedAt: Date.now(), closed: false };
+      assignee: t.assignee || "", photos: photos, from: "נפתלי רוזנברג", updatedAt: Date.now(), closed: tkStatus(t) === "בוצע" };   // eslint-disable-line no-undef
+    var me = window.selfWa(); if (me) doc.fromPhone = me;
     DB().collection("proLinks").doc(t.proToken).set(doc).catch(function(e){ console.warn("proLink:", e); });
     return ORIGIN + "/pro.html#" + t.proToken;
   };
@@ -113,7 +118,7 @@
           var A = o3.apply(this, arguments) || [];
           if (!isAdmin()) return A;
           var add = reports().filter(function(u){ return u.kind === "done" || u.kind === "note"; }).map(function(u){
-            return { lvl: 2, ico: "tasks", tab: "tasks", n: null, title: (u.t.assignee || "איש המקצוע") + (u.kind === "done" ? " דיווח: בוצע" : " שלח הערה"), sub: (function(){ try { return tkCode(u.t); } catch (e) { return ""; } })() + " " + (u.t.desc || ""),   // eslint-disable-line no-undef
+            return { lvl: 2, ico: "tasks", tab: "tasks", n: null, title: (u.t.assignee || "איש המקצוע") + (u.kind === "done" ? " דיווח: בוצע" : isInv(u) ? " שלח חשבונית" : " שלח הערה"), sub: (function(){ try { return tkCode(u.t); } catch (e) { return ""; } })() + " " + (u.t.desc || ""),   // eslint-disable-line no-undef
               act: function(){ try { switchTab("tasks"); } catch (e) {} setTimeout(function(){ var b = document.getElementById("proInbox"); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250); } };   // eslint-disable-line no-undef
           });
           return add.concat(A);
@@ -163,12 +168,13 @@
     var first = function(n){ return String(n || "").split(/\s+/)[0] || "איש המקצוע"; };
     box.innerHTML = R.map(function(u, i){
       var t = u.t, bp = beforePhoto(t);
-      var head = u.kind === "done" ? " דיווח: בוצע" : u.kind === "start" ? " התחיל לעבוד" : " שלח הערה";
+      var inv = isInv(u), pdf = /^data:application\/pdf/.test(u.photo || ""), head = u.kind === "done" ? " דיווח: בוצע" : u.kind === "start" ? " התחיל לעבוד" : inv ? " שלח חשבונית" : " שלח הערה";
       return '<div class="pi-card ' + u.kind + '"><div class="pi-h"><span class="pi-i">' + (u.kind === "done" ? "✓" : u.kind === "start" ? "▶" : "✎") + '</span><div><b>' + esc((t.assignee || "איש המקצוע") + head) + '</b><small>' + esc(code(t) + " " + (t.desc || "") + " · " + ago(u.at)) + '</small></div></div>' +
-        (u.photo ? '<div class="pi-ph">' + (bp ? '<a href="' + esc(bp) + '" target="_blank" rel="noopener"><img src="' + esc(bp) + '" alt=""><span>לפני</span></a>' : '') + '<a href="' + esc(u.photo) + '" target="_blank" rel="noopener"><img src="' + esc(u.photo) + '" alt=""><span>אחרי – מהטלפון של ' + esc(first(t.assignee)) + '</span></a></div>' : '') +
-        (u.note ? '<div class="pi-note">"' + esc(u.note) + '"</div>' : '') +
+        (inv && u.photo ? (pdf ? "" : '<div class="pi-ph"><a href="' + esc(u.photo) + '" target="_blank" rel="noopener"><img src="' + esc(u.photo) + '" alt="החשבונית"></a></div>') : u.photo ? '<div class="pi-ph">' + (bp ? '<a href="' + esc(bp) + '" target="_blank" rel="noopener"><img src="' + esc(bp) + '" alt=""><span>לפני</span></a>' : '') + '<a href="' + esc(u.photo) + '" target="_blank" rel="noopener"><img src="' + esc(u.photo) + '" alt=""><span>אחרי – מהטלפון של ' + esc(first(t.assignee)) + '</span></a></div>' : '') +
+        (inv ? '<div class="pi-note">' + (pdf ? "קובץ PDF: " : "") + esc(u.note.replace(/^\[חשבונית\]\s*/, "")) + '</div>' : u.note ? '<div class="pi-note">"' + esc(u.note) + '"</div>' : '') +
         '<div class="pi-a">' + (u.kind === "done" ? '<button type="button" class="ok" data-pi="ok" data-i="' + i + '">✓ אשר וסגור</button><button type="button" data-pi="back" data-i="' + i + '">החזר ל' + esc(first(t.assignee)) + '</button>'
           : u.kind === "start" ? '<button type="button" class="ok" data-pi="start" data-i="' + i + '">סמן "בביצוע"</button><button type="button" data-pi="dismiss" data-i="' + i + '">הבנתי</button>'
+          : inv ? '<button type="button" class="ok" data-pi="inv" data-i="' + i + '">שמירת החשבונית במשימה</button><button type="button" data-pi="dismiss" data-i="' + i + '">לא צריך</button>'
           : '<button type="button" data-pi="open" data-i="' + i + '">פתח משימה</button><button type="button" data-pi="dismiss" data-i="' + i + '">הבנתי</button>') + '</div>' +
         (u.kind === "done" ? '<div class="pi-sub">אחרי אישור: המשימה נסגרת, התמונה נשמרת בה' + ((t.docs || []).some(function(d){ return d && d.docType && /חשבונית/.test(d.docType); }) ? "" : ", ונפתחת תזכורת לחשבונית") + '</div>' : '') + '</div>';
     }).join("") +
@@ -204,6 +210,14 @@
         var text = "שלום " + (String(t.assignee || "").split(/\s+/)[0]) + ", לגבי " + (function(){ try { return tkCode(t); } catch (er) { return ""; } })() + " " + (t.desc || "") + " – זה עוד לא סגור אצלנו. אפשר לבדוק שוב? 🙏";   // eslint-disable-line no-undef
         var link = window.proLinkFor(t); if (link) text += "\n📲 " + link;
         if (tkWhatsApp(t, text, "הוחזר ל" + (t.assignee || "איש המקצוע") + " אחרי הדיווח בקישור")) handled();   // eslint-disable-line no-undef
+      } else if (k === "inv") {
+        b.disabled = true; b.textContent = "שומר…";
+        var isPdf = /^data:application\/pdf/.test(u.photo || ""), bl = await (await fetch(u.photo)).blob();
+        var rf = storage.ref().child("uploads/tasks-photos/" + t.id + "_" + Date.now() + "_invoice." + (isPdf ? "pdf" : "jpg")); await rf.put(bl, { contentType: isPdf ? "application/pdf" : "image/jpeg" });   // eslint-disable-line no-undef
+        var link2 = await rf.getDownloadURL(), live = data.tasks.find(function(x){ return x && x.id === t.id; }) || t;   // eslint-disable-line no-undef
+        live.docs = live.docs || []; live.docs.push({ name: "חשבונית " + (t.assignee || "").trim(), topic: "", docType: "חשבונית", fileUrl: link2, uploadedAt: new Date().toISOString().slice(0, 10) });
+        try { tkLog(live, "חשבונית התקבלה בקישור מ" + (t.assignee || "איש המקצוע")); } catch (er) {}   // eslint-disable-line no-undef
+        tkSave(); try { renderTasks(); } catch (er) {} handled(); try { jobToast("החשבונית נשמרה במשימה"); } catch (er) {}   // eslint-disable-line no-undef
       } else if (k === "start") {
         tkSetStatus(t, "בביצוע"); try { tkSave(); renderTasks(); } catch (er) {} handled();          // eslint-disable-line no-undef
       } else if (k === "open") {

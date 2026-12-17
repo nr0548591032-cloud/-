@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>אישור תשלומים – ניהול הבניין</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Suez+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <!--
@@ -19,84 +19,86 @@
 -->
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f0ea;font-family:Rubik,system-ui,sans-serif;color:#201e1d;font-size:15px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#eaeff3;font-family:Rubik,system-ui,sans-serif;color:#101c30;font-size:15px;-webkit-text-size-adjust:100%}
 button,input,textarea{font-family:inherit}
 .h{font-family:"Suez One",Rubik,serif;font-weight:400}
 .wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
-.top{background:#2b2723;color:#fff;padding:18px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
+.top{background:#101c30;color:#fff;padding:18px 18px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;align-items:center;gap:10px}
 .ico{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.mut{color:#645c50;font-size:13px}
+.mut{color:#526078;font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}
-.stats small{display:block;font-size:11.5px;color:#d8cfc2}.stats b{font-size:18px;font-weight:800}
+.stats small{display:block;font-size:11.5px;color:#cfd8e4}.stats b{font-size:18px;font-weight:800}
 .liv{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;font-size:13px}.liv[hidden]{display:none}.liv i{width:9px;height:9px;border-radius:50%;background:#3fbf73;flex:0 0 auto}
-.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#e9e2d6;color:#4a443d}.mzr b.ok{background:#e6f4ea;color:#14643a}.mzr b.hld{background:#fff0d4;color:#7a4700}
-.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#2b2723;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#201e1d;border:2px solid #d9b978}
+.mz{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.mzr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.mzr b{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#edf1f5;color:#526078}.mzr b.ok{background:#e0f0ea;color:#155e4a}.mzr b.hld{background:#f8edd2;color:#5f4100}
+.mza{display:flex;flex-direction:column;gap:8px}.mza .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mza button{min-height:44px;border-radius:12px;border:0;background:#101c30;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}.mza button.w{background:#fff;color:#101c30;border:2px solid #b98f3c}
 .bar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;display:flex}
 .bar i{display:block;height:8px;transition:width .3s}
 .saved{font-size:12px;color:#bfe7cd;min-height:16px}
-.card{background:#fbf7f0;border-radius:18px;box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card{background:#ffffff;border-radius:18px;box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px}
 .info{display:flex;gap:10px;font-size:13.5px;line-height:1.55}
-.tabs{margin:14px 14px 0;background:#e6ded1;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.tabs button{border:0;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:700;background:transparent;color:#201e1d;cursor:pointer;min-height:44px}
-.tabs button.on{background:#fbf7f0;box-shadow:0 1px 4px rgba(46,43,37,.18)}
+.tabs{margin:14px 14px 0;background:#dbe3ea;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tabs button{border:0;border-radius:11px;padding:11px 6px;font-size:14.5px;font-weight:700;background:transparent;color:#101c30;cursor:pointer;min-height:44px}
+.tabs button.on{background:#ffffff;box-shadow:0 1px 4px rgba(16,28,48,.18)}
 .emp{border:2px solid transparent}
-.emp.d-ok{border-color:#18864c}.emp.d-q{border-color:#e0902f}.emp.d-no{border-color:#d6362f}
+.emp.d-ok{border-color:#155e4a}.emp.d-q{border-color:#b98f3c}.emp.d-no{border-color:#a8341d}
 .eh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.av{width:42px;height:42px;border-radius:50%;background:#2b2723;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.av{width:42px;height:42px;border-radius:50%;background:#101c30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
 .nm{font-weight:700;font-size:17px}
-.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e1ecfb;color:#245aa8;margin-top:3px}
-.tot{text-align:left;flex:0 0 auto}.tot small{display:block;font-size:11.5px;color:#645c50}.tot b{font-size:21px;font-weight:800}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#e3eff3;color:#0d4f5c;margin-top:3px}
+.tot{text-align:left;flex:0 0 auto}.tot small{display:block;font-size:11.5px;color:#526078}.tot b{font-size:21px;font-weight:800}
 .lines{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.lh{font-size:12px;font-weight:700;color:#645c50}
+.lh{font-size:12px;font-weight:700;color:#526078}
 .ln{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.ln small{display:block;font-size:12.5px;color:#645c50}.ln .a{font-weight:700;white-space:nowrap}.ln .neg{color:#8c491a}
-.sub{font-size:12px;color:#1f7a5c}
-.note{background:#fff0d4;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#6b4a00}
-.chg{background:#eef3fb;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#2c4a73}
-.upd{display:flex;gap:6px;align-items:center;background:#e8b04a;color:#201e1d;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
-.prev{background:#f1ece3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
-.bank{font-size:12.5px;color:#645c50}
+.ln small{display:block;font-size:12.5px;color:#526078}.ln .a{font-weight:700;white-space:nowrap}.ln .neg{color:#a8341d}
+.sub{font-size:12px;color:#155e4a}
+.note{background:#f8edd2;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#5f4100}
+.chg{background:#e3eff3;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#0d4f5c}
+.upd{display:flex;gap:6px;align-items:center;background:#d9b566;color:#101c30;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700}
+.prev{background:#edf1f5;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+.bank{font-size:12.5px;color:#526078}
 .dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:2px solid #e2d9ca;cursor:pointer}
-.dec .ok{color:#18864c}.dec .q{color:#a35f00}.dec .no{color:#c22a22}
-.dec .ok.on{background:#18864c;border-color:#18864c;color:#fff}.dec .q.on{background:#d97f17;border-color:#d97f17;color:#fff}.dec .no.on{background:#d6362f;border-color:#d6362f;color:#fff}
+.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:2px solid #c3ced8;cursor:pointer}
+.dec .ok{color:#155e4a}.dec .q{color:#785200}.dec .no{color:#a8341d}
+.dec .ok.on{background:#155e4a;border-color:#155e4a;color:#fff}.dec .q.on{background:#785200;border-color:#785200;color:#fff}.dec .no.on{background:#a8341d;border-color:#a8341d;color:#fff}
 .dec button[disabled]{cursor:default}
 .cm{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.cm label{font-size:12.5px;font-weight:700;color:#645c50}
-textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(32,30,29,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#201e1d}
+.cm label{font-size:12.5px;font-weight:700;color:#526078}
+textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(16,28,48,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#101c30}
 .sug{display:flex;align-items:center;gap:8px}
-.sug .in{flex:1;display:flex;align-items:center;border:1.5px solid rgba(32,30,29,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
-.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#201e1d}
-.fine{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#645c50;line-height:1.45}
+.sug .in{flex:1;display:flex;align-items:center;border:1.5px solid rgba(16,28,48,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
+.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#101c30}
+.fine{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#526078;line-height:1.45}
 .ro{font-size:13.5px;line-height:1.5}
 .srow{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
 .srow .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .st{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .tline{display:flex;justify-content:space-between;font-size:13.5px}
 .dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 14px}
-.dl button{background:#fbf7f0;border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;box-shadow:0 1px 2px rgba(46,43,37,.10),0 6px 16px rgba(46,43,37,.07);cursor:pointer;min-height:44px;color:#201e1d}
-.dl b{font-size:14px}.dl small{font-size:11.5px;color:#645c50;line-height:1.35}
+.dl button{background:#ffffff;border:0;border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:right;box-shadow:0 1px 2px rgba(16,28,48,.10),0 6px 16px rgba(16,28,48,.07);cursor:pointer;min-height:44px;color:#101c30}
+.dl b{font-size:14px}.dl small{font-size:11.5px;color:#526078;line-height:1.35}
 .dl .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
-.signed{margin:10px 14px 0;width:calc(100% - 28px);background:#e6f4ea;border:2px solid #18864c;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#14643a;cursor:pointer;text-align:right}
-.send{background:#2b2723;color:#fff}
-.send label{font-size:12.5px;font-weight:700;color:#d8cfc2}
+.signed{margin:10px 14px 0;width:calc(100% - 28px);background:#e0f0ea;border:2px solid #155e4a;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:#155e4a;cursor:pointer;text-align:right}
+.send{background:#101c30;color:#fff}
+.send label{font-size:12.5px;font-weight:700;color:#cfd8e4}
 .send input{height:48px;border-radius:12px;border:0;padding:0 12px;font-size:16px}
 .big{min-height:54px;border:0;border-radius:15px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%}
-.big.go{background:#e8b04a;color:#201e1d}.big[disabled]{opacity:.55;cursor:default}
-.lock{background:#e6f4ea;border:2px solid #18864c}
-.warn{background:#fde3e1;border:2px solid #d6362f}
-.center{text-align:center;padding:60px 24px;color:#645c50;line-height:1.6}
+.big.go{background:#d9b566;color:#101c30}.big[disabled]{opacity:.55;cursor:default}
+.lock{background:#e0f0ea;border:2px solid #155e4a}
+.warn{background:#fae6df;border:2px solid #a8341d}
+.center{text-align:center;padding:60px 24px;color:#526078;line-height:1.6}
 .sh{font-size:17px;font-weight:800;margin:18px 18px 8px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2723;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
-.toast.bad{background:#b3261e}
-.mov{position:fixed;inset:0;background:rgba(32,30,29,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
-.mbox{background:#fbf7f0;border-radius:20px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101c30;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
+.toast.bad{background:#a8341d}
+.mov{position:fixed;inset:0;background:rgba(16,28,48,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}
+.mbox{background:#ffffff;border-radius:20px;padding:18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .mbox .b2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mbox button{min-height:48px;border-radius:13px;border:0;font-size:15px;font-weight:700;cursor:pointer}
-.res{font-size:12.5px;color:#645c50;text-align:center;margin-top:-4px}
+.res{font-size:12.5px;color:#526078;text-align:center;margin-top:-4px}
 </style>
+<link rel="stylesheet" href="/links.css?v=1">
+<script src="/luxart.js"></script>
 </head>
 <body>
 <div id="app"><div class="center">טוען…</div></div>
@@ -127,7 +129,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   };
   var ic = function(n, s, sw){ return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>'; };
   var DL = { ok: "מאשר", q: "שאלה", no: "לא מאשר" };
-  var DST = { ok: ["אושר", "#e6f4ea", "#14643a"], q: ["שאלה", "#fff0d4", "#8a5200"], no: ["לא אושר", "#fde3e1", "#b3261e"] };
+  var DST = { ok: ["אושר", "#e0f0ea", "#155e4a"], q: ["שאלה", "#f8edd2", "#785200"], no: ["לא אושר", "#fae6df", "#a8341d"] };
 
   var D = null, DEC = {}, TAB = "emp", ref = null, LOCKED = false, WHY = "", saveT = {}, firstPaint = true;
 
@@ -213,7 +215,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
         '<div class="fine">' + ic("lock", 14) + '<span>ההצעה נשלחת ל' + esc(D.fromFirst || "נפתלי") + ' לבדיקה. הסכום בפעימה לא משתנה.</span></div></div>';
     } else if (d.d === "ok") {
       h += d.note ? '<div class="cm"><label for="n' + i + '">הערה</label><textarea id="n' + i + '" data-a="note" data-i="' + i + '" rows="2">' + esc(d.note) + '</textarea></div>'
-        : '<button type="button" data-a="addnote" data-i="' + i + '" style="align-self:flex-start;background:none;border:0;color:#2f74d0;font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 0;min-height:32px">+ הוספת הערה</button>';
+        : '<button type="button" data-a="addnote" data-i="' + i + '" style="align-self:flex-start;background:none;border:0;color:#8a6420;font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 0;min-height:32px">+ הוספת הערה</button>';
     }
     return h + '</article>';
   }
@@ -224,12 +226,12 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     W().forEach(function(w){ (w.lines || []).forEach(function(l){ kind[l.k || "role"] = (kind[l.k || "role"] || 0) + (Number(l.a) || 0); }); });
     var h = '<section class="card"><div class="h" style="font-size:19px">סיכום מקבלי התשלום</div><div class="mut" style="margin-top:-6px">כל מי שמקבל כסף בפעימה, התפקיד שלו ועל מה בדיוק</div>';
     W().forEach(function(w, i){
-      var d = decOf(w).d, s = DST[d] || ["טרם נבדק", "#e9e2d6", "#4a443d"];
+      var d = decOf(w).d, s = DST[d] || ["טרם נבדק", "#edf1f5", "#526078"];
       h += '<div class="srow" style="background:' + bgs[i % 5] + '"><div class="t"><b style="font-size:15px">' + esc(w.name) + '</b><b style="font-size:15px">' + money(w.total) + '</b></div>' +
-        '<div class="t"><span style="font-size:12.5px;font-weight:600;color:#245aa8">' + esc(w.roles || "") + '</span><span class="st" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></div>' +
-        '<div style="font-size:12.5px;color:#4a443d;line-height:1.45">' + esc(whatOf(w)) + '</div>' + (w.upd ? '<div style="font-size:12px;font-weight:700;color:#8a5200">' + esc(w.upd) + '</div>' : '') + '</div>';
+        '<div class="t"><span style="font-size:12.5px;font-weight:600;color:#0d4f5c">' + esc(w.roles || "") + '</span><span class="st" style="background:' + s[1] + ';color:' + s[2] + '">' + s[0] + '</span></div>' +
+        '<div style="font-size:12.5px;color:#526078;line-height:1.45">' + esc(whatOf(w)) + '</div>' + (w.upd ? '<div style="font-size:12px;font-weight:700;color:#785200">' + esc(w.upd) + '</div>' : '') + '</div>';
     });
-    h += '<div style="display:flex;flex-direction:column;gap:6px;border-top:2px solid #2b2723;padding-top:10px">' +
+    h += '<div style="display:flex;flex-direction:column;gap:6px;border-top:2px solid #101c30;padding-top:10px">' +
       '<div class="tline"><span>משכורות ותפקידים</span><b>' + money(kind.role) + '</b></div>' +
       (kind.one ? '<div class="tline"><span>תשלומים חד-פעמיים</span><b>' + money(kind.one) + '</b></div>' : '') +
       (kind.ded ? '<div class="tline"><span>ניכויים</span><b>' + money(kind.ded) + '</b></div>' : '') +
@@ -239,36 +241,35 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   function render(){
     var c = counts(), n = W().length, pct = function(x){ return n ? Math.round(x / n * 1000) / 10 : 0; };
     var h = '<div class="wrap"><header class="top">' +
-      '<div class="row"><span class="ico" style="background:#c67139;color:#fff">' + ic("bld") + '</span><div><div class="h" style="font-size:18px">ניהול הבניין</div><div style="font-size:12.5px;color:#d8cfc2">בקשת אישור מ' + esc(D.from || "נפתלי רוזנברג") + '</div></div></div>' +
-      '<div><div class="h" style="font-size:23px;line-height:1.25">' + esc(D.title || "אישור תשלומי צוות ותורנים") + (D.round > 1 ? " · סבב " + D.round : "") + '</div><div style="font-size:14px;color:#d8cfc2;margin-top:2px">' + esc(D.label || "") + '</div></div>' +
-      '<div class="stats"><div><small>סה״כ לתשלום</small><b style="color:#f2c14e">' + money(D.total) + '</b></div><div><small>מקבלים</small><b>' + n + '</b></div><div><small>נבדקו</small><b>' + c.n + '/' + n + '</b></div></div>' +
+      '' + (window.LX_ART ? '<svg class="art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="#d9b566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + window.LX_ART.accountant + '</svg>' : "") + '<div><div class="h ttl">' + esc(D.title || "אישור תשלומי צוות ותורנים").replace("אישור תשלומי צוות ותורנים", "אישור תשלומים") + (D.round > 1 ? " · סבב " + D.round : "") + '</div><div class="subt">צוות ותורנים · ' + esc(D.label || "") + '<br>בקשת אישור מ' + esc(D.from || "נפתלי רוזנברג") + '</div></div>' +
+      '<div class="stats"><div><small>סה״כ לתשלום</small><b style="color:#ecd08d">' + money(D.total) + '</b></div><div><small>מקבלים</small><b>' + n + '</b></div><div><small>נבדקו</small><b>' + c.n + '/' + n + '</b></div></div>' +
       '<div class="liv" id="liv"' + (LOCKED || !D.mash ? ' hidden' : '') + '><i></i><span>' + esc(liveTxt || "מתעדכן לבד עם הבדיקה של המשגיח") + (heldAll() ? ' · מומלץ לעכב ' + money(heldAll()) : '') + '</span></div>' +
-      '<div class="bar"><i style="width:' + pct(c.ok) + '%;background:#3fbf73"></i><i style="width:' + pct(c.q) + '%;background:#e8a23a"></i><i style="width:' + pct(c.no) + '%;background:#e5584f"></i></div>' +
+      '<div class="bar"><i style="width:' + pct(c.ok) + '%;background:#3fbf73"></i><i style="width:' + pct(c.q) + '%;background:#d9b566"></i><i style="width:' + pct(c.no) + '%;background:#d8755f"></i></div>' +
       '<div class="saved" id="saved"></div></header>';
     if (LOCKED) {
       h += '<div class="card ' + (WHY === "submitted" ? "lock" : "warn") + '"><div class="info">' + ic(WHY === "submitted" ? "seal" : "lock", 22) + '<div>' +
         (WHY === "submitted" ? '<b>האישור נשלח' + (D.approver ? " · " + esc(D.approver) : "") + '</b><br>' + esc(dtTxt(D.submittedAt)) + '. הקישור נעול לצפייה בלבד, ואפשר עדיין להוריד את הקבצים.'
           : WHY === "expired" ? '<b>תוקף הקישור הסתיים</b><br>אפשר לבקש מ' + esc(D.fromFirst || "נפתלי") + ' להאריך אותו. בינתיים אפשר לצפות ולהוריד.'
-          : '<b>הקישור בוטל</b><br>' + esc(D.fromFirst || "נפתלי") + ' שלח כנראה קישור חדש.') + '</div></div></div>';
+          : '<b>הקישור בוטל</b><br>' + esc(D.fromFirst || "נפתלי") + ' שלח כנראה קישור חדש.') + '</div></div>' + (WHY !== "submitted" && D.fromPhone ? '<a class="b p" target="_blank" rel="noopener" href="https://wa.me/' + esc(D.fromPhone) + '?text=' + encodeURIComponent("שלום " + (D.fromFirst || "נפתלי") + ", הקישור ל" + (D.label || "אישור התשלומים") + " נסגר אצלי. אפשר לשלוח חדש?") + '">הודעה ל' + esc(D.fromFirst || "נפתלי") + '</a>' : "") + '</div>';
     } else {
-      h += '<div class="card"><div class="info"><span style="color:#2f74d0;flex:0 0 auto">' + ic("info", 20) + '</span><div>עבור על כל עובד וסמן <b>מאשר</b>, <b>שאלה</b> או <b>לא מאשר</b>. אפשר להציע סכום אחר: ההצעה מגיעה ל' + esc(D.fromFirst || "נפתלי") + ', והסכומים שבפעימה לא משתנים.' +
+      h += '<div class="card"><div class="info"><span style="color:#8a6420;flex:0 0 auto">' + ic("info", 20) + '</span><div>עבור על כל עובד וסמן <b>מאשר</b>, <b>שאלה</b> או <b>לא מאשר</b>. אפשר להציע סכום אחר: ההצעה מגיעה ל' + esc(D.fromFirst || "נפתלי") + ', והסכומים שבפעימה לא משתנים.' +
         '<div class="mut" style="margin-top:4px">כל סימון נשמר מיד – אפשר לסגור ולהמשיך אחר כך. הקישור בתוקף עד ' + esc(dateTxt(D.expiresAt)) + '.</div></div></div></div>';
-      if (W().some(function(w){ return w.upd && !decOf(w).d; })) h += '<div class="card" style="background:#fff0d4"><div class="info" style="color:#6b4a00">' + ic("info", 20) + '<div><b>הקישור עודכן:</b> יש עובדים חדשים או סכומים מעודכנים שמחכים לסימון שלך. מה שסימנת קודם נשמר.</div></div></div>';
-      if (firstPaint && c.n > 0 && c.n < n) h += '<div class="card" style="background:#e1ecfb"><div class="info" style="color:#1d4f9a"><b>ממשיכים מאיפה שעצרת:</b>&nbsp;' + c.n + ' מתוך ' + n + ' נבדקו</div></div>';
+      if (W().some(function(w){ return w.upd && !decOf(w).d; })) h += '<div class="card" style="background:#f8edd2"><div class="info" style="color:#5f4100">' + ic("info", 20) + '<div><b>הקישור עודכן:</b> יש עובדים חדשים או סכומים מעודכנים שמחכים לסימון שלך. מה שסימנת קודם נשמר.</div></div></div>';
+      if (firstPaint && c.n > 0 && c.n < n) h += '<div class="card" style="background:#e3eff3"><div class="info" style="color:#0d4f5c"><b>ממשיכים מאיפה שעצרת:</b>&nbsp;' + c.n + ' מתוך ' + n + ' נבדקו</div></div>';
     }
     h += '<div class="tabs" role="tablist"><button type="button" role="tab" data-a="tab" data-v="emp" class="' + (TAB === "emp" ? "on" : "") + '" aria-selected="' + (TAB === "emp") + '">אישור לפי עובד</button><button type="button" role="tab" data-a="tab" data-v="sum" class="' + (TAB === "sum" ? "on" : "") + '" aria-selected="' + (TAB === "sum") + '">סיכום מקבלים</button></div>';
     h += TAB === "emp" ? W().map(empHtml).join("") : summaryHtml();
     h += '<div class="sh">הורדה ושיתוף</div><div class="dl">' +
-      '<button type="button" data-a="pdf"><span class="ic" style="background:#fde3e1;color:#c0362c">' + ic("pdf", 18) + '</span><b>PDF / הדפסה</b><small>כל המקבלים, הפירוט וההחלטות</small></button>' +
-      '<button type="button" data-a="xls"><span class="ic" style="background:#e6f4ea;color:#14643a">' + ic("xls", 18) + '</span><b>אקסל</b><small>שורה לכל רכיב תשלום</small></button>' +
+      '<button type="button" data-a="pdf"><span class="ic" style="background:#fae6df;color:#a8341d">' + ic("pdf", 18) + '</span><b>PDF / הדפסה</b><small>כל המקבלים, הפירוט וההחלטות</small></button>' +
+      '<button type="button" data-a="xls"><span class="ic" style="background:#e0f0ea;color:#155e4a">' + ic("xls", 18) + '</span><b>אקסל</b><small>שורה לכל רכיב תשלום</small></button>' +
       '<button type="button" data-a="wa"><span class="ic" style="background:#dff3ef;color:#0e7c78">' + ic("wa", 18) + '</span><b>וואטסאפ</b><small>סיכום קצר: שם, תפקיד וסכום</small></button></div>';
     if (LOCKED && WHY === "submitted") h += '<button type="button" class="signed" data-a="signed">' + ic("seal", 24) + '<span>מסמך אישור חתום (PDF)<br><span style="font-weight:500;font-size:12.5px">עם שם המאשר, תאריך, שעה וכל ההחלטות</span></span></button>';
     if (!LOCKED) {
       var left = n - c.n, parts = [c.ok + " אושרו"];
       if (c.q) parts.push(c.q + " עם שאלה"); if (c.no) parts.push(c.no + " לא אושרו"); if (left) parts.push(left + " טרם נבדקו");
-      h += '<section class="card send"><div style="font-size:13.5px;color:#d8cfc2">' + parts.join(" · ") + '</div>' +
+      h += '<section class="card send"><div style="font-size:13.5px;color:#cfd8e4">' + parts.join(" · ") + '</div>' +
         '<label for="appr">שם המאשר</label><input id="appr" autocomplete="name" placeholder="שם מלא" value="' + esc(localStorage.getItem("mgr_name") || D.mgrName || "") + '">' +
-        '<button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? "נשארו עוד " + left + " עובדים לסימון" : "שליחת האישור ל" + esc(D.fromFirst || "נפתלי")) + '</button>' +
+        '<button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? (left === 1 ? "נשאר עוד עובד אחד לסימון" : "נשארו עוד " + left + " עובדים לסימון") : "שליחת האישור ל" + esc(D.fromFirst || "נפתלי")) + '</button>' +
         '<div class="res">אחרי השליחה הקישור ננעל ונשאר לצפייה בלבד</div></section>';
     }
     h += '</div>';
@@ -279,31 +280,30 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   function docHtml(signed){
     var c = counts(), rows = "", notes = "", kind = { role: 0, one: 0, ded: 0 };
     W().forEach(function(w, i){
-      var d = decOf(w), s = DST[d.d] || ["טרם נבדק", "", "#4a443d"];
+      var d = decOf(w), s = DST[d.d] || ["טרם נבדק", "", "#526078"];
       (w.lines || []).forEach(function(l){ kind[l.k || "role"] = (kind[l.k || "role"] || 0) + (Number(l.a) || 0); });
       rows += '<tr><td>' + (i + 1) + '</td><td><b>' + esc(w.name) + '</b></td><td>' + esc(w.roles || "") + '</td><td>' + (w.lines || []).map(function(l){ return esc(l.t) + (l.c ? ' <small>(' + esc(l.c) + ')</small>' : ''); }).join("<br>") + '</td><td class="n">' + (w.lines || []).map(function(l){ return money(l.a); }).join("<br>") + '</td><td class="n"><b>' + money(w.total) + '</b></td><td style="color:' + s[2] + ';font-weight:700">' + s[0] + (d.sug !== null && d.sug !== undefined ? '<br><small>הצעה: ' + money(d.sug) + '</small>' : '') + '</td></tr>';
       if (d.note || (d.sug !== null && d.sug !== undefined)) notes += '<div class="nt"><b>' + esc(w.name) + ':</b> ' + esc(d.note || "") + (d.sug !== null && d.sug !== undefined ? ' <span class="m">· הצעת סכום ' + money(d.sug) + ' (בפעימה ' + money(w.total) + ', הסכום לא שונה)</span>' : '') + '</div>';
     });
     var ok = signed && D.status === "submitted";
     return '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc((ok ? "מסמך אישור – " : "אישור תשלומים – ") + (D.label || "")) + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet"><style>' +
-      '@page{size:A4;margin:12mm}body{font-family:Rubik,Arial,sans-serif;color:#201e1d;margin:0;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-      '.hd{background:#2b2723;color:#fff;padding:16px 18px;border-radius:12px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:5px solid #e8b04a}.hd h1{margin:0;font-size:21px}.hd .s{color:#f2c14e;font-size:13.5px}.hd .d{font-size:11.5px;color:#d8cfc2;text-align:left;line-height:1.6}' +
-      '.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.st div{border-radius:10px;padding:8px 10px;background:#f3f0ea}.st small{display:block;color:#645c50}.st b{font-size:17px}' +
-      'h2{font-size:14.5px;margin:14px 0 6px}table{width:100%;border-collapse:collapse}th{background:#2b2723;color:#fff;font-weight:600;font-size:11.5px;text-align:right;padding:6px 7px}td{padding:6px 7px;border-bottom:1px solid #eadfcd;vertical-align:top}tbody tr:nth-child(even) td{background:#faf6ef}tr{page-break-inside:avoid}td.n{white-space:nowrap;text-align:left}small{color:#645c50}' +
-      '.tot td{background:#f3ead8!important;font-weight:800;font-size:13.5px}.box{border:1.5px solid #e2d9ca;border-radius:10px;padding:10px 12px;margin-top:12px;page-break-inside:avoid}.nt{margin:3px 0;line-height:1.55}.m{color:#645c50}' +
-      '.kd{display:flex;gap:18px;flex-wrap:wrap}.ap{margin-top:14px;border:2px solid ' + (ok ? "#18864c" : "#c9bfae") + ';background:' + (ok ? "#f1faf4" : "#faf6ef") + ';border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;page-break-inside:avoid}' +
-      '.stamp{width:86px;height:86px;border-radius:50%;border:3px solid #18864c;color:#14643a;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:12px;transform:rotate(-8deg);flex:0 0 auto}.ft{margin-top:14px;font-size:10.5px;color:#645c50;display:flex;justify-content:space-between}' +
+      '<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet"><style>' +
+      '@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Rubik,Arial,sans-serif;color:#101c30;margin:0;font-size:13px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      'h1,h2,.st b,.f{font-family:"Frank Ruhl Libre",serif;font-weight:500;font-variant-numeric:lining-nums}.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:2px solid #101c30;padding-bottom:12px}.hd h1{margin:0;font-size:33px;line-height:1.12}.hd .o{font-size:12.5px;color:#785711;font-weight:500;margin-bottom:5px}.hd .s{font-size:14px;color:#4c5a72;margin-top:4px}' +
+      '.st{display:flex;border-bottom:1px solid #ccd6df}.st div{flex:1;padding:10px 0}.st div+div{border-right:1px solid #ccd6df;padding-right:16px}.st small{display:block;font-size:12.5px}.st b{font-size:24px;line-height:1.2}' +
+      'h2{font-size:20px;margin:18px 0 4px}table{width:100%;border-collapse:collapse}th{font-weight:600;font-size:12.5px;text-align:right;padding:8px 7px 6px;border-bottom:1.5px solid #101c30;white-space:nowrap}td{padding:6px 7px;border-bottom:1px solid #dde4ea;vertical-align:top}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}td.n{white-space:nowrap}small{color:#4c5a72}b{font-weight:600}' +
+      '.tot td{border-bottom:0;border-top:1.5px solid #101c30;font-weight:600;font-size:15px}.box{margin-top:14px;page-break-inside:avoid}.nt{margin:3px 0;line-height:1.55}.m{color:#4c5a72}' +
+      '.kd{display:flex;gap:18px;flex-wrap:wrap}.ap{margin-top:20px;border:1px solid ' + (ok ? "#155e4a" : "#c3ced8") + ';border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:18px;page-break-inside:avoid}' +
+      '.ft{margin-top:18px;border-top:1px solid #ccd6df;padding-top:8px;font-size:12px;color:#4c5a72;display:flex;justify-content:space-between}' +
       '</style></head><body>' +
-      '<div class="hd"><div><div style="font-size:11.5px;color:#d8cfc2">ניהול הבניין · צוות ותורנים</div><h1>' + esc(D.title || "אישור תשלומי צוות ותורנים") + (D.round > 1 ? " · סבב " + D.round : "") + '</h1><div class="s">' + esc(D.label || "") + '</div></div><div class="d">הוכן ע״י: ' + esc(D.from || "") + '<br>הופק: ' + esc(new Date().toLocaleDateString("he-IL")) + '</div></div>' +
-      '<div class="st"><div><small>סה״כ לתשלום</small><b>' + money(D.total) + '</b></div><div><small>מקבלים</small><b>' + W().length + '</b></div><div><small>אושרו</small><b style="color:#14643a">' + c.ok + '</b></div><div><small>שאלות / לא אושרו</small><b style="color:#8a5200">' + (c.q + c.no) + '</b></div></div>' +
+      '<div class="hd"><div><div class="o">ישיבת תומכי תמימים חב״ד ליובאוויטש · בני ברק</div><h1>' + (ok ? "אישור תשלומים" : "תשלומים לאישור") + (D.round > 1 ? " · סבב " + D.round : "") + '</h1><div class="s">צוות ותורנים · ' + esc(D.label || "") + ' · הכין ' + esc(D.from || "") + '</div></div>' + (window.LX_ART ? '<svg width="140" height="62" viewBox="0 0 300 132" fill="none" stroke="#a8802f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;--card:#fff;--stone:#f6efe0;--teal:#0d4f5c;--gold:#a8802f">' + window.LX_ART.accountant.replace(/ class="[^"]*"/g, "") + '</svg>' : "") + '</div>' +
+      '<div class="st"><div><small>סה״כ לתשלום</small><b>' + money(D.total) + '</b></div><div><small>מקבלים</small><b>' + W().length + '</b></div><div><small>אושרו</small><b>' + c.ok + '</b></div><div><small>שאלות</small><b>' + c.q + '</b></div><div><small>לא אושרו</small><b>' + c.no + '</b></div></div>' +
       '<h2>סיכום מקבלי התשלום</h2><table><thead><tr><th>#</th><th>שם</th><th>תפקיד</th><th>על מה התשלום</th><th>סכום</th><th>סה״כ</th><th>החלטת המנהל</th></tr></thead><tbody>' + rows +
       '<tr class="tot"><td></td><td colspan="4">סה״כ הפעימה</td><td class="n">' + money(D.total) + '</td><td></td></tr></tbody></table>' +
       '<div class="box"><b>פירוק לפי סוג תשלום</b><div class="kd"><span>משכורות ותפקידים: <b>' + money(kind.role) + '</b></span>' + (kind.one ? '<span>חד-פעמיים: <b>' + money(kind.one) + '</b></span>' : '') + (kind.ded ? '<span>ניכויים: <b>' + money(kind.ded) + '</b></span>' : '') + '</div></div>' +
       (notes ? '<div class="box"><b>הערות ושאלות המנהל</b>' + notes + '</div>' : '') +
-      '<div class="ap"><div><b style="font-size:14px;color:' + (ok ? "#14643a" : "#645c50") + '">' + (ok ? "מסמך אישור" : "טרם אושר – טיוטה לעיון") + '</b><div style="line-height:1.6;margin-top:2px">' +
-      (ok ? 'אושר באמצעות קישור אישור אישי<br>שם המאשר: <b>' + esc(D.approver || "") + '</b> · ' + esc(dtTxt(D.submittedAt)) : 'המסמך יסומן כמאושר אחרי שליחת האישור בקישור') + '</div></div>' +
-      (ok ? '<div class="stamp">אושר<br>' + esc(D.instNoTxt || "") + '</div>' : '') + '</div>' +
+      '<div class="ap">' + (ok ? '<svg width="64" height="64" viewBox="0 0 74 74" fill="none" stroke="#155e4a" stroke-width="2" style="flex:none"><circle cx="37" cy="37" r="35"/><circle cx="37" cy="37" r="29" stroke-dasharray="2 4"/><path d="M24 38l9 9 18-20" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "") + '<div><div class="f" style="font-size:22px">' + (ok ? "אושר בקישור אישי" : "טיוטה לעיון, עוד לא אושר") + '</div><div>' +
+      (ok ? 'המאשר: <b>' + esc(D.approver || "") + '</b> · ' + esc(dtTxt(D.submittedAt)) : 'המסמך יסומן כמאושר אחרי שליחת האישור בקישור') + '</div></div></div>' +
       '<div class="ft"><span>' + (D.hasBank ? "כולל פרטי בנק" : "פרטי בנק לא נכללים במסמך זה") + '</span><span>' + esc(D.label || "") + '</span></div></body></html>';
   }
   function printDoc(signed, self){
@@ -390,7 +390,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     try { localStorage.setItem("mgr_name", nm); } catch (x) {}
     var c = counts();
     modal('<div class="h" style="font-size:19px">שליחת האישור</div><div style="font-size:14.5px;line-height:1.6">' + c.ok + ' עובדים מאושרים' + (c.q ? ", " + c.q + " עם שאלה" : "") + (c.no ? ", " + c.no + " לא מאושרים" : "") +
-      '.<br>אחרי השליחה אי אפשר לשנות, והקישור יישאר לצפייה בלבד.</div><div class="b2"><button type="button" data-a="m-yes" data-n="' + esc(nm) + '" style="background:#18864c;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#eee7db;color:#201e1d">עוד לא</button></div>');
+      '.<br>אחרי השליחה אי אפשר לשנות, והקישור יישאר לצפייה בלבד.</div><div class="b2"><button type="button" data-a="m-yes" data-n="' + esc(nm) + '" style="background:#155e4a;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#edf1f5;color:#101c30">עוד לא</button></div>');
   }
   function doSubmit(b){
     var nm = b.getAttribute("data-n") || "";
@@ -426,7 +426,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   }
 
   /* ---------- טעינה + עדכון חי ---------- */
-  if (!token || !/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center">הקישור לא תקין. אפשר לבקש קישור חדש.</div>'; return; }
+  if (!token || !/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור לא תקין. אפשר לבקש קישור חדש.</div>'; return; }
   ref = db.collection("mgrApprovals").doc(token);
   function lockState(){
     LOCKED = false; WHY = "";
@@ -477,7 +477,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
     }, function(e){ console.warn(e); unMash = null; mashId = ""; });
   }
   ref.get().then(function(snap){
-    if (!snap.exists) { app.innerHTML = '<div class="center">הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש.</div>'; return; }
+    if (!snap.exists) { app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש.</div>'; return; }
     D = snap.data() || {};
     if (D.sub === "pulse") { location.replace("/pulse.html#" + token); return; }
     DEC = D.dec || {};

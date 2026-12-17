@@ -1424,9 +1424,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261172">
-<link rel="stylesheet" href="shell.css?v=20261172">
-<link rel="stylesheet" href="lux.css?v=20261172">
+<link rel="stylesheet" href="theme.css?v=20261173">
+<link rel="stylesheet" href="shell.css?v=20261173">
+<link rel="stylesheet" href="lux.css?v=20261173">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3108,7 +3108,7 @@ button.ct-tl:hover{background:#ffffff}
           <label>חתימה<input type="text" id="snSign"></label>
           <div class="sn-opts">
             <label class="sn-chk"><input type="checkbox" id="snSlips"> לצרף דף טפסים קטנים למילוי פרטי בנק</label>
-            <label class="sn-per">טפסים בדף<select id="snPer"><option value="4">4 (רבע דף)</option><option value="2">2 (חצי דף)</option></select></label>
+            <label class="sn-per">טפסים בדף<select id="snPer"><option value="6">6 (חוסך דפים)</option><option value="4">4 (רבע דף)</option><option value="2">2 (חצי דף)</option></select></label>
             <label class="sn-per">כמה דפי טפסים<input type="number" id="snPages" min="1" max="50" step="1" inputmode="numeric" class="sn-num"></label>
           </div>
         </div>
@@ -3853,7 +3853,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261172; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261173; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -7796,13 +7796,15 @@ function eqCostsReport(){
   const taskRows = items.filter(x => x.kind === "task").sort((a, b) => b.amount - a.amount);
   const contracts = data.serviceContracts.map(c => ({ c, v: eqSum(items.filter(x => x.kind === "contract" && x.c === c)) })).filter(x => x.v > 0);
   const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>עלויות תחזוקה ${escHtml(schoolYearLabel(Y))}</title><style>${reportBaseCss()}</style></head><body>
-    <div class="head"><div><h1>עלויות תחזוקה שנתיות</h1><div class="sub">${escHtml(schoolYearLabel(Y))} · הופק ${fmtDateHe(tkToday())}</div></div><div class="logo">${reportLogoSvg()}</div></div>
+    <div class="head"><div><h1>עלויות תחזוקה שנתיות</h1><div class="sub">${escHtml(schoolYearLabel(Y))} · עד ${fmtDateHe(tkToday())}</div></div><div class="logo">${reportLogoSvg("equipment")}</div></div>
     <div class="stats"><div class="stat"><div class="l">סה״כ</div><div class="v">${fmtMoney(Math.round(total))}</div></div>
-      <div class="stat good"><div class="l">תקציב</div><div class="v">${fmtMoney(Object.values(budget).reduce((s, v) => s + (Number(v) || 0), 0))}</div></div>
+      <div class="stat"><div class="l">תקציב</div><div class="v">${fmtMoney(Object.values(budget).reduce((s, v) => s + (Number(v) || 0), 0))}</div></div>
       <div class="stat warn"><div class="l">חוזי שירות</div><div class="v">${fmtMoney(Math.round(eqSum(items.filter(x => x.kind === "contract"))))}</div></div></div>
-    <div class="group"><h2>לפי תחום</h2><table><thead><tr><th>תחום</th><th>תקציב</th><th>בפועל</th><th>הפרש</th></tr></thead><tbody>
-      ${rows.map(r => `<tr><td class="desc">${escHtml(r.cat)}</td><td>${r.b ? fmtMoney(r.b) : "—"}</td><td>${fmtMoney(Math.round(r.a))}</td><td>${r.b ? fmtMoney(Math.round(r.b - r.a)) : "—"}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">אין נתונים</td></tr>`}
-    </tbody></table></div>
+    <div class="group"><h2>לפי תחום</h2>
+      ${rows.map(r => { const top = Math.max(...rows.map(x => x.a), 1), over = r.b && r.a > r.b, w = Math.min(100, Math.round(r.a / (r.b || top) * 100));
+        return `<div class="bar"><div><b>${escHtml(r.cat)}</b><span>${fmtMoney(Math.round(r.a))}${r.b ? ` מתוך ${fmtMoney(r.b)}` : ""}${over ? ` · <span class="hot">חריגה ${fmtMoney(Math.round(r.a - r.b))}</span>` : ""}</span></div><i class="${over ? "over" : ""}"><u style="width:${w}%"></u></i></div>`; }).join("") || `<div class="empty">אין נתונים</div>`}
+      ${rows.some(r => !r.b) && rows.length ? `<div class="filters">תחום בלי תקציב מוצג ביחס לתחום היקר ביותר.</div>` : ""}
+    </div>
     ${contracts.length ? `<div class="group"><h2>חוזי שירות</h2><table><thead><tr><th>חוזה</th><th>ספק</th><th>תקופה</th><th>עלות בשנה זו</th></tr></thead><tbody>
       ${contracts.map(x => `<tr><td class="desc">${escHtml(x.c.name || "")}</td><td>${escHtml(x.c.supplier || "")}</td><td>${x.c.start ? fmtDateHe(x.c.start) : "—"} – ${x.c.end ? fmtDateHe(x.c.end) : "—"}</td><td>${fmtMoney(Math.round(x.v))}</td></tr>`).join("")}
     </tbody></table></div>` : ""}
@@ -8288,63 +8290,79 @@ function sortTasksForReport(list){
     return (a.taskNumber||0) - (b.taskNumber||0);
   });
 }
-const TASK_STATUS_PRINT = {
-  "בוצע":      {bg:"#e1eecc", fg:"#4f5f33"},
-  "בביצוע":    {bg:"#ffe1d0", fg:"#8c491a"},
-  "טרם התחיל": {bg:"#eee7db", fg:"#645c50"},
-  "ממתין":     {bg:"#dfeef5", fg:"#2a5a73"}
-};
-const MAINT_PRINT = {
-  "תחזוקה מונעת":         {bg:"#dfeef5", fg:"#2a5a73"},
-  "תחזוקה שוטפת":         {bg:"#e1eecc", fg:"#4f5f33"},
-  "תחזוקה בלתי מתוכננת":  {bg:"#ffc6a5", fg:"#8c491a"},
-  "ללא סיווג":            {bg:"#eee7db", fg:"#645c50"}
-};
+const TASK_STATUS_PRINT = { "בוצע":{fg:"#155e4a"}, "בביצוע":{fg:"#785200"}, "טרם התחיל":{fg:"#101c30"}, "ממתין":{fg:"#0d4f5c"} };
+const MAINT_PRINT = { "תחזוקה מונעת":{fg:"#0d4f5c"}, "תחזוקה שוטפת":{fg:"#155e4a"}, "תחזוקה בלתי מתוכננת":{fg:"#a8341d"}, "ללא סיווג":{fg:"#4c5a72"} };
 function pillHtml(text, colors){
-  const c = colors || {bg:"#eee7db", fg:"#645c50"};
-  return `<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:${c.bg};color:${c.fg};white-space:nowrap">${escHtml(text)}</span>`;
+  return `<span style="font-weight:500;color:${(colors || {fg:"#4c5a72"}).fg};white-space:nowrap">${escHtml(text)}</span>`;
+}
+/* ---------- סגנון אחד לכל המסמכים (דצמבר 2026) ----------
+   רקע לבן, כותרת עם שם הישיבה וציור קטן לפי הנושא, קווים דקים במקום משטחי צבע. DOC_ORG = השם שמופיע בראש כל מסמך */
+const DOC_ORG = "ישיבת תומכי תמימים חב״ד ליובאוויטש · בני ברק";
+const DOC_SERIF = "font-family:'Frank Ruhl Libre',Rubik,serif;font-weight:500;font-variant-numeric:lining-nums";
+const DOC_FONT_CSS = '@import url("https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;600;700&display=swap");';
+function docArt(key, w){
+  w = w || 140;
+  const hex = { stone:"#f6efe0", stone2:"#e6dcc6", card:"#ffffff", gold:"#a8802f", teal:"#0d4f5c", near:"#2c5a54", near2:"#3b7068", ink:"#101c30" };
+  const p = String((window.LX_ART || {})[key] || "").replace(/ (class|style)="[^"]*"/g, "").replace(/#d8573c/g, "#f3cf7a").replace(/var\(--([a-z0-9]+)\)/g, (m, k) => hex[k] || "#a8802f");
+  return p ? `<svg width="${w}" height="${Math.round(w * .44)}" viewBox="0 0 300 132" fill="none" stroke="#a8802f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${p}</svg>` : "";
+}
+/* כותרת ומספרים למסמכי PDF שנבנים בתוך האפליקציה (הסגנון בתוך השורות). t, u = טקסט מוכן ל-HTML */
+/* ה־PDF מצויר אות־אות, ולכן סוגריים בעברית יוצאים הפוכים. מחליפים אותם רק בטקסט, לא בתגיות ולא בעיצוב. */
+function docPdfPar(html){ return String(html).split(/(<style[\s\S]*?<\/style>|<[^>]*>)/i).map((p, i) => i % 2 ? p : p.replace(/[()]/g, c => c === "(" ? ")" : "(")).join(""); }
+function docHeadInline(t, u, key){
+  return `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:2px solid #101c30;padding-bottom:12px;line-height:1.3"><div><div style="font-size:12.5px;color:#785711;font-weight:500;margin-bottom:5px">${DOC_ORG}</div><div style="${DOC_SERIF};font-size:32px;line-height:1.12;color:#101c30">${t}</div>${u ? `<div style="font-size:14px;color:#4c5a72;margin-top:4px">${u}</div>` : ""}</div>${docArt(key)}</div>`;
+}
+function docNumsInline(list){
+  return `<div style="display:flex;border-bottom:1px solid #ccd6df;margin-bottom:12px">${list.map((x, i) => `<div style="flex:1;padding:10px ${i ? "16px" : "0"} 10px 0;${i ? "border-right:1px solid #ccd6df;" : ""}"><div style="font-size:12.5px;color:#4c5a72">${x[0]}</div><div style="${DOC_SERIF};font-size:23px;line-height:1.2;color:${x[2] || "#101c30"}">${x[1]}</div></div>`).join("")}</div>`;
 }
 function reportBaseCss(){
-  return `
-    @page{ margin:14mm 12mm; }
+  return `${DOC_FONT_CSS}
+    @page{ size:A4; margin:13mm 13mm 12mm; }
     *{ box-sizing:border-box; }
-    body{ font-family:"Segoe UI","Rubik",Arial,sans-serif; padding:0; margin:0; color:#201e1d; background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .head{ background:#2b2723; color:#fff; padding:20px 24px; border-radius:14px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
-    .head h1{ margin:0; font-size:22px; }
-    .head .sub{ font-size:12.5px; opacity:.85; margin-top:4px; }
-    .head .logo{ width:44px; height:44px; border-radius:12px; background:#c67139; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .stats{ display:flex; gap:10px; margin:14px 0 6px; }
-    .stat{ flex:1; background:#f5ead8; border-radius:12px; padding:10px 14px; }
-    .stat .l{ font-size:11.5px; color:#645c50; }
-    .stat .v{ font-size:22px; font-weight:800; color:#2b2723; }
-    .stat.good{ background:#e1eecc; } .stat.warn{ background:#ffe1d0; }
-    .filters{ font-size:12px; color:#645c50; margin:6px 0 14px; }
-    .filters b{ color:#2b2723; }
-    h2{ font-size:15px; color:#8c491a; margin:22px 0 8px; padding-bottom:6px; border-bottom:2px solid #c67139; display:flex; justify-content:space-between; align-items:baseline; }
-    h2 span{ font-size:12px; color:#645c50; font-weight:500; }
-    .group{ break-inside:avoid-page; page-break-inside:avoid; }
+    body{ font-family:Rubik,"Segoe UI",Arial,sans-serif; padding:0; margin:0; color:#101c30; background:#fff; font-size:13px; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .head{ display:flex; justify-content:space-between; align-items:flex-end; gap:18px; border-bottom:2px solid #101c30; padding-bottom:12px; }
+    .head > div:first-child::before{ content:"${DOC_ORG}"; display:block; font-size:12.5px; color:#785711; font-weight:500; margin-bottom:5px; }
+    .head h1{ margin:0; ${DOC_SERIF}; font-size:33px; line-height:1.12; }
+    .head .sub{ font-size:14px; color:#4c5a72; margin-top:4px; }
+    .head .logo{ flex:none; line-height:0; }
+    .stats{ display:flex; border-bottom:1px solid #ccd6df; margin-bottom:12px; }
+    .stat{ flex:1; padding:10px 0; } .stat + .stat{ border-right:1px solid #ccd6df; padding-right:16px; }
+    .stat .l{ font-size:12.5px; color:#4c5a72; }
+    .stat .v{ ${DOC_SERIF}; font-size:24px; line-height:1.2; }
+    .filters{ font-size:12.5px; color:#4c5a72; margin:8px 0 12px; }
+    .filters b{ color:#101c30; font-weight:600; }
+    h2{ ${DOC_SERIF}; font-size:20px; line-height:1.2; margin:20px 0 4px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; break-after:avoid; page-break-after:avoid; }
+    h2 span{ font-family:Rubik,sans-serif; font-weight:400; font-size:12.5px; color:#4c5a72; }
     table{ width:100%; border-collapse:collapse; }
-    th{ text-align:right; padding:9px 10px; background:#f5ead8; color:#2b2723; font-size:12px; font-weight:700; border-bottom:1.5px solid #c67139; }
-    td{ padding:9px 10px; font-size:12.5px; border-bottom:1px solid #eee5d6; vertical-align:top; }
-    tr{ break-inside:avoid; page-break-inside:avoid; }
-    tr:nth-child(even) td{ background:#fbf7f0; }
-    td.desc{ font-weight:600; min-width:160px; }
-    td.notes{ color:#645c50; font-size:11.5px; }
-    td.code{ font-family:Consolas,monospace; color:#8c491a; white-space:nowrap; }
-    .box{ display:inline-block; width:16px; height:16px; border:1.8px solid #2b2723; border-radius:4px; vertical-align:middle; }
-    .empty{ color:#645c50; padding:14px; font-size:13px; }
-    .foot{ margin-top:26px; font-size:11px; color:#645c50; text-align:center; border-top:1px solid #eee5d6; padding-top:8px; }
+    th{ text-align:right; padding:8px 8px 6px; font-size:12.5px; font-weight:600; border-bottom:1.5px solid #101c30; white-space:nowrap; }
+    td{ padding:7px 8px; font-size:13px; border-bottom:1px solid #dde4ea; vertical-align:top; overflow-wrap:anywhere; }
+    th:first-child,td:first-child{ padding-right:0; } th:last-child,td:last-child{ padding-left:0; }
+    thead{ display:table-header-group; } tr{ break-inside:avoid; page-break-inside:avoid; }
+    td.desc{ font-weight:600; min-width:150px; } td.notes,.notes{ color:#4c5a72; font-size:12px; font-weight:400; }
+    td.code{ color:#4c5a72; font-size:12px; white-space:nowrap; } td.n{ white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums; }
+    .tot td{ border-bottom:0; border-top:1.5px solid #101c30; font-weight:600; font-size:15px; }
+    .box{ display:inline-block; width:16px; height:16px; border:1.5px solid #101c30; border-radius:3px; vertical-align:-3px; }
+    .cr{ background:#fbf5e6; border:1px solid #d9b566; border-radius:10px; padding:11px 16px; margin-top:18px; font-size:14.5px; break-inside:avoid; page-break-inside:avoid; }
+    .sg{ display:flex; gap:34px; margin-top:26px; break-inside:avoid; page-break-inside:avoid; } .sg div{ flex:1; height:34px; border-bottom:1px solid #101c30; font-size:12.5px; color:#4c5a72; }
+    .bar{ padding:9px 0; border-bottom:1px solid #dde4ea; break-inside:avoid; page-break-inside:avoid; } .bar > div:first-child{ display:flex; justify-content:space-between; gap:12px; font-size:14.5px; } .bar b{ font-weight:600; } .bar i{ display:block; height:8px; margin-top:6px; border:1px solid #101c30; border-radius:5px; overflow:hidden; } .bar i u{ display:block; height:100%; background:#101c30; } .bar .over u{ background:#a8341d; } .hot{ color:#a8341d; font-weight:600; } .ok{ color:#155e4a; font-weight:500; } .am{ color:#785200; font-weight:500; }
+    .empty{ color:#4c5a72; padding:12px 0; font-size:13px; }
+    .foot{ margin-top:24px; font-size:12px; color:#4c5a72; border-top:1px solid #ccd6df; padding-top:8px; }
   `;
 }
-function reportLogoSvg(){
-  return `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svgIconPaths.tasks || '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'}</svg>`;
-}
+function reportLogoSvg(key){ return docArt(key || "tasks"); }
 function openPrintWindow(html){
   const w = window.open("", "_blank");
   if(!w){ alert("הדפדפן חסם את פתיחת חלון הדוח. יש לאפשר חלונות קופצים לאתר הזה ולנסות שוב."); return; }
   w.document.write(html);
   w.document.close();
-  setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 500);
+  printWhenReady(w);
+}
+/* ההדפסה נפתחת אחרי שהגופנים נטענו (ולא יותר מ-2.5 שניות) */
+function printWhenReady(w){
+  let done = false;
+  const go = () => { if(done) return; done = true; try{ w.focus(); w.print(); }catch(e){} };
+  try{ setTimeout(() => { try{ w.document.fonts.ready.then(() => setTimeout(go, 150)); }catch(e){} }, 350); }catch(e){}
+  setTimeout(go, 2500);
 }
 
 function openTasksReportModal(){
@@ -8391,12 +8409,12 @@ function taskRowPrintHtml(r, opts){
   return `<tr>
     ${opts.checkbox ? `<td style="width:30px;text-align:center"><span class="box"></span></td>` : ""}
     <td class="code">${escHtml(taskCodeDisplay(r))}</td>
-    <td class="desc">${escHtml(r.desc||"—")}${opts.notes && r.notes ? `<div style="font-weight:400;color:#645c50;font-size:11.5px;margin-top:3px">${escHtml(r.notes)}</div>` : ""}</td>
+    <td class="desc">${escHtml(r.desc||"—")}${opts.notes && r.notes ? `<div style="font-weight:400;color:#4c5a72;font-size:12px;margin-top:2px">${escHtml(r.notes)}</div>` : ""}</td>
     ${opts.showCategory ? `<td>${escHtml(r.category||"—")}</td>` : ""}
     ${opts.showMaint ? `<td>${pillHtml(taskMaintLabel(r), MAINT_PRINT[taskMaintLabel(r)])}</td>` : ""}
     ${opts.showAssignee ? `<td>${escHtml(taskAssigneeLabel(r))}</td>` : ""}
     <td style="white-space:nowrap">${fmtDateHe(r.due)}</td>
-    <td>${pillHtml(r.status||"—", st)}${taskHasCompletionPhoto(r) ? ` <span title="יש תמונת ביצוע" style="color:#4f5f33;font-size:11px;white-space:nowrap">📷 תועד</span>` : ""}</td>
+    <td>${r.status !== "בוצע" && tkIsLate(r) ? `<span class="hot" style="white-space:nowrap">באיחור ${-tkDaysTo(r.due)} ימים</span><br>` : ""}${pillHtml(r.status||"—", st)}${taskHasCompletionPhoto(r) ? ` <span title="יש תמונת ביצוע" style="color:#4c5a72;font-size:12px;white-space:nowrap">עם תמונה</span>` : ""}</td>
   </tr>`;
 }
 function taskTableHtml(list, opts){
@@ -8449,8 +8467,8 @@ function printTasksReport(){
   const groupLabel = {assignee:"לפי איש מקצוע", maint:"לפי סוג תחזוקה", category:"לפי תחום", "":"ללא חלוקה"}[f.group];
   const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>${escHtml(title)}</title><style>${reportBaseCss()}</style></head><body>
     <div class="head">
-      <div><h1>${escHtml(title)}</h1><div class="sub">תיק ניהול בניין · הופק ב-${new Date().toLocaleDateString("he-IL")} ${new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</div></div>
-      <div class="logo">${reportLogoSvg()}</div>
+      <div><h1>${escHtml(title)}</h1><div class="sub">הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div>
+      <div class="logo">${reportLogoSvg("tasks")}</div>
     </div>
     <div class="stats">
       <div class="stat"><div class="l">סה"כ משימות</div><div class="v">${list.length}</div></div>
@@ -8466,7 +8484,7 @@ function printTasksReport(){
       <b>חלוקה:</b> ${escHtml(groupLabel)}
     </div>
     ${bodyHtml}
-    <div class="foot">הופק ממערכת תיק ניהול בניין</div>
+    <div class="foot">ניהול הבניין</div>
   </body></html>`;
   closeTasksReportModal();
   openPrintWindow(html);
@@ -8612,28 +8630,23 @@ function printWorkSlip(){
   const list = workSlipSelectedTasks();
   if(!who){ jobToast("יש לבחור איש מקצוע קודם"); return; }
   if(!list.length){ jobToast("יש לסמן לפחות משימה אחת"); return; }
-  const cards = list.map((r,i) => `
+  const cards = list.map(r => `
     <div class="slip">
-      <div class="slip-top"><span class="num">${i+1}</span><span class="code">${escHtml(taskCodeDisplay(r))}</span>${r.maint ? pillHtml(r.maint, MAINT_PRINT[r.maint]) : ""}</div>
-      <div class="slip-desc">${escHtml(r.desc||"—")}</div>
+      <div class="slip-top"><div class="slip-desc">${escHtml(r.desc||"—")}</div><span class="slip-code">${escHtml(taskCodeDisplay(r))}</span></div>
+      ${r.place || r.due || r.category ? `<div class="slip-meta">${[r.place ? `<b>${escHtml(r.place)}</b>` : "", r.due ? `לסיים עד <b>${fmtDateHe(r.due)}</b>` : "", r.category ? escHtml(r.category) : ""].filter(Boolean).join(" · ")}</div>` : ""}
       ${r.notes ? `<div class="slip-notes">${escHtml(r.notes)}</div>` : ""}
-      <div class="slip-meta">${r.place ? `<span>מקום: <b>${escHtml(r.place)}</b></span>` : ""}${r.category ? `<span>תחום: ${escHtml(r.category)}</span>` : ""}${r.due ? `<span>לביצוע עד: <b>${fmtDateHe(r.due)}</b></span>` : ""}</div>
-      <div class="slip-done"><span class="box"></span> בוצע &nbsp;&nbsp; תאריך: ____________ &nbsp;&nbsp; חתימה: ____________</div>
+      <div class="slip-done"><span><span class="box"></span> בוצע</span><span class="l1">תאריך</span><span class="l2">מה נעשה, ואילו חלקים</span></div>
     </div>`).join("");
   const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>כרטיס עבודה – ${escHtml(who)}</title><style>${reportBaseCss()}
-    .slip{ border:2px solid #2b2723; border-radius:16px; padding:18px 22px; margin-top:16px; break-inside:avoid; page-break-inside:avoid; background:#fff; }
-    .slip-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-    .slip .num{ width:34px; height:34px; border-radius:50%; background:#c67139; color:#fff; font-weight:800; font-size:18px; display:flex; align-items:center; justify-content:center; }
-    .slip .code{ font-family:Consolas,monospace; color:#8c491a; font-size:14px; }
-    .slip-desc{ font-size:24px; font-weight:800; line-height:1.3; }
-    .slip-notes{ font-size:16px; color:#645c50; margin-top:8px; line-height:1.5; }
-    .slip-meta{ display:flex; gap:20px; font-size:14px; margin-top:12px; }
-    .slip-done{ margin-top:18px; padding-top:12px; border-top:1px dashed #c67139; font-size:14px; }
-    .slip-done .box{ width:20px; height:20px; }
+    .slip{ border-bottom:1px solid #ccd6df; padding:18px 0; break-inside:avoid; page-break-inside:avoid; }
+    .slip-top{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; } .slip-code{ color:#4c5a72; font-size:13px; white-space:nowrap; }
+    .slip-desc{ ${DOC_SERIF}; font-size:25px; line-height:1.2; } .slip-meta,.slip-notes{ font-size:16px; margin-top:5px; } .slip-meta b{ font-weight:600; } .slip-notes{ white-space:pre-line; }
+    .slip-done{ display:flex; gap:26px; align-items:flex-end; margin-top:22px; font-size:14px; } .slip-done .l1,.slip-done .l2{ flex:1; border-bottom:1px solid #101c30; color:#4c5a72; } .slip-done .l2{ flex:2; }
   </style></head><body>
-    <div class="head"><div><h1>כרטיס עבודה – ${escHtml(who)}</h1><div class="sub">${new Date().toLocaleDateString("he-IL")} · ${list.length === 1 ? "משימה אחת" : list.length + " משימות"}</div></div><div class="logo">${reportLogoSvg()}</div></div>
+    <div class="head"><div><h1>כרטיס עבודה</h1><div class="sub">${escHtml(who)} · ${list.length === 1 ? "עבודה אחת" : list.length + " עבודות"} · ${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg("tasks")}</div></div>
     ${cards}
-    <div class="foot">הופק ממערכת תיק ניהול בניין</div>
+    <div class="cr">בסיום, אשמח לעדכון עם תמונה.<br><b>נפתלי רוזנברג</b></div>
+    <div class="sg"><div>חתימת איש המקצוע:</div></div>
   </body></html>`;
   openPrintWindow(html);
   markWorkSlipSent(list);
@@ -9740,7 +9753,7 @@ async function ttdBuildDocxFromTpl(buf, t, opts, appxData, onStep){
 
 /* --- PDF --- */
 function ttdPdfHtml(model, yearLabel){
-  const C = { ink:"#201e1d", soft:"#645c50", line:"#d9c9b0", brand:"#a8592a", head:"#f1e1cc", kv:"#fbf4ea", tot:"#f6efe4" };
+  const C = { ink:"#101c30", soft:"#4c5a72", line:"#b9c5d0", brand:"#101c30", head:"#f3ecdc", kv:"#faf6ec", tot:"#f3ecdc" };
   const e = escHtml;
   const cellHtml = s => e(s).replace(/\n/g, "<br>");
   const table = tb => `<table class="ttdp-t" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;margin:0 0 4px">
@@ -9748,14 +9761,15 @@ function ttdPdfHtml(model, yearLabel){
     ${tb.head ? `<thead><tr>${tb.head.map(h => `<th style="background:${C.head};border:1px solid ${C.line};padding:4px 5px;text-align:center;font-weight:700;word-break:break-word">${e(h)}</th>`).join("")}</tr></thead>` : ""}
     <tbody>${tb.rows.map(r => `<tr>${r.map((x, k) => `<td style="border:1px solid ${C.line};padding:4px 5px;vertical-align:middle;word-break:break-word;${tb.kv && k === 0 ? `background:${C.kv};font-weight:600;` : ""}${!tb.kv && k === 0 && tb.head && tb.head[0] === "מס'" ? "text-align:center;" : ""}">${cellHtml(x)}</td>`).join("")}</tr>`).join("")}
     ${tb.total ? `<tr>${tb.total.map(x => `<td style="border:1px solid ${C.line};padding:4px 5px;background:${C.tot};font-weight:700">${e(x)}</td>`).join("")}</tr>` : ""}</tbody></table>`;
-  const cover = `<div style="height:960px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px">
-    <div style="font-size:40px;font-weight:700;color:${C.brand}">תיק נתונים ושטח</div>
-    <div style="font-size:24px;font-weight:700">ביטחון וחירום מוסדי</div>
+  const cover = `<div style="height:960px;box-sizing:border-box;border:2px solid ${C.ink};padding:7px"><div style="height:100%;box-sizing:border-box;border:1px solid #a8802f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px">
+    ${docArt("tasks", 340)}
+    <div style="${DOC_SERIF};font-size:54px;line-height:1.15;margin-top:34px">תיק נתונים ושטח</div>
+    <div style="${DOC_SERIF};font-size:26px">ביטחון וחירום מוסדי</div>
     ${model.cover.name ? `<div style="font-size:22px;font-weight:700;margin-top:40px">${cellHtml(model.cover.name)}</div>` : ""}
     <div style="font-size:16px;color:${C.soft};margin-top:24px">שנת הלימודים ${e(yearLabel)}</div>
     ${model.cover.date ? `<div style="font-size:16px;color:${C.soft}">תאריך עדכון: ${e(model.cover.date)}</div>` : ""}
-  </div><div class="html2pdf__page-break"></div>`;
-  const body = model.groups.map((g, gi) => `<div class="ttdp-g" style="font-size:19px;font-weight:700;color:${C.brand};border-bottom:2px solid ${C.line};padding-bottom:5px;margin:${gi ? 20 : 0}px 0 8px">${e(g.g)}</div>`
+  </div></div><div class="html2pdf__page-break"></div>`;
+  const body = model.groups.map((g, gi) => `<div class="ttdp-g" style="${DOC_SERIF};font-size:22px;color:${C.brand};border-bottom:2px solid ${C.line};padding-bottom:5px;margin:${gi ? 20 : 0}px 0 8px">${e(g.g)}</div>`
     + g.items.map(({ it, tb, att }) => `<div class="ttdp-h" style="font-size:13.5px;font-weight:700;margin:12px 0 5px">${e(it.t)}</div>${att
       ? `<div style="font-size:11px;border:1px dashed ${C.line};border-radius:8px;padding:6px 9px;color:${att.files.length ? C.ink : C.soft}">${e(ttdAttLine(it, att))}</div>`
       : table(tb)}`).join("")).join("");
@@ -9767,14 +9781,14 @@ function ttdLoadH2P(){
   return ttdH2P = ttdH2P || new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"; s.onload = res; s.onerror = () => { ttdH2P = null; s.remove(); rej(new Error("לא הצלחתי לטעון את רכיב ה-PDF. בדוק חיבור לאינטרנט ונסה שוב.")); }; document.head.appendChild(s); });
 }
 function ttdSepHtml(appxData){
-  const C = { ink:"#201e1d", soft:"#645c50", brand:"#a8592a", bad:"#a53a2a" };
+  const C = { ink:"#101c30", soft:"#4c5a72", brand:"#101c30", bad:"#a8341d" };
   const e = escHtml;
   return `<div dir="rtl" style="width:712px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${C.ink};direction:rtl;letter-spacing:.01px;background:#fff">${appxData.list.map((a, i) => {
     const h = ttdAppxHeadLines(a.it);
     const fl = a.files.map(x => x.kind === "other" ? `<div style="color:${C.soft}">${e(x.f.name)} · מצורף בנפרד (סוג קובץ שלא ניתן לשלב)</div>`
       : !x.buf ? `<div style="color:${C.bad}">${e(x.f.name)} · לא נטען, יש לצרף ידנית</div>` : `<div>${e(x.f.name)}</div>`).join("");
     return `${i ? '<div class="html2pdf__page-break"></div>' : ""}<div style="height:880px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 30px">
-      <div style="font-size:36px;font-weight:700;color:${C.brand}">${e(h.big)}</div>
+      <div style="${DOC_SERIF};font-size:42px;color:${C.brand}">${e(h.big)}</div>
       ${h.sec ? `<div style="font-size:15px;color:${C.soft}">${e(h.sec)}</div>` : ""}
       <div style="font-size:21px;font-weight:700;margin-top:10px">${e(h.title)}</div>
       ${h.desc ? `<div style="font-size:14px;color:${C.soft};max-width:520px">${e(h.desc)}</div>` : ""}
@@ -9804,7 +9818,7 @@ async function ttdBuildPdf(t, yearLabel, opts, appxData, onStep){
   const html = ttdPdfHtml(ttdModel(t, opts), yearLabel);
   const notes = [];
   if(!appxData || !appxData.list.length){
-    const blob = await html2pdf().set(TTD_PDF_CFG()).from(html, "string").toPdf().get("pdf").then(pdf => {
+    const blob = await html2pdf().set(TTD_PDF_CFG()).from(docPdfPar(html), "string").toPdf().get("pdf").then(pdf => {
       const n = pdf.internal.getNumberOfPages();
       for(let i = 2; i <= n; i++){ pdf.setPage(i); pdf.setFontSize(9); pdf.setTextColor(138, 128, 115); pdf.text(`${i} / ${n}`, pdf.internal.pageSize.getWidth() / 2, pdf.internal.pageSize.getHeight() - 5, { align: "center" }); }
       return pdf.output("blob");
@@ -9813,8 +9827,8 @@ async function ttdBuildPdf(t, yearLabel, opts, appxData, onStep){
   }
   await ttdLoadPdfLib();
   const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
-  const mainBuf = await html2pdf().set(TTD_PDF_CFG()).from(html, "string").outputPdf("arraybuffer");
-  const sepBuf = await html2pdf().set(TTD_PDF_CFG()).from(ttdSepHtml(appxData), "string").outputPdf("arraybuffer");
+  const mainBuf = await html2pdf().set(TTD_PDF_CFG()).from(docPdfPar(html), "string").outputPdf("arraybuffer");
+  const sepBuf = await html2pdf().set(TTD_PDF_CFG()).from(docPdfPar(ttdSepHtml(appxData)), "string").outputPdf("arraybuffer");
   const out = await PDFDocument.create();
   const main = await PDFDocument.load(mainBuf);
   (await out.copyPages(main, main.getPageIndices())).forEach(pg => out.addPage(pg));
@@ -11119,7 +11133,7 @@ async function lcBuildPack(rows, title, onStep){
     try{ await document.fonts.ready; }catch(e){}
     const cfg = { margin: [8, 8, 8, 8], image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS:true, scrollX:0, scrollY:0 },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"] } };
-    const mainBuf = await html2pdf().set(cfg).from(lcPdfHtml(rows, title, { history: false, phones: true }), "string").outputPdf("arraybuffer");
+    const mainBuf = await html2pdf().set(cfg).from(docPdfPar(lcPdfHtml(rows, title, { history: false, phones: true })), "string").outputPdf("arraybuffer");
     const main = await PDFDocument.load(mainBuf);
     (await out.copyPages(main, main.getPageIndices())).forEach(pg => out.addPage(pg));
   }
@@ -11700,22 +11714,20 @@ function lcLoadH2P(){
   return lcH2P = lcH2P || new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"; s.onload = res; s.onerror = () => { lcH2P = null; rej(new Error("load")); }; document.head.appendChild(s); });
 }
 function lcPdfHtml(rows, title, opts){
-  const C = { ink:"#201e1d", soft:"#645c50", line:"#e6dccb", brand:"#c67139", ok:"#5f7a3e", okb:"#e1eecc", warn:"#b7791f", warnb:"#f8e3b6", bad:"#a53a2a", badb:"#ffd3c4" };
+  const C = { ink:"#101c30", soft:"#4c5a72", line:"#dde4ea", brand:"#785711", ok:"#155e4a", okb:"none", warn:"#785200", warnb:"none", bad:"#a8341d", badb:"none" };
   const e = escHtml;
-  const toneC = r => { const t = lcTone(r); return t === "bad" ? [C.bad, C.badb, "פג תוקף"] : t === "warn" ? [C.warn, C.warnb, "מתקרב"] : t === "ok" ? [C.ok, C.okb, "בתוקף"] : [C.soft, "#eee", "—"]; };
+  const toneC = r => { const t = lcTone(r); return t === "bad" ? [C.bad, C.badb, "פג תוקף"] : t === "warn" ? [C.warn, C.warnb, "מתקרב"] : t === "ok" ? [C.ok, C.okb, "בתוקף"] : [C.soft, "none", "—"]; };
   const page = (inner, last) => `<div style="width:728px;padding:22px 22px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${C.ink};direction:rtl;letter-spacing:.01px;background:#fff">${inner}</div>${last ? "" : '<div class="html2pdf__page-break"></div>'}`;
   const live = rows.filter(r => !r.isBundle);
   const ok = live.filter(r => lcTone(r) === "ok").length, bad = live.filter(r => lcTone(r) === "bad").length, warn = live.filter(r => lcTone(r) === "warn").length;
   const miss = live.reduce((s, r) => s + (r.requiredDocs || []).filter(d => d && !d.fileUrl).length, 0);
-  const box = (n, l, c) => `<div style="flex:1;border:1px solid ${C.line};border-radius:12px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:700;color:${c}">${n}</div><div style="font-size:12px;color:${C.soft}">${l}</div></div>`;
   const cover = page(`
-    <div style="border-bottom:3px solid ${C.brand};padding-bottom:14px;margin-bottom:18px"><div style="font-size:13px;color:${C.brand};font-weight:700;letter-spacing:.04em">רישוי ובטיחות</div>
-      <div style="font-size:28px;font-weight:700;margin-top:4px">${e(title)}</div><div style="color:${C.soft};font-size:13px;margin-top:4px">הופק ב-${fmtDateHe(lcToday())} · ${live.length} אישורים</div></div>
-    <div style="display:flex;gap:10px;margin-bottom:20px">${box(ok, "בתוקף", C.ok)}${box(warn, "מתקרבים לתפוגה", C.warn)}${box(bad, "פגי תוקף", C.bad)}${box(miss, "מסמכים חסרים", C.brand)}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px">
-      <tr style="background:#f6efe4;text-align:right"><th style="padding:7px;text-align:right">אישור</th><th style="padding:7px;text-align:right">מסלול</th><th style="padding:7px;text-align:right">בדיקה אחרונה</th><th style="padding:7px;text-align:right">בדיקה הבאה</th><th style="padding:7px;text-align:right">סטטוס</th><th style="padding:7px;text-align:right">תוקף</th></tr>
-      ${lcSortRows(rows).map(r => { const [c, b, l] = toneC(r); return `<tr style="border-bottom:1px solid ${C.line}"><td style="padding:6px 7px;font-weight:600">${e(r.type || "")}${r.isBundle ? " (מרוכז)" : ""}</td><td style="padding:6px 7px">${e(lcTrack(lcTrackKey(lcParent(r) || r)).l)}</td><td style="padding:6px 7px">${fmtDateHe(r.last)}</td><td style="padding:6px 7px">${fmtDateHe(r.expiry)}</td><td style="padding:6px 7px">${e(r.processStatus || "")}</td><td style="padding:6px 7px"><span style="background:${b};color:${c};border-radius:99px;padding:2px 8px;font-weight:600">${l}</span></td></tr>`; }).join("")}
-    </table>`, false);
+    ${docHeadInline(e(title), `הופק ב-${fmtDateHe(lcToday())}`, "licensing")}
+    ${docNumsInline([["אישורים", live.length], ["בתוקף", ok], ["מתקרבים לתפוגה", warn], ["פגי תוקף", bad], ["מסמכים חסרים", miss]])}
+    <table class="doc-t" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">אישור</th><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">מסלול</th><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">בדיקה אחרונה</th><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">בדיקה הבאה</th><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">סטטוס</th><th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">תוקף</th></tr></thead><tbody>
+      ${lcSortRows(rows).map(r => { const [c, b, l] = toneC(r); return `<tr style="border-bottom:1px solid ${C.line}"><td style="padding:6px 7px;font-weight:600">${e(r.type || "")}${r.isBundle ? " (מרוכז)" : ""}</td><td style="padding:6px 7px">${e(lcTrack(lcTrackKey(lcParent(r) || r)).l)}</td><td style="padding:6px 7px">${fmtDateHe(r.last)}</td><td style="padding:6px 7px">${fmtDateHe(r.expiry)}</td><td style="padding:6px 7px">${e(r.processStatus || "")}</td><td style="padding:6px 7px"><span style="background:${b};color:${c};font-weight:600">${l}</span></td></tr>`; }).join("")}
+    </tbody></table>`, false);
   const tracks = LIC_TRACKS.map(t => ({ t, rows: lcSortRows(rows.filter(r => lcTrackKey(lcParent(r) || r) === t.k)) })).filter(g => g.rows.length);
   const detail = r => {
     const [c, b, l] = toneC(r);
@@ -11723,15 +11735,15 @@ function lcPdfHtml(rows, title, opts){
     const docs = [r.link ? { name: "האישור", fileUrl: r.link } : null].concat(r.requiredDocs || []).filter(Boolean);
     const defs = lcDefects(r);
     const log = opts.history ? (r.statusLog || []).slice(0, 6) : [];
-    return `<div style="border:1px solid ${C.line};border-radius:12px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="font-size:15px;font-weight:700">${e(r.type || "")}</div><span style="background:${b};color:${c};border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600">${l}</span></div>
+    return `<div style="border-bottom:1px solid #8d9bb0;padding:10px 0 12px;page-break-inside:avoid">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="${DOC_SERIF};font-size:19px">${e(r.type || "")}</div><span style="background:${b};color:${c};font-size:12px;font-weight:600">${l}</span></div>
       <div style="font-size:12px;color:${C.soft};margin-top:4px">${[r.freq ? "תדירות: " + e(r.freq) : "", "בדיקה אחרונה: " + fmtDateHe(r.last), "בדיקה הבאה: " + fmtDateHe(r.expiry), lcInspectorName(r) ? "בודק: " + e(lcInspectorName(r)) + (opts.phones && c2 && c2.phone ? " · " + e(c2.phone) : "") : "", r.processStatus ? "סטטוס: " + e(r.processStatus) : ""].filter(Boolean).join(" · ")}</div>
       ${docs.length ? `<div style="margin-top:8px;font-size:12px"><b>מסמכים:</b> ${docs.map(d => d.fileUrl ? `<a href="${e(d.fileUrl)}" style="color:${C.ok};text-decoration:none;font-weight:600">✓ ${e(d.name || "מסמך")}</a>` : `<span style="color:${C.bad}">✗ ${e(d.name || "מסמך")} (חסר)</span>`).join(" &nbsp;·&nbsp; ")}</div>` : ""}
       ${defs.length ? `<div style="margin-top:6px;font-size:12px"><b>ליקויים:</b> ${defs.map((d, i) => `${i + 1}. ${e(d.text)} (${lcDefState(d) === "fixed" ? "תוקן" : lcDefState(d) === "task" ? "בטיפול" : "פתוח"})`).join(" · ")}</div>` : ""}
-      ${log.length ? `<div style="margin-top:6px;font-size:11px;color:${C.soft}">${log.map(x => `${fmtDateHe(x.date)} — ${e(x.note || x.status || "")}`).join("<br>")}</div>` : ""}
+      ${log.length ? `<div style="margin-top:6px;font-size:12px;color:${C.soft}">${log.map(x => `${fmtDateHe(x.date)} — ${e(x.note || x.status || "")}`).join("<br>")}</div>` : ""}
     </div>`;
   };
-  const pages = tracks.map((g, i) => page(`<div style="font-size:20px;font-weight:700;color:${C.brand};border-bottom:2px solid ${C.line};padding-bottom:8px;margin-bottom:12px">${e(g.t.l)}</div>${g.rows.map(detail).join("")}`, i === tracks.length - 1));
+  const pages = tracks.map((g, i) => page(`<div style="${DOC_SERIF};font-size:26px;border-bottom:2px solid ${C.ink};padding-bottom:8px;margin-bottom:4px">${e(g.t.l)}</div>${g.rows.map(detail).join("")}`, i === tracks.length - 1));
   return cover + pages.join("");
 }
 async function lcMakePdf(rows, title, opts, btn){
@@ -11745,7 +11757,7 @@ async function lcMakePdf(rows, title, opts, btn){
       margin: [8, 8, 8, 8], image: { type: "jpeg", quality: 0.95 }, enableLinks: true,
       html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS:true, scrollX:0, scrollY:0 },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"] }
-    }).from(lcPdfHtml(rows, title, opts || {}), "string").outputPdf("blob");
+    }).from(docPdfPar(lcPdfHtml(rows, title, opts || {})), "string").outputPdf("blob");
     const name = `${title.replace(/[\\/:*?"<>|]+/g, "-")}.pdf`;
     await lcOfferFile(blob, name);
   }catch(e){ console.error(e); lcToast("לא הצלחתי להכין את ה-PDF. בדוק חיבור לאינטרנט ונסה שוב"); }
@@ -15196,12 +15208,12 @@ function pfxPrint(){
   const prevT = cmp ? L.reduce((s, r) => { const p = payPrevRow(r, pfxInst); return s + (p ? computeStaffTotal(p) : 0); }, 0) : 0;
   const nAp = L.filter(r => r.approved || acctStatusOf(r) === "שולם").length;
   const E = escHtml;
-  const sumHead = `<th>שם</th><th>תפקידים</th><th>חודשים</th><th>סה״כ</th>${cmp ? "<th>שינוי</th>" : ""}${o.status ? "<th>סטטוס</th>" : ""}${o.bank && o.mode === "summary" ? "<th>בנק</th><th>סניף</th><th>חשבון</th><th>בעל החשבון</th>" : ""}`;
-  const sumRows = L.map(r => {
+  const sumHead = `<th></th><th>שם</th><th>תפקידים</th><th>חודשים</th><th>לתשלום</th>${cmp ? "<th>שינוי</th>" : ""}${o.status ? "<th>סטטוס</th>" : ""}${o.bank && o.mode === "summary" ? "<th>בנק</th><th>סניף</th><th>חשבון</th><th>בעל החשבון</th>" : ""}`;
+  const sumRows = L.map((r, i) => {
     const ch = cmp ? payChanges(r, pfxInst) : null, b = acxBankFor("s", r);
-    return `<tr><td><b>${E(r.name)}</b></td><td>${E(payRoleList(r).map(x => String(x.role || "").trim()).filter(Boolean).join(" · ") + ((r.onePayments || []).some(p => (parseFloat(p.amount) || 0) !== 0) ? " · חד-פעמי" : ""))}</td><td>${E(payMonthsLabel(r, pfxInst))}</td><td class="n"><b>${fmtMoney(computeStaffTotal(r))}</b></td>${cmp ? `<td class="${ch.diff > 0.005 ? "up" : ch.diff < -0.005 ? "dn" : ""}">${ch.diff === null ? "חדש" : E(payDiffText(ch.diff))}</td>` : ""}${o.status ? `<td>${E(payStatusText(r))}</td>` : ""}${o.bank && o.mode === "summary" ? `<td>${E(b.bank)}</td><td>${E(b.branch)}</td><td>${E(b.account)}</td><td>${E(b.holder)}</td>` : ""}</tr>`;
+    return `<tr><td class="code">${i + 1}</td><td><b>${E(r.name)}</b></td><td>${E(payRoleList(r).map(x => String(x.role || "").trim()).filter(Boolean).join(" · ") + ((r.onePayments || []).some(p => (parseFloat(p.amount) || 0) !== 0) ? " · חד-פעמי" : ""))}</td><td>${E(payMonthsLabel(r, pfxInst))}</td><td class="n"><b>${fmtMoney(computeStaffTotal(r))}</b></td>${cmp ? `<td class="${ch.diff > 0.005 ? "up" : ch.diff < -0.005 ? "dn" : ""}">${ch.diff === null ? "חדש" : E(payDiffText(ch.diff))}</td>` : ""}${o.status ? `<td>${E(payStatusText(r))}</td>` : ""}${o.bank && o.mode === "summary" ? `<td>${E(b.bank)}</td><td>${E(b.branch)}</td><td>${E(b.account)}</td><td>${E(b.holder)}</td>` : ""}</tr>`;
   }).join("");
-  const cols = 4 + (cmp ? 1 : 0) + (o.status ? 1 : 0) + (o.bank && o.mode === "summary" ? 4 : 0);
+  const cols = 5 + (cmp ? 1 : 0) + (o.status ? 1 : 0) + (o.bank && o.mode === "summary" ? 4 : 0);
   let details = "";
   if(o.mode === "full"){
     details = `<h2>פירוט לפי עובד</h2>` + L.map(r => {
@@ -15220,40 +15232,22 @@ function pfxPrint(){
         ${extra.map(x => `<div class="ex">${E(x)}</div>`).join("")}</div>`;
     }).join("");
   }
-  const sign = o.sign ? `<div class="sign"><div>הוכן על ידי: ____________ &nbsp; חתימה: ____________ &nbsp; תאריך: ________</div><div>אושר על ידי: ____________ &nbsp; חתימה: ____________ &nbsp; תאריך: ________</div></div>` : "";
+  const sign = o.sign ? `<div class="sg"><div>הכין, חתימה ותאריך:</div><div>אישר, חתימה ותאריך:</div></div>` : "";
   const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>קובץ תשלומים – ${E(pfxTitle())}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-  @page{ size:A4; margin:14mm 12mm; }
-  body{ font-family:Rubik,"Segoe UI",Arial,sans-serif; color:#201e1d; margin:0; font-size:12.5px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .hd{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #2f74d0; padding-bottom:8px; margin-bottom:14px; }
-  h1{ margin:0; font-size:22px; } .hd .s{ color:#645c50; font-size:13px; } .hd .d{ color:#645c50; text-align:left; font-size:12px; }
-  .st{ display:grid; grid-template-columns:repeat(${cmp ? 4 : 3},1fr); gap:8px; margin-bottom:14px; }
-  .st div{ background:#eef3fb; border-radius:10px; padding:8px 10px; } .st small{ display:block; color:#645c50; } .st b{ font-size:18px; }
-  h2{ font-size:15px; margin:18px 0 8px; }
-  table{ width:100%; border-collapse:collapse; }
-  th{ background:#2b2723; color:#fbf7f0; font-weight:600; font-size:11.5px; text-align:right; padding:6px 8px; }
-  td{ padding:6px 8px; border-bottom:1px solid #eadfcd; vertical-align:top; }
-  tbody tr:nth-child(even) td{ background:#faf6ef; }
-  tr{ page-break-inside:avoid; } td.n{ white-space:nowrap; } .up{ color:#1f7a5c; } .dn{ color:#8c491a; }
-  .tot td{ background:#eef3fb !important; font-weight:700; font-size:13.5px; }
-  .rs{ font-size:11px; color:#1f7a5c; } small{ color:#645c50; }
-  .emp{ border:1px solid #eadfcd; border-radius:10px; padding:10px 12px; margin-bottom:10px; page-break-inside:avoid; }
-  .eh{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; } .eh b{ font-size:14.5px; } .et{ font-size:15px; font-weight:800; color:#2f74d0; }
-  .ex{ color:#645c50; font-size:11.5px; margin-top:4px; }
-  .sign{ margin-top:28px; display:flex; flex-direction:column; gap:22px; font-size:13px; page-break-inside:avoid; }
+  <style>${reportBaseCss()}
+  td{ padding-top:5px; padding-bottom:5px; } small{ color:#4c5a72; } .up{ color:#155e4a; } .dn{ color:#a8341d; } .rs{ font-size:12px; color:#155e4a; }
+  .emp{ border-bottom:1px solid #8d9bb0; padding:12px 0; break-inside:avoid; page-break-inside:avoid; } .eh{ display:flex; justify-content:space-between; align-items:baseline; } .eh b,.et{ ${DOC_SERIF}; font-size:19px; } .ex{ color:#4c5a72; font-size:12px; margin-top:4px; }
   </style></head><body>
-  <div class="hd"><div><h1>קובץ תשלומים – צוות ותורנים</h1><div class="s">${E(pfxTitle())}${o.who === "approved" ? " · מאושרים בלבד" : o.who === "check" ? " · לבדיקה בלבד" : ""}</div></div><div class="d">הופק: ${new Date().toLocaleDateString("he-IL")}</div></div>
-  <div class="st"><div><small>עובדים</small><b>${L.length}</b></div><div><small>סה״כ</small><b>${fmtMoney(total)}</b></div><div><small>אושרו לתשלום</small><b>${nAp}</b></div>${cmp ? `<div><small>שינוי מפעימה ${pfxInst}</small><b>${E(payDiffText(total - prevT))}</b></div>` : ""}</div>
-  <h2 style="margin-top:0">סיכום</h2>
-  <table><thead><tr>${sumHead}</tr></thead><tbody>${sumRows}<tr class="tot"><td colspan="3">סה״כ</td><td class="n">${fmtMoney(total)}</td>${cols > 4 ? `<td colspan="${cols - 4}"></td>` : ""}</tr></tbody></table>
+  <div class="head"><div><h1>תשלומי צוות ותורנים</h1><div class="sub">${E(pfxTitle())}${o.who === "approved" ? " · מאושרים בלבד" : o.who === "check" ? " · לבדיקה בלבד" : ""} · הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg("staff")}</div></div>
+  <div class="stats"><div class="stat"><div class="l">סה״כ לתשלום</div><div class="v">${fmtMoney(total)}</div></div><div class="stat"><div class="l">מקבלים</div><div class="v">${L.length}</div></div><div class="stat"><div class="l">אושרו</div><div class="v">${nAp}</div></div>${cmp ? `<div class="stat"><div class="l">שינוי מפעימה ${pfxInst}</div><div class="v">${E(payDiffText(total - prevT))}</div></div>` : ""}</div>
+  <table><thead><tr>${sumHead}</tr></thead><tbody>${sumRows}<tr class="tot"><td colspan="4">סה״כ</td><td class="n">${fmtMoney(total)}</td>${cols > 5 ? `<td colspan="${cols - 5}"></td>` : ""}</tr></tbody></table>
   ${details}${sign}
   </body></html>`;
   const w = window.open("", "_blank");
   if(!w){ jobToast("הדפדפן חסם את החלון – יש לאשר חלונות קופצים ולנסות שוב", 5000); return; }
   w.document.write(html);
   w.document.close();
-  setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 700);
+  printWhenReady(w);
 }
 async function pfxXlsx(){
   const c = pfxCheck(); if(!c) return;
@@ -15364,27 +15358,27 @@ function printStaffEmployeeReport(){
   const showNotes = document.getElementById("staffEmpShowNotes").checked;
 
   const reportInst = staffRowInstallmentIndex(row.id);
-  const raiseNote = (r) => roleRaises(r).map(x => `<div style="font-size:11.5px;color:#159C82">מ${escHtml(instMonthLabel(reportInst, x.fromMonth))}: ${fmtMoney(x.monthly)}</div>`).join("");
+  const raiseNote = (r) => roleRaises(r).map(x => `<div style="font-size:12px;color:#155e4a">מ${escHtml(instMonthLabel(reportInst, x.fromMonth))}: ${fmtMoney(x.monthly)}</div>`).join("");
   const roles = [{role: row.role || "תפקיד ראשי", monthly: row.monthly, missing: row.missing, months: row.months, startLbl: roleStartLabel(reportInst, row), total: computeBaseRoleTotal(row), raises: raiseNote(row)}]
     .concat((row.extraRoles||[]).map(er => ({role: er.role || "תפקיד נוסף", monthly: er.monthly, missing: er.missing, months: er.months, startLbl: roleStartLabel(reportInst, er), total: computeExtraRoleTotal(er), raises: raiseNote(er)})));
   const rolesRows = roles.map(r => `
     <tr>
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6;font-weight:600">${escHtml(r.role)}</td>
+      <td class="desc">${escHtml(r.role)}</td>
       ${showRates ? `
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6">${fmtMoney(r.monthly)}${r.raises}</td>
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6">${fmtMoney((parseFloat(r.monthly)||0)/30)}</td>
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6">${r.missing||0}</td>
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6">${r.months||0}${r.startLbl ? " (" + escHtml(r.startLbl) + ")" : ""}</td>` : ""}
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6;font-weight:700">${fmtMoney(r.total)}</td>
+      <td>${fmtMoney(r.monthly)}${r.raises}</td>
+      <td>${fmtMoney((parseFloat(r.monthly)||0)/30)}</td>
+      <td>${r.missing||0}</td>
+      <td>${r.months||0}${r.startLbl ? " (" + escHtml(r.startLbl) + ")" : ""}</td>` : ""}
+      <td class="n">${fmtMoney(r.total)}</td>
     </tr>`).join("");
   const rolesTotal = roles.reduce((s,r)=>s+r.total, 0);
 
   const onePayments = row.onePayments || [];
   const onePaymentsRows = onePayments.map(p => `
     <tr>
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6;font-weight:600">${escHtml(p.desc||"—")}</td>
-      ${showDates ? `<td style="padding:9px 10px;border-bottom:1px solid #eee5d6">${p.date ? fmtDateHe(p.date) : "—"}</td>` : ""}
-      <td style="padding:9px 10px;border-bottom:1px solid #eee5d6;font-weight:700">${fmtMoney(p.amount)}</td>
+      <td class="desc">${escHtml(p.desc||"—")}</td>
+      ${showDates ? `<td>${p.date ? fmtDateHe(p.date) : "—"}</td>` : ""}
+      <td class="n">${fmtMoney(p.amount)}</td>
     </tr>`).join("");
   const onePaymentsTotal = computeOnePaymentsTotal(row);
 
@@ -15398,9 +15392,10 @@ function printStaffEmployeeReport(){
     <style>${reportBaseCss()}</style>
     </head><body>
     <div class="head">
-      <div><h1>דוח תשלומים: ${escHtml(row.name||"—")}</h1><div class="sub">תיק ניהול בניין · הופק ב-${new Date().toLocaleDateString("he-IL")} ${new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}</div></div>
-      <div class="logo">${reportLogoSvg()}</div>
+      <div><h1>${escHtml(row.name||"—")}</h1><div class="sub">דוח תשלום · פעימה ${reportInst + 1}${instRangeLabel(reportInst) ? " · " + escHtml(instRangeLabel(reportInst)) : ""} · הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div>
+      <div class="logo">${reportLogoSvg("staff")}</div>
     </div>
+    <div class="stats"><div class="stat"><div class="l">לתשלום</div><div class="v">${fmtMoney(grandTotal)}</div></div><div class="stat"><div class="l">תפקידים</div><div class="v">${fmtMoney(rolesTotal)}</div></div><div class="stat"><div class="l">חד־פעמי</div><div class="v">${fmtMoney(onePaymentsTotal)}</div></div></div>
     ${showStatus ? `<div class="filters"><b>סטטוס אישור:</b> ${row.approved ? "מאושר" : "לא מאושר"} &nbsp;·&nbsp; <b>סטטוס תשלום:</b> ${escHtml(status)}</div>` : ""}
 
     <h2>תפקידים ותעריפים</h2>
@@ -15412,15 +15407,13 @@ function printStaffEmployeeReport(){
       </tr></thead>
       <tbody>${rolesRows}</tbody>
     </table>
-    <div class="filters" style="margin-top:6px"><b>סה"כ תפקידים:</b> ${fmtMoney(rolesTotal)}</div>
-
     <h2>תשלומים חד פעמיים</h2>
     ${onePayments.length ? `
     <table>
       <thead><tr><th>תיאור</th>${showDates ? "<th>תאריך</th>" : ""}<th>סכום</th></tr></thead>
       <tbody>${onePaymentsRows}</tbody>
     </table>
-    <div class="filters" style="margin-top:6px"><b>סה"כ תשלומים חד פעמיים:</b> ${fmtMoney(onePaymentsTotal)}</div>` : `<div class="empty">אין תשלומים חד פעמיים.</div>`}
+` : `<div class="empty">אין תשלומים חד פעמיים.</div>`}
 
     ${showBank && bankRow ? `
     <h2>פרטי בנק</h2>
@@ -15428,9 +15421,7 @@ function printStaffEmployeeReport(){
 
     ${showNotes && row.notes ? `<h2>הערות</h2><div class="filters">${escHtml(row.notes)}</div>` : ""}
 
-    <div class="summary" style="margin-top:24px;background:#F6DFA8;border-radius:8px;padding:16px 20px">
-      <div class="grand" style="font-size:18px;font-weight:800;color:#0D1922">סה"כ לתשלום: ${fmtMoney(grandTotal)}</div>
-    </div>
+    <div class="cr"><b>סה״כ לתשלום: ${fmtMoney(grandTotal)}</b></div>
     </body></html>`;
   openPrintWindow(html);
   closeStaffEmployeeReportModal();
@@ -15637,7 +15628,7 @@ function snDocHtml(c, opt){
   const due = c.due ? snDateInfo(c.due) : null;
   const items = String(c.items || "").split("\n").map(x => x.trim()).filter(Boolean);
   const paras = String(c.body || "").split("\n").map(x => x.trim()).filter(Boolean);
-  const NAVY = "#1d3557", GOLD = "#c08a2b", CREAM = "#fbf6ec";
+  const NAVY = "#101c30", GOLD = "#b98f3c", CREAM = "#fbf5e6";
   const dueFull = snDueText(c, due, E, false), dueShort = snDueText(c, due, E, true);
   const handLine = c.hand ? `את הטופס ממלאים ומוסרים <b>${E(c.hand)}</b>${dueFull ? " " + dueFull : ""}.` : (dueFull ? `נא למסור ${dueFull}.` : "");
   // רשימת "מה צריך למסור" בשני טורים
@@ -15668,28 +15659,28 @@ function snDocHtml(c, opt){
     ${c.sign ? `<div class="sign">בברכה,<br><b>${E(c.sign)}</b></div>` : ""}
     ${c.foot ? `<div class="small">${E(c.foot)}</div>` : ""}
   </div>`;
-  const per = String(c.per) === "2" ? 2 : 4;
+  const per = [2, 4, 6].includes(Number(c.per)) ? Number(c.per) : 4;
   /* ב-Word סגנונות של מחלקות לא תמיד נקלטים בתאי טבלה – לכן הקווים והמסגרות כתובים גם ישירות על התאים */
   const W = css => word ? ` style="${css}"` : "";
   const box = n => `<table class="digits" dir="ltr" cellspacing="0" cellpadding="0"><tr>${`<td${word ? ' width="22" height="24"' : ""}${W("width:16pt;height:18pt;border:1pt solid #59606e;")}>${word ? "&nbsp;&nbsp;&nbsp;" : ""}</td>`.repeat(n)}</tr></table>`;
-  const rowH = per === 2 ? "40pt" : "25pt";
+  const rowH = per === 2 ? "40pt" : per === 6 ? "15pt" : "25pt";
   const ln = `<td class="ln"${W("border-bottom:1pt solid #59606e;vertical-align:bottom;")}>&nbsp;</td>`;
-  const th = t => `<th${W("height:" + rowH + ";text-align:right;vertical-align:bottom;color:#1d3557;font-size:11pt;padding-left:6pt;white-space:nowrap;width:1%;")}>${t}</th>`;
+  const th = t => `<th${W("height:" + rowH + ";text-align:right;vertical-align:bottom;color:#101c30;font-size:11pt;padding-left:6pt;white-space:nowrap;width:1%;")}>${t}</th>`;
   const slip = `<div class="slip-in">
-      <table width="100%" cellspacing="0" cellpadding="0"><tr><td class="s-h"${W("background:#1d3557;color:#ffffff;text-align:center;font-weight:bold;font-size:13pt;padding:5pt;")}>טופס פרטי בנק להעברת תשלום</td></tr></table>
+      <table width="100%" cellspacing="0" cellpadding="0"><tr><td class="s-h"${W("background:#101c30;color:#ffffff;text-align:center;font-weight:bold;font-size:13pt;padding:5pt;")}>טופס פרטי בנק להעברת תשלום</td></tr></table>
       <div class="s-sub">נא למלא בכתב ברור וקריא</div>
       <table class="s-f" dir="rtl" width="100%" cellspacing="0" cellpadding="0">
         <tr>${th("שם מלא")}${ln}</tr>
         <tr>${th("טלפון")}${ln}</tr>
         <tr>${th("שם הבנק")}${ln}</tr>
-        <tr>${th("מס׳ בנק")}<td class="dg"${W("vertical-align:bottom;")}><table dir="rtl" cellspacing="0" cellpadding="0"><tr><td>${box(2)}</td><td class="lbl2"${W("padding:0 8pt;color:#1d3557;font-weight:bold;font-size:11pt;vertical-align:bottom;white-space:nowrap;")}>מס׳ סניף</td><td>${box(3)}</td></tr></table></td></tr>
+        <tr>${th("מס׳ בנק")}<td class="dg"${W("vertical-align:bottom;")}><table dir="rtl" cellspacing="0" cellpadding="0"><tr><td>${box(2)}</td><td class="lbl2"${W("padding:0 8pt;color:#101c30;font-weight:bold;font-size:11pt;vertical-align:bottom;white-space:nowrap;")}>מס׳ סניף</td><td>${box(3)}</td></tr></table></td></tr>
         <tr>${th("מס׳ חשבון")}${ln}</tr>
         <tr>${th("שם בעל החשבון")}${ln}</tr>
         <tr>${th("חתימה")}${ln}</tr>
       </table>
-      ${c.hand || dueShort ? `<div class="s-ft">${c.hand ? "למסור " + E(c.hand) : "למסור"}${dueShort ? `<br><b class="s-due"${W("color:#1d3557;")}>${dueShort}</b>` : ""}</div>` : ""}
+      ${c.hand || dueShort ? `<div class="s-ft">${c.hand ? "למסור " + E(c.hand) : "למסור"}${dueShort ? `<br><b class="s-due"${W("color:#101c30;")}>${dueShort}</b>` : ""}</div>` : ""}
     </div>`;
-  const slipTd = `<td class="slip"${W("width:50%;border:1pt dashed #9aa0ab;padding:6pt;vertical-align:top;height:" + (per === 2 ? "23.5cm" : "11.6cm") + ";")}>${slip}</td>`;
+  const slipTd = `<td class="slip"${W("width:50%;border:1pt dashed #9aa0ab;padding:6pt;vertical-align:top;height:" + (per === 2 ? "23.5cm" : per === 6 ? "7.6cm" : "11.6cm") + ";")}>${slip}</td>`;
   const rowsB = [];
   for(let r = 0; r < per / 2; r++) rowsB.push(`<tr>${slipTd}${slipTd}</tr>`);
   const pageB = `<div class="page pb">
@@ -15711,7 +15702,7 @@ function snDocHtml(c, opt){
     table{ border-collapse:collapse; }
     .page{ ${word ? "" : "width:210mm; min-height:297mm; padding:14mm 16mm 12mm; position:relative; overflow:hidden; page-break-after:always; break-after:page;"} }
     .page:last-child{ page-break-after:auto; break-after:auto; }
-    ${word ? "" : `.pa{ background:${CREAM}; border:0; } .pa::before{ content:""; position:absolute; inset:7mm; border:1.5px solid ${GOLD}; border-radius:6mm; pointer-events:none; } .pa::after{ content:""; position:absolute; inset:8.6mm; border:0.6px solid ${GOLD}; border-radius:5mm; opacity:.6; pointer-events:none; }`}
+    ${word ? "" : `.pa{ background:#fff; border:0; } .pa::before{ content:""; position:absolute; inset:7mm; border:1.5px solid ${GOLD}; border-radius:6mm; pointer-events:none; } .pa::after{ content:""; position:absolute; inset:8.6mm; border:0.6px solid ${GOLD}; border-radius:5mm; opacity:.6; pointer-events:none; }`}
     .top td{ font-size:12px; color:#5b5f6b; padding:0 2mm 4mm; }
     .top .bsd{ text-align:right; font-weight:700; color:${NAVY}; font-size:13px; }
     .top .pub{ text-align:left; }
@@ -15731,10 +15722,15 @@ function snDocHtml(c, opt){
     .sign{ text-align:left; font-size:${word ? "13pt" : "18px"}; line-height:1.6; margin-top:${word ? "12pt" : "6mm"}; padding-left:${word ? "0" : "6mm"}; }
     .sign b{ font-family:${fontHead}; font-size:${word ? "16pt" : "23px"}; color:${NAVY}; }
     .small{ ${word ? "" : "position:absolute; right:16mm; left:16mm; bottom:14mm;"} text-align:center; font-size:${word ? "11pt" : "14px"}; color:#5b5f6b; border-top:1px solid #e3d6bb; padding-top:${word ? "5pt" : "3mm"}; margin-top:${word ? "16pt" : "0"}; }
+    ${word ? "" : `/* הדפסה: אותה כותרת כמו בשאר המסמכים – רקע לבן, קו נייבי, בלי משטח צבע */
+    .pa::before,.pa::after,.orn{ display:none; } .band-in{ background:none; color:${NAVY}; text-align:right; padding:0 0 4mm; border-radius:0; border-bottom:2px solid ${NAVY}; } .greet{ color:#785711; margin-bottom:1mm; } .title{ color:${NAVY}; font-weight:500; font-size:40px; } .sub{ display:block; background:none; padding:0; margin-top:1.5mm; font-weight:400; color:#4c5a72; } .band{ margin-bottom:8mm; } .body{ text-align:right; }
+    .box-in{ background:${CREAM}; border:1px solid #d9b566; border-radius:3mm; } .box-h,.sign b{ font-weight:500; } .note-in{ background:none; padding:0 4mm; border-radius:0; color:${NAVY}; } .small{ border-top-color:#ccd6df; color:#4c5a72; } .sign{ text-align:right; padding-left:0; }
+    .s-h{ background:none !important; color:${NAVY} !important; text-align:right !important; padding:0 !important; font-weight:500 !important; font-size:19px !important; border-radius:0 !important; }`}
     .pb{ ${word ? "" : "padding:9mm 9mm 8mm; min-height:0;"} }   /* דף הטפסים לא כופה גובה A4 – כך מדפסת עם שוליים לא יוצרת דפים ריקים */
     .cut{ text-align:center; font-size:12px; color:#7a7f8c; margin-bottom:${word ? "6pt" : "3mm"}; }
     .slips td.slip{ width:50%; border:1.2px dashed #9aa0ab; padding:${word ? "6pt" : "4mm"}; vertical-align:top; }
     .slips.per4 td.slip{ height:${word ? "11.6cm" : "124mm"}; }
+    .slips.per6 td.slip{ height:${word ? "7.6cm" : "86mm"}; padding:${word ? "4pt" : "2.6mm 4mm"}; } ${word ? "" : ".per6 .s-h{ font-size:15px; padding:1.4mm; } .per6 .s-sub{ display:none; } .per6 .s-f th{ padding:3.7mm 0 .6mm 3mm; font-size:13.5px; } .per6 .digits td{ width:6mm; height:6.4mm; } .per6 .s-ft{ margin-top:2mm; padding:.8mm; font-size:11.5px; } .per6 .s-ft br{ display:none; } .per6 .s-due{ margin-right:4px; }"}
     .slips tr{ page-break-inside:avoid; break-inside:avoid; }
     .slips.per2 td.slip{ height:${word ? "23.5cm" : "238mm"}; }
     .s-h{ background:${NAVY}; color:#fff; text-align:center; font-family:${fontHead}; font-weight:900; font-size:${word ? "13pt" : "18px"}; padding:${word ? "5pt" : "3mm"}; ${word ? "" : "border-radius:2.5mm;"} }
@@ -16796,24 +16792,17 @@ function ctPrintEmergency(){
   const block = c => row(c.name, c.specialty, c.phone) + ctPeople(c).filter(p => p.phone).map(p => row(`${c.name} — ${p.name || ""}`, p.role || c.specialty, p.phone)).join("");
   const sos = list.filter(c => c.sos), pin = list.filter(c => !c.sos);
   const today = new Date();
-  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>טלפונים לשעת חירום</title><style>
-    @page{size:A4;margin:16mm}
-    body{font-family:Rubik,Arial,sans-serif;color:#201e1d;margin:0}
-    .h{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #201e1d;padding-bottom:10px;margin-bottom:18px}
-    h1{font-size:28px;margin:0}.sub{font-size:13px;color:#4d463c}
-    .nat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
-    .nat div{border:2px solid #8c491a;border-radius:12px;padding:10px;text-align:center;font-size:13px;font-weight:600}
-    .nat b{display:block;font-size:28px;color:#8c491a}
-    h3{font-size:15px;color:#8c491a;border-bottom:2px solid #c67139;padding-bottom:5px;margin:18px 0 6px}
-    table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #ddd;font-size:14px;vertical-align:baseline}
-    td.p{font-size:17px;font-weight:700;direction:ltr;text-align:right;white-space:nowrap}.miss{font-size:12px;color:#8c491a}
-    .f{margin-top:26px;font-size:11px;color:#4d463c;border-top:1px solid #ccc;padding-top:8px}
+  const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>טלפונים לשעת חירום</title><style>${reportBaseCss()}
+    .nat{display:flex;gap:14px;margin:20px 0 10px}.nat div{flex:1;border:2px solid #a8341d;border-radius:12px;padding:8px;text-align:center;font-size:18px}
+    .nat b{display:block;${DOC_SERIF};font-size:58px;line-height:1.05;color:#a8341d}
+    td{padding:${list.length > 12 ? 7 : 12}px 4px;font-size:17px;vertical-align:baseline;color:#4c5a72} td b{${DOC_SERIF};font-size:23px;color:#101c30}
+    td.p{font-size:25px;font-weight:600;direction:ltr;text-align:left;white-space:nowrap;color:#101c30}.miss{font-size:14px;color:#a8341d}
   </style></head><body>
-    <div class="h"><div><h1>טלפונים לשעת חירום</h1><div class="sub">לתלייה בעמדת השומר ובחדר המנהל</div></div><div class="sub">עודכן: ${today.getDate()}.${today.getMonth() + 1}.${today.getFullYear()}<br>${escHtml(schoolYearLabel(currentSchoolYearStart()))}</div></div>
+    <div class="head"><div><h1>טלפונים לשעת חירום</h1><div class="sub">לתלייה בעמדת השומר ובחדר המנהל · עודכן ${today.getDate()}.${today.getMonth() + 1}.${today.getFullYear()}</div></div><div class="logo">${reportLogoSvg("contacts")}</div></div>
     <div class="nat"><div>משטרה<b>100</b></div><div>מד״א<b>101</b></div><div>כבאות והצלה<b>102</b></div></div>
-    ${sos.length ? `<h3>חירום — 24/7</h3><table>${sos.map(block).join("")}</table>` : ""}
-    ${pin.length ? `<h3>חיוג מהיר</h3><table>${pin.map(block).join("")}</table>` : ""}
-    <div class="f">הדף נבנה אוטומטית מאנשי הקשר המסומנים ״חירום״ ו״נעוץ״ בטאב אנשי קשר וספקים.</div>
+    ${sos.length ? `<h2>חירום, 24 שעות</h2><table>${sos.map(block).join("")}</table>` : ""}
+    ${pin.length ? `<h2>חיוג מהיר</h2><table>${pin.map(block).join("")}</table>` : ""}
+    <div class="foot">מאנשי הקשר שסומנו ״חירום״ או ״נעוץ״</div>
   </body></html>`;
   openPrintWindow(html);
 }
@@ -17150,33 +17139,20 @@ function printVendorReport(){
   if(orderCount === 0){ alert(`אין רשומות (הזמנות מזון או רכש כללי) עבור הספק "${vendor}".`); return; }
 
   const foodRows = foodOrdersForVendor.map(o => {
-    const detail = o.lines.map(l=>`${l.item} (${l.qty})`).join(", ");
-    return `<tr><td style="padding:10px 14px;border-bottom:1px solid #eee">${o.date}</td><td style="padding:10px 14px;border-bottom:1px solid #eee">${detail}</td><td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:600">${fmtMoney(o.total)}</td></tr>`;
+    const detail = o.lines.map(l=>`${escHtml(l.item)} (${escHtml(l.qty)})`).join(", ");
+    return `<tr><td>${o.date}</td><td>${detail}</td><td class="n">${fmtMoney(o.total)}</td></tr>`;
   }).join("");
   const procRows = procForVendor.map(r => {
     const total = (parseFloat(r.qty)||0)*(parseFloat(r.price)||0);
-    return `<tr><td style="padding:10px 14px;border-bottom:1px solid #eee">${r.month||"—"}</td><td style="padding:10px 14px;border-bottom:1px solid #eee">${r.item||"—"} (כמות ${r.qty||0})</td><td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:600">${fmtMoney(total)}</td></tr>`;
+    return `<tr><td>${r.month||"—"}</td><td>${escHtml(r.item||"—")} (כמות ${r.qty||0})</td><td class="n">${fmtMoney(total)}</td></tr>`;
   }).join("");
 
   const html = `
     <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
-    <title>דוח ספק — ${vendor}</title>
-    <style>
-      body{ font-family:"Segoe UI",Arial,sans-serif; padding:34px; color:#211F1B; }
-      h1{ color:#0D1922; margin:0 0 4px 0; font-size:22px; }
-      h2{ color:#152631; font-size:15px; margin:26px 0 6px 0; }
-      .meta{ color:#6E6558; margin-bottom:6px; font-size:13px; }
-      table{ width:100%; border-collapse:collapse; margin-top:8px; }
-      th{ text-align:right; padding:12px 14px; background:#152631; color:#fff; font-size:13px; font-weight:600; }
-      tr:nth-child(even) td{ background:#FAF7F1; }
-      .summary{ margin-top:24px; background:#F6DFA8; border-radius:8px; padding:16px 20px; }
-      .summary div{ margin-bottom:6px; font-size:14px; }
-      .summary .grand{ font-size:18px; font-weight:800; color:#0D1922; }
-      .empty{ color:#6E6558; padding:14px; font-size:13px; }
-    </style></head><body>
-    <h1>דוח ספק: ${vendor}</h1>
-    ${contact ? `<div class="meta">טלפון: ${contact.phone||"—"} · אימייל: ${contact.email||"—"}</div>` : ""}
-    <div class="meta">תאריך הפקה: ${new Date().toLocaleDateString("he-IL")}</div>
+    <title>דוח ספק — ${escHtml(vendor)}</title>
+    <style>${reportBaseCss()}</style></head><body>
+    <div class="head"><div><h1>${escHtml(vendor)}</h1><div class="sub">דוח ספק · ${contact ? `טלפון ${escHtml(contact.phone||"—")} · ` : ""}הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg("contacts")}</div></div>
+    <div class="stats"><div class="stat"><div class="l">סה״כ</div><div class="v">${fmtMoney(grandTotal)}</div></div><div class="stat"><div class="l">רשומות</div><div class="v">${orderCount}</div></div><div class="stat"><div class="l">ממוצע לרשומה</div><div class="v">${fmtMoney(avg)}</div></div></div>
 
     <h2>הזמנות מזון</h2>
     ${foodRows ? `<table><thead><tr><th>תאריך</th><th>פירוט</th><th>סה"כ</th></tr></thead><tbody>${foodRows}</tbody></table>` : `<div class="empty">אין הזמנות מזון מספק זה.</div>`}
@@ -17184,51 +17160,31 @@ function printVendorReport(){
     <h2>רכש כללי</h2>
     ${procRows ? `<table><thead><tr><th>חודש</th><th>פריט</th><th>סה"כ</th></tr></thead><tbody>${procRows}</tbody></table>` : `<div class="empty">אין רשומות רכש כללי מספק זה.</div>`}
 
-    <div class="summary">
-      <div>מספר רשומות סה"כ: ${orderCount}</div>
-      <div>ממוצע לרשומה: ${fmtMoney(avg)}</div>
-      <div class="grand">סה"כ הוצא אצל הספק: ${fmtMoney(grandTotal)}</div>
-    </div>
     </body></html>`;
-  const w = window.open("", "_blank");
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => w.print(), 400);
+  openPrintWindow(html);
 }
 function printOrderView(id){
   const order = data.foodOrders.find(o => o.id === id);
   if(!order) return;
   const rowsHtml = order.lines.map(l => `
     <tr>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:600">${l.item}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${l.qty}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${fmtMoney(l.price)}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${fmtMoney((parseFloat(l.qty)||0)*(parseFloat(l.price)||0))}</td>
+      <td class="n">${escHtml(l.item)}</td>
+      <td>${l.qty}</td>
+      <td>${fmtMoney(l.price)}</td>
+      <td>${fmtMoney((parseFloat(l.qty)||0)*(parseFloat(l.price)||0))}</td>
     </tr>`).join("");
   const html = `
     <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
-    <title>הזמנה — ${order.vendor}</title>
-    <style>
-      body{ font-family:"Segoe UI",Arial,sans-serif; padding:34px; color:#211F1B; }
-      h1{ color:#0D1922; margin:0 0 4px 0; font-size:22px; }
-      .meta{ color:#6E6558; margin-bottom:22px; font-size:13px; }
-      table{ width:100%; border-collapse:collapse; margin-top:8px; }
-      th{ text-align:right; padding:12px 14px; background:#152631; color:#fff; font-size:13px; font-weight:600; }
-      tr:nth-child(even) td{ background:#FAF7F1; }
-      .grand{ text-align:left; font-weight:800; font-size:16px; margin-top:16px; }
-    </style></head><body>
-    <h1>הזמנה לספק: ${order.vendor}</h1>
-    <div class="meta">תאריך הזמנה: ${order.date}</div>
+    <title>הזמנה — ${escHtml(order.vendor)}</title>
+    <style>${reportBaseCss()}</style></head><body>
+    <div class="head"><div><h1>הזמנה ל${escHtml(order.vendor)}</h1><div class="sub">${escHtml(order.date)}</div></div><div class="logo">${reportLogoSvg("procurement")}</div></div>
     <table>
       <thead><tr><th>פריט</th><th>כמות</th><th>מחיר ליחידה</th><th>סה"כ</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
-    <div class="grand">סה"כ להזמנה: ${fmtMoney(order.total)}</div>
+    <div class="cr"><b>סה״כ להזמנה: ${fmtMoney(order.total)}</b></div>
     </body></html>`;
-  const w = window.open("", "_blank");
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => w.print(), 400);
+  openPrintWindow(html);
 }
 function removeFoodOrder(id){
   openConfirmModal("למחוק? לא ניתן לשחזר את הפעולה.", () => {
@@ -18753,34 +18709,23 @@ function printFilesSummary(){
   if(list.length===0){ alert("אין מסמכים להצגה" + (topic?` בנושא "${topic}"`:"") + "."); return; }
   const rowsHtml = list.map(f => `
     <tr>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:600">${f.name}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${f.category||"—"}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${f.source}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${f.amount!==null && f.amount!==undefined ? fmtMoney(f.amount) : "—"}</td>
-      <td style="padding:10px 14px;border-bottom:1px solid #eee">${f.uploadedAt||"—"}</td>
+      <td class="n">${escHtml(f.name)}</td>
+      <td>${escHtml(f.category||"—")}</td>
+      <td>${escHtml(f.source)}</td>
+      <td>${f.amount!==null && f.amount!==undefined ? fmtMoney(f.amount) : "—"}</td>
+      <td>${f.uploadedAt||"—"}</td>
     </tr>`).join("");
   const html = `
     <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
-    <title>סיכום חשבוניות וקבלות${topic?" — "+topic:""}</title>
-    <style>
-      body{ font-family:"Segoe UI",Arial,sans-serif; padding:34px; color:#211F1B; }
-      h1{ color:#0D1922; margin:0 0 4px 0; font-size:22px; }
-      .meta{ color:#6E6558; margin-bottom:22px; font-size:13px; }
-      table{ width:100%; border-collapse:collapse; margin-top:8px; }
-      th{ text-align:right; padding:12px 14px; background:#152631; color:#fff; font-size:13px; font-weight:600; }
-      tr:nth-child(even) td{ background:#FAF7F1; }
-    </style></head><body>
-    <h1>סיכום חשבוניות וקבלות${topic?" — "+topic:" (כל הנושאים)"}</h1>
-    <div class="meta">תאריך הפקה: ${new Date().toLocaleDateString("he-IL")} · סה"כ מסמכים: ${list.length}</div>
+    <title>סיכום חשבוניות וקבלות${topic?" — "+escHtml(topic):""}</title>
+    <style>${reportBaseCss()}</style></head><body>
+    <div class="head"><div><h1>חשבוניות וקבלות</h1><div class="sub">${topic ? escHtml(topic) : "כל הנושאים"} · ${list.length} מסמכים · הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg("files")}</div></div>
     <table>
       <thead><tr><th>שם הקובץ</th><th>נושא</th><th>מקור</th><th>סכום</th><th>תאריך העלאה</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
     </body></html>`;
-  const w = window.open("", "_blank");
-  w.document.write(html);
-  w.document.close();
-  setTimeout(() => w.print(), 400);
+  openPrintWindow(html);
 }
 /* =====================================================================
    תיק עבודה — משימה ↔ תשלום ספק ↔ חשבונית/קבלה ↔ דוח למנהל חשבונות
@@ -19412,38 +19357,33 @@ function printJobsTable(list){
   const paid = list.filter(j => j.paid).reduce((s, j) => s + j.amount, 0);
   const filt = [jobsUi.topic && `נושא: ${jobsUi.topic}`, jobsUi.q && `חיפוש: ${jobsUi.q}`].filter(Boolean).join(" · ");
   openPrintWindow(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>${escHtml(jobsTitle())}</title><style>${reportBaseCss()}</style></head><body>
-    <div class="head"><div><h1>${escHtml(jobsTitle())}</h1><div class="sub">תיק ניהול בניין · הופק ב-${new Date().toLocaleDateString("he-IL")}${filt ? " · " + escHtml(filt) : ""}</div></div><div class="logo">${reportLogoSvg()}</div></div>
+    <div class="head"><div><h1>${escHtml(jobsTitle())}</h1><div class="sub">הופק ב-${new Date().toLocaleDateString("he-IL")}${filt ? " · " + escHtml(filt) : ""}</div></div><div class="logo">${reportLogoSvg("files")}</div></div>
     <div class="stats"><div class="stat"><div class="l">עבודות</div><div class="v">${list.length}</div></div><div class="stat good"><div class="l">שולם</div><div class="v">${fmtMoney(paid)}</div></div><div class="stat warn"><div class="l">סה"כ</div><div class="v">${fmtMoney(total)}</div></div></div>
     <table><thead><tr><th>נושא</th><th>עבודה</th><th>איש מקצוע / ספק</th><th>סכום</th><th>סטטוס</th><th>חשבונית</th><th>קבלה</th></tr></thead><tbody>${rows}</tbody></table>
   </body></html>`);
 }
 function jobsPdfHtml(list, attNums){
-  const C = { ink:"#201e1d", soft:"#645c50", line:"#e6dccb", brand:"#c67139", ok:"#5f7a3e" };
+  const C = { ink:"#101c30", soft:"#4c5a72", line:"#dde4ea", brand:"#785711", ok:"#155e4a" };
   const e = escHtml;
   const total = list.reduce((s, j) => s + j.amount, 0);
   const paid = list.filter(j => j.paid).reduce((s, j) => s + j.amount, 0);
   const wait = list.filter(j => j.waitingPay).reduce((s, j) => s + j.amount, 0);
-  const box = (v, l, c) => `<div style="flex:1;border:1px solid ${C.line};border-radius:12px;padding:10px;text-align:center"><div style="font-size:20px;font-weight:700;color:${c}">${v}</div><div style="font-size:12px;color:${C.soft}">${l}</div></div>`;
-  const th = t => `<th style="padding:7px;text-align:right;font-weight:700">${t}</th>`;
+  const th = t => `<th style="padding:7px 6px 5px;text-align:right;font-weight:600;border-bottom:1.5px solid ${C.ink};background:none;color:${C.ink}">${t}</th>`;
   const td = (t, x) => `<td style="padding:6px 7px;vertical-align:top;${x || ""}">${t}</td>`;
-  return `<div style="width:728px;padding:22px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${C.ink};direction:rtl;background:#fff">
-    <div style="border-bottom:3px solid ${C.brand};padding-bottom:12px;margin-bottom:16px">
-      <div style="font-size:13px;color:${C.brand};font-weight:700">חשבוניות וקבלות</div>
-      <div style="font-size:26px;font-weight:700;margin-top:4px">${e(jobsTitle())}</div>
-      <div style="color:${C.soft};font-size:13px;margin-top:4px">הופק ב-${new Date().toLocaleDateString("he-IL")} · ${list.length} עבודות${jobsUi.q ? " · חיפוש: " + e(jobsUi.q) : ""}</div>
-    </div>
-    <div style="display:flex;gap:10px;margin-bottom:16px">${box(fmtMoney(total), "סה״כ", C.ink)}${box(fmtMoney(paid), "שולם", C.ok)}${box(fmtMoney(wait), "ממתין לתשלום", C.brand)}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:11.5px">
-      <thead><tr style="background:#f6efe4">${th("#")}${th("עבודה")}${th("ספק / איש מקצוע")}${th("סכום")}${th("סטטוס")}${th("נספחים")}</tr></thead>
+  return `<div style="width:728px;padding:22px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${C.ink};direction:rtl;letter-spacing:.01px;background:#fff">
+    ${docHeadInline(e(jobsTitle()), `הופק ב-${new Date().toLocaleDateString("he-IL")}${jobsUi.q ? " · חיפוש: " + e(jobsUi.q) : ""}`, "files")}
+    ${docNumsInline([["עבודות", list.length], ["סה״כ", fmtMoney(total)], ["שולם", fmtMoney(paid)], ["ממתין לתשלום", fmtMoney(wait)]])}
+    <table class="doc-t" style="width:100%;border-collapse:collapse;font-size:12.5px">
+      <thead><tr>${th("#")}${th("עבודה")}${th("ספק / איש מקצוע")}${th("סכום")}${th("סטטוס")}${th("נספחים")}</tr></thead>
       <tbody>${list.map((j, i) => {
         const nums = attNums[i] || [];
         return `<tr style="border-bottom:1px solid ${C.line};page-break-inside:avoid">
           ${td(i + 1, "color:" + C.soft)}
-          ${td(`<b>${e(j.title)}</b><div style="color:${C.soft};font-size:10.5px">${e([j.topic, j.code ? "משימה " + j.code : "", j.date ? fmtDateHe(j.date) : ""].filter(Boolean).join(" · "))}</div>`)}
+          ${td(`<b>${e(j.title)}</b><div style="color:${C.soft};font-size:12px">${e([j.topic, j.code ? "משימה " + j.code : "", j.date ? fmtDateHe(j.date) : ""].filter(Boolean).join(" · "))}</div>`)}
           ${td(e(j.pro || "—"))}
           ${td(j.amount > 0 ? fmtMoney(j.amount) : (j.noCharge ? "ללא תשלום" : "—"), "white-space:nowrap;font-weight:700")}
           ${td(e(jobStatus(j).text))}
-          ${td(nums.length ? nums.map(n => `<span style="display:inline-block;background:#f6efe4;border-radius:6px;padding:1px 6px;margin:1px;font-weight:700">${n.n} ${n.rec ? "קבלה" : "חשבונית"}</span>`).join(" ") : "—")}
+          ${td(nums.length ? nums.map(n => `<span style="display:inline-block;white-space:nowrap">${n.rec ? "קבלה" : "חשבונית"} #${n.n}</span>`).join(" ") : "—")}
         </tr>`;
       }).join("")}</tbody>
     </table>
@@ -19468,7 +19408,7 @@ async function jobsBuildPdf(list, opts, onStep){
     margin: [8, 8, 8, 8], image: { type: "jpeg", quality: 0.95 },
     html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS:true, scrollX:0, scrollY:0 },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"] }
-  }).from(jobsPdfHtml(list, attNums), "string").outputPdf("arraybuffer");
+  }).from(docPdfPar(jobsPdfHtml(list, attNums)), "string").outputPdf("arraybuffer");
   const out = await PDFDocument.create();
   const main = await PDFDocument.load(mainBuf);
   (await out.copyPages(main, main.getPageIndices())).forEach(pg => out.addPage(pg));
@@ -19902,7 +19842,7 @@ function printProReport(){
   const total = jobs.reduce((s, j) => s + j.amount, 0);
   const rows = jobs.map(j => `<tr><td>${j.date ? fmtDateHe(j.date) : "—"}</td><td class="desc">${escHtml(j.title)}</td><td>${escHtml(j.topic)}</td><td style="font-weight:700;white-space:nowrap">${j.amount > 0 ? fmtMoney(j.amount) : "—"}</td><td>${escHtml(jobStatus(j).text)}</td></tr>`).join("");
   openPrintWindow(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>עבודות — ${escHtml(name)}</title><style>${reportBaseCss()}</style></head><body>
-    <div class="head"><div><h1>עבודות: ${escHtml(name)}</h1><div class="sub">${yearVal ? schoolYearLabel(Number(yearVal)) : "כל השנים"} · הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg()}</div></div>
+    <div class="head"><div><h1>${escHtml(name)}</h1><div class="sub">עבודות ותשלומים · ${yearVal ? schoolYearLabel(Number(yearVal)) : "כל השנים"} · הופק ב-${new Date().toLocaleDateString("he-IL")}</div></div><div class="logo">${reportLogoSvg("contacts")}</div></div>
     <div class="stats"><div class="stat"><div class="l">עבודות</div><div class="v">${jobs.length}</div></div><div class="stat good"><div class="l">שולם</div><div class="v">${fmtMoney(paidSum)}</div></div><div class="stat warn"><div class="l">סה"כ</div><div class="v">${fmtMoney(total)}</div></div></div>
     ${jobs.length ? `<table><thead><tr><th>תאריך</th><th>עבודה</th><th>נושא</th><th>סכום</th><th>סטטוס</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty">אין עבודות.</div>`}
   </body></html>`);
@@ -26976,7 +26916,7 @@ function drawExport(){
         <button aria-pressed="${EXP.layout==='compact'}" onclick="with(SP){EXP.layout='compact';drawExport()}">מינימום עמודים</button>
         <button aria-pressed="${EXP.layout==='page'}" onclick="with(SP){EXP.layout='page';drawExport()}">עמוד לכל שבוע</button>
       </div>
-      <span class="muted">${EXP.layout==='compact' ? 'טבלה צפופה לכל שבוע (ארוחות × ימים), והאותיות מוקטנות מעט לפי הצורך כדי שהשבועות ייכנסו בכמה שפחות עמודים – סבב של 4 שבועות בעמוד אחד.' : 'כל שבוע בעמוד משלו, באותיות גדולות – נוח לתלות במטבח.'} באקסל כל השבועות שנבחרו בגיליון אחד.</span>
+      <span class="muted">${EXP.layout==='compact' ? 'כל השבועות יחד, המנה העיקרית גדולה והתוספות מתחתיה. האותיות מותאמות לבד כדי למלא את הדף – סבב של 4 שבועות בעמוד אחד.' : 'כל שבוע בעמוד משלו, באותיות גדולות – נוח לתלות במטבח.'} באקסל כל השבועות שנבחרו בגיליון אחד.</span>
     </div>
     <label class="check"><input type="checkbox" ${EXP.diners?'checked':''} onchange="with(SP){EXP.diners=this.checked}"> מספר סועדים בכל ארוחה</label>
     <label class="check"><input type="checkbox" ${EXP.favs?'checked':''} onchange="with(SP){EXP.favs=this.checked}"> סימון מנות מועדפות</label>
@@ -27040,112 +26980,109 @@ async function exportMenuXLSX(){
 /* מסמך ה-PDF. "עמוד לכל שבוע": ימים כעמודות באותיות גדולות. "מינימום עמודים": טבלת ארוחות × ימים צפופה, וכמה שבועות בעמוד */
 /* טווח תאריכים בתוך טקסט עברי: נשאר משמאל לימין (אחרת 29.11–5.12 מתהפך) */
 const ltrDates = str => esc(str).replace(/(\d[\d.]*–\d[\d.]*)/g, '<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
-const MENU_C = {ink:'#201e1d', soft:'#645c50', brand:'#c67139', line:'#e6dccb', tintA:'#fff2eb', tintB:'#f6f1e7', fav:'#a8431b'};
+const MENU_C = {ink:'#101c30', soft:'#4c5a72', brand:'#785711', line:'#d5dde5', gold:'#b98f3c', cream:'#fbf5e6', morn:'#fdf6e3', noon:'#ffffff', eve:'#eef3f8', fav:'#a8341d'};
 const MENU_PAGE_W = 1060, MENU_PAGE_H = Math.floor(198 * 1060 / 285);   // A4 לרוחב פחות שוליים, בפיקסלים של הדף
-const menuPage = (inner, last) => `<div style="width:${MENU_PAGE_W}px;padding:18px 20px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${MENU_C.ink};direction:rtl;letter-spacing:.01px;background:#fff">${inner}</div>${last?'':'<div class="html2pdf__page-break"></div>'}`;
-/* בלי <table>: הטבלאות באפליקציה מעוצבות ככרטיסים (CSS כללי), ולכן ה-PDF בנוי מ-grid עם עיצוב משלו */
-/* s = קנה מידה (1 = רגיל). ב"מינימום עמודים" מקטינים אותיות ומרווחים עד שכל השבועות נכנסים בכמה שפחות עמודים.
-   דצמבר 2026: שורות רק לארוחות החול; שבת קודש תא אחד לאורך כל השורות, וסעודת ליל שבת בשורת הערב של שישי – בלי שורות ריקות */
-function menuWeekCompact(w, s){
-  s = s || 1; const C = MENU_C; const px = v => (v*s).toFixed(2)+'px';
+const menuPage = (inner, last) => `<div style="width:${MENU_PAGE_W}px;padding:14px 20px;box-sizing:border-box;font-family:Rubik,'Segoe UI',Arial,sans-serif;color:${MENU_C.ink};direction:rtl;letter-spacing:.01px;line-height:1.35;background:#fff">${inner}</div>${last?'':'<div class="html2pdf__page-break"></div>'}`;
+/* דצמבר 2026 – עיצוב חדש: שמות הימים פעם אחת בראש הדף, המנה העיקרית גדולה והתוספות קטנות מתחתיה,
+   צבע לכל ארוחה, ויום שאין בו ארוחות באף אחד מהשבועות שנבחרו לא תופס מקום.
+   בלי <table>: הטבלאות באפליקציה מעוצבות ככרטיסים (CSS כללי), ולכן ה-PDF בנוי מ-grid עם עיצוב משלו.
+   s = קנה מידה. x = תוספת גובה לכל שורה, כדי שהתפריט ימלא את הדף. */
+const MENU_F = "font-family:'Frank Ruhl Libre',Rubik,serif;font-weight:500";
+const MENU_ICO = {
+  'בוקר':'<path d="M3 17h18M6 17a6 6 0 0112 0M12 4v3M4.500 8.500l2 2M19.500 8.500l-2 2"/>', 'צהריים':'<circle cx="12" cy="12" r="4.500"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/>', 'ערב':'<path d="M19.500 14.500A8 8 0 119.500 4.500a6.500 6.500 0 0010 10z"/>' };
+Object.keys(MENU_ICO).forEach(k => MENU_ICO[k] = MENU_ICO[k].replace(/(\.\d)00/g, '$1'));
+const MENU_ART = '<svg width="250" height="64" viewBox="0 0 250 64" fill="none" stroke="#b98f3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 60h242"/><path d="M20 30h46v22a8 8 0 01-8 8H28a8 8 0 01-8-8z" fill="#f6efe0"/><path d="M14 36h6M66 36h6M17 30h52M43 30v-5M34 17c-4-4 3-6 0-11M52 17c-4-4 3-6 0-11"/><path d="M92 54a25 25 0 0150 0z" fill="#f3cf7a"/><path d="M86 54h62M117 29v-5M101 47a16 16 0 0110-10"/><path d="M164 60V34c-7-12 25-12 34 0 9-12 41-12 34 0v26z" fill="#f6efe0"/><path d="M180 38l6 8M196 38l6 8M212 38l6 8"/></svg>';
+const menuMeals = d => d.meals.filter(m => m.groups.length);
+/* אילו ימים להציג: ראשון עד חמישי תמיד, שישי ושבת רק אם יש בהם ארוחה באחד השבועות */
+const menuDays = ws => [0,1,2,3,4,5,6].filter(i => i<5 || ws.some(w => menuMeals(w.days[i]).length));
+function menuCols(ws){
+  const part = i => i===6 ? '1.45fr' : i===5 && !ws.some(w=>menuMeals(w.days[5]).some(m=>m.meal!=='בוקר')) ? '.86fr' : '1fr';
+  return menuDays(ws).map(i => `minmax(0,${part(i)})`).join(' ');
+}
+const menuSideW = s => Math.round(62*s) + 'px ' + Math.round(58*s) + 'px';
+function menuDishHTML(m, s, big){
+  const C = MENU_C, px = v => (v*s).toFixed(2)+'px', h = g => EXP.favs&&g.d.fav?`<span style="color:${C.fav}">♥</span> `:'';
+  const sides = L => L.length ? `<div style="font-size:${px(12)};line-height:1.32;color:${C.soft}">${L.join(', ')}</div>` : '';
+  if(!m.groups.length) return '';
+  if(!big) return `<div style="font-size:${px(12.2)};line-height:1.32">${m.groups.map(g => h(g)+[g.d,...g.sides].map(x=>esc(x.name)).join(', ')).join(', ')}</div>`;
+  const [a, ...rest] = m.groups;
+  return `<div style="font-size:${px(15)};line-height:1.2;font-weight:600;margin-bottom:${px(1)}">${h(a)}${esc(a.d.name)}</div>` + sides([...a.sides.map(x=>esc(x.name)), ...rest.map(g => h(g)+[g.d,...g.sides].map(x=>esc(x.name)).join(', '))]);
+}
+function menuHeadRow(ws, s){
+  const C = MENU_C, px = v => (v*s).toFixed(2)+'px', one = ws.length===1;
+  return `<div style="display:grid;grid-template-columns:${menuSideW(s)} ${menuCols(ws)};background:${C.ink};border-radius:${px(7)};margin-bottom:${px(5)};color:#f5e6c4;${MENU_F};font-size:${px(17)};line-height:1.2">
+    <div style="grid-column:1 / span 2"></div>${menuDays(ws).map(i=>`<div style="padding:${px(5)} ${px(9)} ${px(6)}">${i===6?'שבת קודש':DAYS[i]}${one&&ws[0].days[i].date?` <span style="font-family:Rubik;font-weight:400;font-size:${px(12)}">${dm(ws[0].days[i].date)}</span>`:''}</div>`).join('')}</div>`;
+}
+function menuWeekCompact(w, s, ws, x){
+  s = s || 1; ws = ws || [w]; x = x || 0; const C = MENU_C, px = v => (v*s).toFixed(2)+'px', days = menuDays(ws);
   const wk = w.days.filter(d=>d.day!==6);
-  let rows = MEALS_WEEK.filter(n => wk.some(d=>d.meals.some(m=>m.meal===n)));
-  const extra = wk.some(d=>d.meals.some(m=>!rows.includes(m.meal)));
-  if(!rows.length && (extra || w.days[6].meals.length)) rows = [''];
-  const R = rows.length;
-  const dishes = m => m.groups.map(g=>`<div>${EXP.favs&&g.d.fav?`<span style="color:${C.fav}">♥</span> `:''}${esc(g.d.name)}${g.sides.length?`<span style="color:${C.soft}"> · ${g.sides.map(x=>esc(x.name)).join(', ')}</span>`:''}</div>`).join('');
-  const labeled = m => `<div style="margin-top:${px(2)}"><div style="font-weight:700;color:${C.brand};font-size:${px(10.5)}">${esc(m.meal)}${EXP.diners?`<span style="font-weight:400;color:${C.soft}"> · ${m.diners}</span>`:''}</div>${dishes(m)}</div>`;
-  /* מספר הסועדים בכותרת השורה כשהוא זהה בכל הימים, אחרת בתוך התא */
-  const rowDiners = rows.map(n => { const v = [...new Set(wk.flatMap(d=>d.meals.filter(m=>m.meal===n).map(m=>m.diners)))]; return v.length===1 ? v[0] : null; });
-  const cell = (d, i) => {
-    const n = rows[i]; const ms = d.meals.filter(m=>m.meal===n);
-    const others = i===R-1 ? d.meals.filter(m=>!rows.includes(m.meal)) : [];
-    return ms.map(m => dishes(m) + (EXP.diners && rowDiners[i]==null ? `<div style="color:${C.soft};font-size:${px(10)}">${m.diners} סועדים</div>` : '')).join('') + others.map(labeled).join('');
-  };
-  const pad = `${px(3)} ${px(4)}`;
+  let rows = MEALS_WEEK.filter(n => wk.some(d=>menuMeals(d).some(m=>m.meal===n)));
+  const sat = days.includes(6) ? menuMeals(w.days[6]) : [];
+  if(!rows.length && (sat.length || wk.some(d=>menuMeals(d).length))) rows = [''];
+  const R = rows.length, bgOf = n => n==='בוקר' ? C.morn : n==='ערב' ? C.eve : C.noon;
+  /* מספר הסועדים: המספר הנפוץ בשבוע פעם אחת ליד שם השבוע, ובתוך התא רק כשהוא שונה. בשבת – פעם אחת בראש העמודה */
+  const common = L => { const c = {}; L.forEach(v => c[v] = (c[v]||0)+1); const k = Object.keys(c).sort((a,b)=>c[b]-c[a])[0]; return k===undefined ? null : +k; };
+  const weekD = common(wk.flatMap(d=>menuMeals(d).map(m=>m.diners))), satD = common(sat.map(m=>m.diners));
+  const note = t => `<div style="font-size:${px(11)};color:${C.soft};line-height:1.25">${t}</div>`;
+  const only = (m, base) => EXP.diners && m.diners!==base ? note(m.diners+' סועדים') : '';
+  const labeled = base => m => `<div style="margin-bottom:${px(4)}"><div style="${MENU_F};font-size:${px(13)};line-height:1.15;color:${C.brand}">${esc(m.meal)}</div>${menuDishHTML(m, s, true)}${only(m, base)}</div>`;
+  const cell = (d, i) => menuMeals(d).filter(m=>m.meal===rows[i]).map(m => menuDishHTML(m, s, rows[i]!=='בוקר') + only(m, weekD)).join('')
+    + (i===R-1 ? menuMeals(d).filter(m=>!rows.includes(m.meal)).map(labeled(weekD)).join('') : '');
   const at = (col, row, span) => `grid-column:${col};grid-row:${row}${span>1?' / span '+span:''};`;
-  const hd = (col, bg, html) => `<div style="${at(col,1)}background:${bg};color:#fbf7f0;padding:${px(3)};font-weight:600;text-align:center;border-radius:4px">${html}</div>`;
-  const sat = w.days[6];
-  return `<div style="margin-bottom:${px(10)}">
-    <div style="margin-bottom:${px(3)}"><b style="font-size:${px(14)};color:${C.brand}">${ltrDates(expWeekLbl(w))}</b></div>
-    <div style="display:grid;grid-template-columns:${px(70)} repeat(7,minmax(0,1fr));gap:${px(2)};font-size:${px(11.5)};line-height:1.3">
-      ${hd(1,'#2b2723','ארוחה')}${w.days.map(d=>hd(d.day+2, d.day===6?C.brand:'#2b2723', `${d.day===6?'שבת קודש':DAYS[d.day]}${d.date?`<span style="font-weight:400;opacity:.85"> ${dm(d.date)}</span>`:''}`)).join('')}
-      ${R ? rows.map((n,i)=>{ const bg = i%2?'#fbf8f3':C.tintB;
-          return `<div style="${at(1,i+2)}padding:${pad};font-weight:700;color:${C.brand};background:${bg};border-radius:4px">${esc(n)}${EXP.diners&&rowDiners[i]!=null?`<div style="font-weight:400;color:${C.soft};font-size:${px(10)}">${rowDiners[i]} סועדים</div>`:''}</div>`
-            + wk.map(d=>`<div style="${at(d.day+2,i+2)}padding:${pad};background:${bg};border-radius:4px;overflow-wrap:anywhere">${cell(d,i)}</div>`).join(''); }).join('')
-          + `<div style="${at(8,2,R)}padding:${pad};background:${C.tintA};border-radius:4px;overflow-wrap:anywhere">${sat.meals.map(labeled).join('')}</div>`
-        : `<div style="grid-column:1 / -1;padding:${px(6)};color:${C.soft}">אין ארוחות בשבוע הזה</div>`}
-    </div></div>`;
+  const name = w.w===SPECIAL_W ? 'מיוחד' : w.w ? WEEK_LET[w.w] : '—';
+  const line = i => i<R-1 ? `border-bottom:1px solid ${C.line};` : '';
+  return `<div style="margin-bottom:${px(6)};border:1.5px solid ${C.ink};border-radius:${px(9)};overflow:hidden">
+    ${R ? `<div style="display:grid;grid-template-columns:${menuSideW(s)} ${menuCols(ws)};grid-auto-rows:auto">
+      <div style="${at(1,1,R)}background:${C.cream};border-left:1px solid ${C.line};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${px(3)};text-align:center;padding:${px(4)} 0">
+        ${multiWeek() ? `<div style="font-size:${px(11.5)};color:${C.brand}">שבוע</div><div style="width:${px(38)};height:${px(44)};box-sizing:border-box;border:1.5px solid ${C.gold};border-radius:${px(19)} ${px(19)} ${px(4)} ${px(4)};background:#fff;display:flex;align-items:center;justify-content:center;${MENU_F};font-size:${px(name.length>2?12:22)};line-height:1">${name}</div>` : ''}
+        ${w.start ? `<div style="font-size:${px(10.5)};line-height:1.25">${dm(w.start)}<br>עד ${dm(w.end)}</div>` : ''}${EXP.diners&&weekD!=null?`<div style="font-size:${px(10.5)};color:${C.soft};line-height:1.2">${weekD}<br>סועדים</div>`:''}</div>
+      ${rows.map((n,i)=>`<div style="${at(2,i+1)}background:${bgOf(n)};${line(i)}padding:${px(5)} ${px(6)} ${px(4)};min-height:${Math.round(x)}px;color:${C.brand}">${MENU_ICO[n]?`<svg width="${px(16)}" height="${px(16)}" viewBox="0 0 24 24" fill="none" stroke="${C.gold}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">${MENU_ICO[n]}</svg>`:''}<div style="${MENU_F};font-size:${px(14)};line-height:1.2">${esc(n)}</div></div>`
+        + days.filter(k=>k!==6).map((k,c)=>`<div style="${at(c+3,i+1)}background:${bgOf(n)};${line(i)}border-right:1px solid ${C.line};padding:${px(5)} ${px(9)} ${px(5)};overflow-wrap:anywhere">${cell(w.days[k],i)}</div>`).join('')).join('')}
+      ${days.includes(6) ? `<div style="${at(days.length+2,1,R)}background:${C.cream};border-right:1.5px solid ${C.gold};padding:${px(6)} ${px(9)};overflow-wrap:anywhere">${EXP.diners&&satD!=null&&satD!==weekD?note(satD+' סועדים'):''}${sat.map(labeled(satD)).join('')}</div>` : ''}
+    </div>` : `<div style="padding:${px(10)};color:${C.soft};font-size:${px(13)}">${ltrDates(expWeekLbl(w))}: אין ארוחות בשבוע הזה</div>`}
+  </div>`;
 }
-function menuWeekFull(w){
-  const C = MENU_C;
-  return `
-    <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid ${C.brand};padding-bottom:8px;margin-bottom:12px">
-      <div style="font-family:'Suez One',Rubik,serif;font-size:26px">תפריט שבועי</div>
-      <div style="font-size:15px;color:${C.soft}">${ltrDates(expWeekLbl(w))}</div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
-      ${w.days.map(d=>`<div style="display:flex;flex-direction:column">
-        <div style="background:${d.day===6?C.brand:'#2b2723'};color:#fbf7f0;border-radius:8px 8px 0 0;padding:8px 4px;font-weight:600;font-size:15px;text-align:center">${d.day===6?'שבת קודש':DAYS[d.day]}${d.date?`<div style="font-weight:400;font-size:12px;opacity:.85">${dm(d.date)}</div>`:''}</div>
-        <div style="flex:1;background:${d.day===6?C.tintA:C.tintB};border-radius:0 0 8px 8px;padding:8px 8px 10px">
-        ${d.meals.length ? d.meals.map(m=>`<div style="margin-bottom:10px">
-          <div style="font-weight:700;font-size:13.5px;color:${C.brand};border-bottom:1px solid ${C.line};padding-bottom:2px;margin-bottom:4px">${esc(m.meal)}${EXP.diners?` <span style="font-weight:400;color:${C.soft};font-size:11.5px">· ${m.diners} סועדים</span>`:''}</div>
-          ${m.groups.map(g=>`<div style="font-size:13.5px;line-height:1.55">${EXP.favs&&g.d.fav?`<span style="color:${C.fav}">♥</span> `:''}${esc(g.d.name)}${g.sides.length?`<div style="font-size:12px;color:${C.soft};padding-right:10px">${g.sides.map(x=>'+ '+esc(x.name)).join('<br>')}</div>`:''}</div>`).join('') || `<div style="font-size:12px;color:${C.soft}">—</div>`}
-        </div>`).join('') : `<div style="font-size:12px;color:${C.soft};padding-top:6px">אין ארוחות</div>`}
-        </div></div>`).join('')}
-    </div>
-    ${EXP.favs && w.days.some(d=>d.meals.some(m=>m.dishes.some(x=>x.fav))) ? `<div style="margin-top:10px;font-size:12px;color:${C.soft}"><span style="color:${C.fav}">♥</span> מנה מועדפת על הסועדים</div>`:''}`;
-}
-/* אורז את בלוקי השבועות לעמודים לפי הגובה האמיתי שלהם */
-function packMenuPages(head, blocks, measure){
-  const pages = []; let cur = [];
-  blocks.forEach(bk => {
-    const tryH = measure(head + cur.concat(bk).join(''));
-    if(cur.length && tryH > MENU_PAGE_H * 0.97){ pages.push(cur); cur = [bk]; } else cur.push(bk);
-  });
-  if(cur.length) pages.push(cur);
-  return pages;
-}
-/* "מינימום עמודים": קודם בודקים כמה עמודים יוצאים בגודל הקטן ביותר שעוד קריא,
-   ואז בוחרים את הגודל הגדול ביותר שנותן את אותו מספר עמודים (4 שבועות → עמוד אחד) */
-const MENU_SCALES = [1, .95, .9, .85, .8, .76, .72, .68, .65];
-function packMenuMin(head, ws){
+const menuHead = (t, u, art) => `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:8px;min-height:56px">
+  <div><div style="${MENU_F};font-size:31px;line-height:1.1">${t}</div>${u?`<div style="font-size:13px;color:${MENU_C.soft};margin-top:2px">${u}</div>`:''}</div>${art}</div>`;
+/* אורז את השבועות לעמודים: קודם כמה שפחות עמודים בגודל קריא, אחר כך האותיות הגדולות ביותר שעדיין נכנסות,
+   ומה שנשאר מתחלק בין השורות כדי שהתפריט ימלא את הדף */
+const MENU_SCALES = [1.5, 1.4, 1.3, 1.22, 1.15, 1.08, 1, .95, .9, .85, .8, .76, .72, .68, .65];
+function packMenuMin(head, ws, perPage){
   const box = document.createElement('div');
   box.style.cssText = `position:absolute;left:-20000px;top:0;width:${MENU_PAGE_W}px;visibility:hidden`;
   document.body.appendChild(box);
+  const H = MENU_PAGE_H * 0.985;
+  const build = (g, sc, x) => head + menuHeadRow(g, sc) + g.map(w=>menuWeekCompact(w, sc, g, x)).join('');
   const measure = html => { box.innerHTML = menuPage(html, true); return box.firstElementChild.offsetHeight; };
+  const fit = (g, sc, x) => measure(build(g, sc, x)) <= H;
   try{
-    const packAt = sc => packMenuPages(head, ws.map(w=>menuWeekCompact(w, sc)), measure);
-    const best = packAt(MENU_SCALES[MENU_SCALES.length-1]).length;
-    for(const sc of MENU_SCALES){ const pg = packAt(sc); if(pg.length <= best) return pg; }
-    return packAt(MENU_SCALES[MENU_SCALES.length-1]);
+    let groups = [], cur = [];
+    const min = MENU_SCALES[MENU_SCALES.length-1];
+    ws.forEach(w => { if(cur.length && (perPage || !fit(cur.concat(w), min))){ groups.push(cur); cur = [w]; } else cur.push(w); });
+    if(cur.length) groups.push(cur);
+    /* יותר מעמוד אחד: מחלקים את השבועות שווה בין העמודים, כדי שלא יישאר עמוד כמעט ריק */
+    if(!perPage && groups.length>1){ const n = Math.ceil(ws.length/groups.length), even = []; for(let i=0;i<ws.length;i+=n) even.push(ws.slice(i,i+n)); if(even.length===groups.length && even.every(g=>fit(g, min))) groups = even; }
+    /* אותו גודל אותיות בכל העמודים */
+    const sc = MENU_SCALES.find(k => groups.every(g => fit(g, k))) || min;
+    return groups.map(g => { let lo = 0, hi = 330; if(!fit(g, sc, 0)) return build(g, sc, 0); for(let i=0;i<8;i++){ const mid = (lo+hi)/2; if(fit(g, sc, mid)) lo = mid; else hi = mid; } return build(g, sc, lo); });
   } finally { box.remove(); }
 }
 function menuDocHTML(){
-  const ws = exportWeeks(); const C = MENU_C;
-  let pages;
-  if(EXP.layout==='compact'){
-    const head = `<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid ${C.brand};padding-bottom:6px;margin-bottom:10px">
-      <div style="font-family:'Suez One',Rubik,serif;font-size:22px">${ltrDates(exportTitle())}</div>
-      ${EXP.favs && ws.some(w=>w.days.some(d=>d.meals.some(m=>m.dishes.some(x=>x.fav)))) ? `<div style="font-size:11.5px;color:${C.soft}"><span style="color:${C.fav}">♥</span> מנה מועדפת על הסועדים</div>`:''}
-    </div>`;
-    const groups = packMenuMin(head, ws);
-    pages = groups.map((g,k) => menuPage(head + g.join(''), k===groups.length-1 && !EXP.qty));
-  } else {
-    pages = ws.map((w,k) => menuPage(menuWeekFull(w), k===ws.length-1 && !EXP.qty));
-  }
+  const ws = exportWeeks(), C = MENU_C;
+  const hasFav = EXP.favs && ws.some(w=>w.days.some(d=>d.meals.some(m=>m.dishes.some(x=>x.fav))));
+  const sub = [EXP.mode==='cycle' ? '' : ltrDates(exportTitle().replace(/^תפריט\s*/,'')), hasFav ? `<span style="color:${C.fav}">♥</span> מנה אהובה` : ''].filter(Boolean).join(' · ');
+  const head = menuHead(EXP.mode==='cycle' ? (ws.length===1 ? `תפריט ${WEEK_LBL(ws[0].w)}` : 'התפריט החודשי') : ws.length===1 ? 'התפריט השבועי' : 'התפריט', sub, MENU_ART);
+  const G = packMenuMin(head, ws, EXP.layout!=='compact');
+  const pages = G.map((g,k) => menuPage(g, k===G.length-1 && !EXP.qty));
   if(EXP.qty){
     const rows = exportQtyRows(); let cat = null;
     pages.push(menuPage(`
-      <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid ${C.brand};padding-bottom:8px;margin-bottom:12px">
-        <div style="font-family:'Suez One',Rubik,serif;font-size:24px">כמויות למטבח</div>
-        <div style="font-size:15px;color:${C.soft}">${ltrDates(exportTitle().replace(/^תפריט\s*/,''))}</div>
-      </div>
-      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.6fr);font-size:13.5px">
-        <div style="padding:6px;color:${C.soft}">מוצר</div><div style="padding:6px;color:${C.soft}">כמות</div><div style="padding:6px;color:${C.soft}">למנות</div>
-        ${rows.map(r=>{ const head = r.catId!==cat ? (cat = r.catId, `<div style="grid-column:1 / -1;padding:10px 6px 4px;font-weight:700;color:${C.brand}">${esc(catById(r.catId)?.name||'אחר')}</div>`) : '';
+      ${menuHead('כמויות למטבח', ltrDates(exportTitle().replace(/^תפריט\s*/,'')), MENU_ART)}
+      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.6fr) 40px;font-size:14px;border-top:2px solid ${C.ink}">
+        ${['מוצר','כמות','למנות',''].map(t=>`<div style="padding:7px 6px 5px;font-weight:600;border-bottom:1.5px solid ${C.ink}">${t}</div>`).join('')}
+        ${rows.map(r=>{ const head = r.catId!==cat ? (cat = r.catId, `<div style="grid-column:1 / -1;padding:12px 6px 3px;${MENU_F};font-size:18px;color:${C.brand}">${esc(catById(r.catId)?.name||'אחר')}</div>`) : '';
           const bd = `border-bottom:1px solid ${C.line}`;
-          return head + `<div style="padding:5px 6px;${bd}">${esc(r.name)}</div><div style="padding:5px 6px;${bd}">${qn(r.qty)} ${esc(r.unit)}</div><div style="padding:5px 6px;color:${C.soft};font-size:12px;${bd}">${[...r.from].map(esc).join(', ')}</div>`; }).join('') || `<div style="grid-column:1 / -1;padding:6px;color:${C.soft}">אין עדיין מנות עם כמויות בתפריט</div>`}
+          return head + `<div style="padding:5px 6px;font-weight:600;${bd}">${esc(r.name)}</div><div style="padding:5px 6px;${bd}">${qn(r.qty)} ${esc(r.unit)}</div><div style="padding:5px 6px;color:${C.soft};font-size:12.5px;${bd}">${[...r.from].map(esc).join(', ')}</div><div style="padding:5px 6px;${bd}"><div style="width:15px;height:15px;border:1.5px solid ${C.ink};border-radius:3px"></div></div>`; }).join('') || `<div style="grid-column:1 / -1;padding:6px;color:${C.soft}">אין עדיין מנות עם כמויות בתפריט</div>`}
       </div>`, true));
   }
   return pages.join('');
@@ -27165,7 +27102,7 @@ async function exportMenuPDF(){
       html2canvas:{scale:2, backgroundColor:'#ffffff', useCORS:true, scrollX:0, scrollY:0},
       jsPDF:{unit:'mm', format:'a4', orientation:'landscape'},
       pagebreak:{mode:['legacy']}
-    }).from(menuDocHTML(), 'string').outputPdf('blob');
+    }).from(docPdfPar(menuDocHTML()), 'string').outputPdf('blob');
     EXP.busy = ''; if($('#sp-expStart')) drawExport();
     await offerFile(exportFileName('pdf'), blob);
   }catch(e){ EXP.busy = ''; if($('#sp-expStart')) drawExport(); toast('לא הצלחתי להכין את ה-PDF. נסה שוב'); }
@@ -29465,35 +29402,31 @@ const plainTxt = t => t.replace(/\*/g, '');
 /* הדף עצמו: סגנונות בתוך השורות כדי שה-PDF ייראה בדיוק כמו התצוגה */
 function sheetHTML(m, op, forPdf){
   /* בנוי מ-div ולא מטבלה, כדי שעיצוב הטבלאות של האפליקציה לא ישנה את הדף */
-  const C = {band:'#c67139', ink:'#1f1d1b', soft:'#6b6257', line:'#eadfce', zebra:'#fbf5ec'};
+  const C = {band:'#785711', ink:'#101c30', soft:'#4c5a72', line:'#dde4ea', zebra:'#ffffff'};
   const si = supInfo(m.supplier); const note = op.note ? ordNote().trim() : '';
-  const row = (bg) => `display:flex;align-items:flex-start;gap:10px;padding:8px 8px;border-bottom:1px solid ${C.line};background:${bg};page-break-inside:avoid;break-inside:avoid`;
-  const cIdx = 'flex:0 0 26px', cName = 'flex:1 1 auto;min-width:0', cQty = 'flex:0 0 118px', cPr = 'flex:0 0 86px;text-align:left;white-space:nowrap';
+  const row = (bg) => `display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid ${C.line};background:${bg};page-break-inside:avoid;break-inside:avoid`;
+  const cIdx = 'flex:0 0 26px', cName = 'flex:1 1 auto;min-width:0', cQty = 'flex:0 0 132px', cPr = 'flex:0 0 86px;text-align:left;white-space:nowrap';
   const rows = m.lines.map((l,i)=>{ const q = qtyLbl(l); return `<div style="${row(i%2?C.zebra:'#ffffff')}">
-      <div style="${cIdx};color:${C.band};font-weight:700">${i+1}</div>
-      <div style="${cName}">${esc(l.name)}${l.sku?`<div style="font-size:11px;color:${C.soft}">מק״ט ${esc(l.sku)}</div>`:''}</div>
-      <div style="${cQty};font-weight:700">${esc(q.main)}${op.units&&q.sub?`<div style="font-weight:400;color:${C.soft};font-size:11.5px">${esc(q.sub)}</div>`:''}</div>
+      <div style="${cIdx};color:${C.soft};padding-top:2px">${i+1}</div>
+      <div style="${cName};font-size:16px">${esc(l.name)}${l.sku?`<div style="font-size:12px;color:${C.soft}">מק״ט ${esc(l.sku)}</div>`:''}</div>
+      <div style="${cQty};font-weight:600;font-size:17px">${esc(q.main)}${op.units&&q.sub?`<div style="font-weight:400;color:${C.soft};font-size:12px">${esc(q.sub)}</div>`:''}</div>
       ${op.price?`<div style="${cPr}">${money(l.qty*l.price)}</div>`:''}
     </div>`; }).join('');
-  const meta = (k, v, last) => `<div style="flex:1 1 0;min-width:0;padding:9px 12px;${last?'':`border-left:1px solid ${C.line};`}"><div style="font-size:10.5px;color:${C.soft}">${k}</div><div style="font-weight:600;font-size:13.5px">${v}</div></div>`;
-  const hd = `font-size:11.5px;font-weight:600;color:${C.soft}`;
+  const meta = (k, v, last) => `<div style="flex:1 1 0;min-width:0;padding:9px 12px;${last?'':`border-left:1px solid ${C.line};`}"><div style="font-size:12px;color:${C.soft}">${k}</div><div style="font-weight:600;font-size:15px">${v}</div></div>`;
+  const hd = `font-size:12.5px;font-weight:600;color:${C.ink}`;
   return `<div style="${forPdf?'width:728px;letter-spacing:.01px;':'width:100%;'}background:#ffffff;color:${C.ink};direction:rtl;text-align:right;font-family:Rubik,'Segoe UI',Arial,sans-serif;font-size:13.5px;line-height:1.45;box-sizing:border-box">
-    <div style="background:${C.band};color:#ffffff;padding:18px 20px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-      <div><div style="font-size:13px;opacity:.9">הזמנת רכש${si.contact?` · לכבוד ${esc(si.contact)}`:''}</div>
-        <div style="font-family:'Suez One',Rubik,serif;font-size:26px;line-height:1.15">${esc(m.supplier)}</div></div>
-      ${m.no?`<div style="font-size:12.5px;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 12px;white-space:nowrap">הזמנה מס׳ ${esc(m.no)}</div>`:''}
-    </div>
+    <div style="padding:${forPdf?'0':'14px 14px 0'}">${docHeadInline(`הזמנה ל${esc(m.supplier)}`, [m.no?`הזמנה מס׳ ${esc(m.no)}`:'', si.contact?`לכבוד ${esc(si.contact)}`:''].filter(Boolean).join(' · '), 'procurement')}</div>
     <div style="display:flex;border-bottom:1px solid ${C.line}">
       ${meta('תאריך הזמנה', fmtDMY(m.date))}${meta('אספקה מבוקשת', m.delivery ? deliveryTxt(m.delivery) : 'בתיאום')}${meta('מזמין', esc(ordSigner()), true)}
     </div>
-    <div style="padding:12px 16px 4px">
-      <div style="display:flex;gap:10px;padding:6px 8px;border-bottom:2px solid ${C.band}">
+    <div style="padding:8px ${forPdf?0:14}px 4px">
+      <div style="display:flex;gap:10px;padding:6px 0;border-bottom:1.5px solid ${C.ink}">
         <div style="${cIdx};${hd}">#</div><div style="${cName};${hd}">תיאור המוצר</div><div style="${cQty};${hd}">כמות</div>${op.price?`<div style="${cPr};${hd}">מחיר</div>`:''}
       </div>
       ${rows}
     </div>
-    <div style="padding:10px 16px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:${C.soft}">
-      <span>${note?`הערות: ${esc(note)}`:`${m.lines.length===1?'פריט אחד':m.lines.length+' פריטים'}`}</span>
+    <div style="margin:12px ${forPdf?0:14}px 14px;background:#fbf5e6;border:1px solid #d9b566;border-radius:10px;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px">
+      <span><b>${m.lines.length===1?'פריט אחד':m.lines.length+' פריטים'}.</b> ${note?esc(note):'נא לאשר קבלה, ולהודיע מראש אם משהו חסר.'}</span>
       ${op.price?`<span style="color:${C.ink};font-weight:700;font-size:14px">סה״כ לפי המחירון: ${money(m.total)}</span>`:''}
     </div>
   </div>`;
@@ -29555,7 +29488,7 @@ function buildSheetPdf(){
         html2canvas:{scale:2, backgroundColor:'#ffffff', useCORS:true, scrollX:0, scrollY:0},
         jsPDF:{unit:'mm', format:'a4', orientation:'portrait'},
         pagebreak:{mode:['css','legacy']}
-      }).from(sheetHTML(s.m, ordOpts(), true), 'string').outputPdf('blob');
+      }).from(docPdfPar(sheetHTML(s.m, ordOpts(), true)), 'string').outputPdf('blob');
       if(SH === s && s.v === v){ s.blob = blob; const b = $('#sp-shShare span'); if(b) b.textContent = 'שיתוף ה-PDF'; }
     }catch(e){ if(SH === s){ const b = $('#sp-shShare span'); if(b) b.textContent = 'שיתוף ה-PDF'; } }
     finally{ if(SH === s && s.busyV === v) s.busy = null; }
@@ -30994,22 +30927,22 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261172"></script>
-<script src="shell.js?v=20261172"></script>
-<script src="ai.js?v=20261172"></script>
-<script src="users.js?v=20261172"></script>
-<script src="history.js?v=20261172"></script>
-<script src="voice.js?v=20261172"></script>
-<script src="prolinks.js?v=20261172"></script>
-<script src="mgrlinks.js?v=20261172"></script>
-<script src="mashlinks.js?v=20261172"></script>
-<script src="projects.js?v=20261172"></script>
-<script src="waiting.js?v=20261172"></script>
-<script src="luxart.js?v=20261172"></script>
-<script src="lux.js?v=20261172"></script>
-<script src="luxrules.js?v=20261172"></script>
-<script src="luxflow.js?v=20261172"></script>
-<script src="luxcare.js?v=20261172"></script>
+<script src="theme.js?v=20261173"></script>
+<script src="shell.js?v=20261173"></script>
+<script src="ai.js?v=20261173"></script>
+<script src="users.js?v=20261173"></script>
+<script src="history.js?v=20261173"></script>
+<script src="voice.js?v=20261173"></script>
+<script src="prolinks.js?v=20261173"></script>
+<script src="mgrlinks.js?v=20261173"></script>
+<script src="mashlinks.js?v=20261173"></script>
+<script src="projects.js?v=20261173"></script>
+<script src="waiting.js?v=20261173"></script>
+<script src="luxart.js?v=20261173"></script>
+<script src="lux.js?v=20261173"></script>
+<script src="luxrules.js?v=20261173"></script>
+<script src="luxflow.js?v=20261173"></script>
+<script src="luxcare.js?v=20261173"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

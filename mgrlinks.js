@@ -269,6 +269,7 @@
       /* קישור פתוח קודם לאותה פעימה – מבוטל, כדי שלא יהיו שני קישורים פעילים */
       var olds = LINKS.filter(function(l){ return l.inst === idx && l.status === "open" && belongs(l, idx); });
       for (var i = 0; i < olds.length; i++) { await DB().collection(COL).doc(olds[i]._id).update({ status: "cancelled", cancelledAt: now }); olds[i].status = "cancelled"; }
+      var me = window.selfWa ? window.selfWa() : ""; if (me) doc.fromPhone = me;
       await DB().collection(COL).doc(id).set(doc);
       doc._id = id; LINKS.push(doc);
       R2FROM = null; VIEW = ""; SUPP = null; SUPP_TAGS = {};

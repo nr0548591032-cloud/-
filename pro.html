@@ -6,37 +6,40 @@
 <meta name="robots" content="noindex">
 <title>משימה – ניהול הבניין</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Suez+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <!--
   דף לאיש מקצוע (נובמבר 2026). בלי סיסמה ובלי גישה לשום דבר אחר:
   - קורא רק את המסמך proLinks/{הקוד שבקישור} – פרטי משימה אחת שהמנהל שלח.
-  - כותב רק דיווח חדש ל-proUpdates (נפתח / התחלתי / בוצע + תמונה / הערה).
+  - כותב רק דיווח חדש ל-proUpdates (נפתח / התחלתי / בוצע + תמונה / הערה / חשבונית).
+  - חשבונית נשלחת כהערה שמתחילה ב-[חשבונית], עם הקובץ עצמו. נפתלי בוחר אם לשמור אותה במשימה.
   - המנהל רואה את הדיווח באפליקציה ומחליט אם לאשר. הדף לא משנה שום נתון של האפליקציה.
 -->
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f0ea;font-family:Rubik,system-ui,sans-serif;color:#201e1d;font-size:15px}
+body{margin:0;background:#eaeff3;font-family:Rubik,system-ui,sans-serif;color:#101c30;font-size:15px}
 .h{font-family:"Suez One",Rubik,serif;font-weight:400}
-.top{background:#2b2723;color:#fff;padding:18px 18px 22px;border-radius:0 0 26px 26px}
+.top{background:#101c30;color:#fff;padding:18px 18px 22px;border-radius:0 0 26px 26px}
 .row{display:flex;align-items:center;gap:10px}
 .ico{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.mut{color:#645c50;font-size:13px}
-.card{background:#fbf7f0;border-radius:18px;box-shadow:0 1px 2px rgba(46,43,37,.10),0 8px 22px rgba(46,43,37,.08);margin:14px 16px 10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mut{color:#526078;font-size:13px}
+.card{background:#ffffff;border-radius:18px;box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08);margin:14px 16px 10px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .pill{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
 .ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ph img{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#d9d1c4}
+.ph img{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#dbe3ea}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border:none;border-radius:16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;width:100%}
-.b-done{background:#18864c;color:#fff}.b-start{background:#2f74d0;color:#fff}.b-soft{background:#eee7db;color:#201e1d}
+.b-done{background:#155e4a;color:#fff}.b-start{background:#8a6420;color:#fff}.b-soft{background:#edf1f5;color:#101c30}
 .btn[disabled]{opacity:.55}
 .acts{display:flex;flex-direction:column;gap:10px;margin:0 16px 30px}
-textarea{width:100%;min-height:70px;border-radius:14px;border:1.5px solid rgba(32,30,29,.15);padding:10px 12px;font:inherit;background:#fff;resize:vertical}
-.ok{background:#ddf3e5;color:#18864c;border-radius:14px;padding:12px 14px;font-weight:600}
-.err{background:#fde3e1;color:#b3261e;border-radius:14px;padding:12px 14px;font-weight:600}
+textarea{width:100%;min-height:70px;border-radius:14px;border:1.5px solid rgba(16,28,48,.15);padding:10px 12px;font:inherit;background:#fff;resize:vertical}
+.ok{background:#e0f0ea;color:#155e4a;border-radius:14px;padding:12px 14px;font-weight:600}
+.err{background:#fae6df;color:#a8341d;border-radius:14px;padding:12px 14px;font-weight:600}
 .prev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none}
-.center{text-align:center;padding:60px 24px;color:#645c50}
+.center{text-align:center;padding:60px 24px;color:#526078}
 </style>
+<link rel="stylesheet" href="/links.css?v=1">
+<script src="/luxart.js"></script>
 </head>
 <body>
 <div id="app"><div class="center">טוען…</div></div>
@@ -54,7 +57,7 @@ textarea{width:100%;min-height:70px;border-radius:14px;border:1.5px solid rgba(3
     cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', play: '<path d="M8 5l11 7-11 7z"/>', msg: '<path d="M4 5h16v11H9l-5 4z"/>'
   };
-  var ic = function(n, s){ return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>'; };
+  var ic_ = function(n, s){ return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>'; };
   var sentKey = "pro_sent_" + token;
   var sent = {}; try { sent = JSON.parse(localStorage.getItem(sentKey) || "{}"); } catch (e) {}
   function mark(k){ sent[k] = Date.now(); try { localStorage.setItem(sentKey, JSON.stringify(sent)); } catch (e) {} }
@@ -65,11 +68,11 @@ textarea{width:100%;min-height:70px;border-radius:14px;border:1.5px solid rgba(3
     if (extra && extra.photo) d.photo = extra.photo;
     return db.collection("proUpdates").add(d);
   }
-  function jpeg(file){
+  function jpeg(file, side){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function(){
-        var k = Math.min(1, 1280 / Math.max(img.width, img.height));
+        var k = Math.min(1, (side || 1280) / Math.max(img.width, img.height));
         var cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
         cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
         var q = 0.8, out = cv.toDataURL("image/jpeg", q);
@@ -81,54 +84,51 @@ textarea{width:100%;min-height:70px;border-radius:14px;border:1.5px solid rgba(3
     });
   }
 
-  if (!token || !/^[A-Za-z0-9]{12,40}$/.test(token)) { app.innerHTML = '<div class="center">הקישור לא תקין. בקש מהמנהל קישור חדש.</div>'; return; }
+  if (!token || !/^[A-Za-z0-9]{12,40}$/.test(token)) { app.innerHTML = '<div class="center"><h2>הקישור לא שלם</h2>כדאי לפתוח אותו שוב מתוך ההודעה.</div>'; return; }
   db.collection("proLinks").doc(token).get().then(function(snap){
-    if (!snap.exists) { app.innerHTML = '<div class="center">המשימה הזו כבר לא זמינה. אם צריך – בקש מהמנהל קישור חדש.</div>'; return; }
+    if (!snap.exists) { app.innerHTML = '<div class="center"><h2>העמוד הזה כבר לא זמין</h2>אפשר לבקש קישור חדש.</div>'; return; }
     var t = snap.data() || {};
-    if (t.closed) { app.innerHTML = '<div class="center"><b>המשימה נסגרה – תודה רבה!</b></div>'; return; }
-    var first = String(t.assignee || "").split(/\s+/)[0];
-    var photos = Array.isArray(t.photos) ? t.photos.slice(0, 4) : [];
-    app.innerHTML =
-      '<div class="top"><div class="row"><span class="ico" style="background:#c67139;color:#fff">' + ic("bld") + '</span><div><div class="h" style="font-size:18px">ניהול הבניין</div><div style="font-size:12px;color:#d8cfc2">משימה מ' + esc(t.from || "המנהל") + '</div></div></div>' +
-      '<div style="margin-top:14px;font-size:16px">שלום' + (first ? " " + esc(first) : "") + ',</div><div style="font-size:13px;color:#d8cfc2">הנה פרטי העבודה. כשתסיים, לחץ "בוצע" וצרף תמונה.</div></div>' +
-      '<div class="card"><div class="row" style="justify-content:space-between"><span class="mut" style="font-weight:700">משימה ' + esc(t.code || "") + '</span>' + (t.due ? '<span class="pill" style="background:#fff0d4;color:#b86e00">עד ' + esc(t.dueHe || t.due) + '</span>' : '') + '</div>' +
-      '<div class="h" style="font-size:21px">' + esc(t.title || "") + '</div>' +
-      (t.place ? '<div class="row mut" style="gap:6px">' + ic("place", 16) + esc(t.place) + '</div>' : '') +
-      (photos.length ? '<div class="ph">' + photos.map(function(u){ return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="תמונה מהמנהל" loading="lazy"></a>'; }).join("") + '</div>' : '') +
-      (t.notes ? '<div style="font-size:14.5px;line-height:1.55">' + esc(t.notes) + '</div>' : '') + '</div>' +
-      '<div class="acts" id="acts">' +
-        '<div id="msg"></div>' +
-        '<button class="btn b-start" id="bStart">' + ic("play") + 'התחלתי לעבוד</button>' +
-        '<label class="btn b-done" for="pf">' + ic("cam") + 'בוצע – לצלם תמונה</label><input type="file" id="pf" accept="image/*" capture="environment" style="display:none">' +
-        '<img class="prev" id="prev" alt="">' +
-        '<textarea id="note" placeholder="הערה למנהל (לא חובה) – למשל: הוחלף שסתום, החשבונית תגיע מחר"></textarea>' +
-        '<button class="btn b-done" id="bDone" style="display:none">' + ic("check") + 'שליחה: בוצע</button>' +
-        '<button class="btn b-soft" id="bNote">' + ic("msg") + 'שליחת הערה בלבד</button>' +
-      '</div>';
-    var msg = document.getElementById("msg"), photo = null;
-    function say(t, bad){ msg.innerHTML = '<div class="' + (bad ? "err" : "ok") + '">' + esc(t) + '</div>'; msg.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    var first = String(t.assignee || "").trim().split(/\s+/)[0] || "", boss = String(t.from || "נפתלי").split(/\s+/)[0], photos = Array.isArray(t.photos) ? t.photos.slice(0, 4) : [], photo = null;
+    var head = function(h, u){ return '<header class="top">' + (window.LX_ART ? '<svg class="art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="#d9b566" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + window.LX_ART.tasks.replace(/#d8573c/g, "#f3cf7a") + '</svg>' : "") + '<div class="h ttl">' + esc(h) + '</div><div class="subt">' + esc(u) + '</div></header>'; };
+    var job = function(){ return '<h2>' + esc(t.title || "") + '</h2><p>' + [t.place ? '<b>' + esc(t.place) + '</b>' : "", t.due ? "לסיים עד " + esc(t.dueHe || t.due) : "", t.code ? '<span class="mut" style="white-space:nowrap">' + esc(t.code) + '</span>' : ""].filter(Boolean).join(" · ") + '</p>'; };
+    var tell = t.fromPhone ? '<a class="b" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.fromPhone) + '?text=' + encodeURIComponent("שלום " + boss + ", לגבי " + (t.title || "העבודה") + (t.code ? " (" + t.code + ")" : "") + ": ") + '">הודעה ל' + esc(boss) + '</a>' : "";
+    var invoice = function(){ return '<section class="card"><h2>חשבונית</h2><p class="mut">' + (sent.inv ? "כבר שלחת חשבונית. אפשר לשלוח עוד אחת." : "אפשר לשלוח גם אחר כך, באותו קישור") + '</p><label class="b p">צילום או קובץ של החשבונית<input type="file" id="inv" accept="image/*,application/pdf"></label><div id="imsg" role="status"></div></section>'; };
+    var put = function(id, txt, bad){ var m = document.getElementById(id); if (m) { m.className = txt ? (bad ? "err" : "ok") : ""; m.textContent = txt || ""; if (txt) m.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+    var NET = "השליחה לא הצליחה. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.";
+    function bindInvoice(){
+      document.getElementById("inv").onchange = function(){
+        var el = this, f = el.files && el.files[0]; if (!f) return; var pdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+        if (pdf && f.size > 640000) { put("imsg", "הקובץ גדול מדי לשליחה כאן. אפשר לצלם את החשבונית במקום.", true); el.value = ""; return; }
+        put("imsg", "שולח…"); el.disabled = true;
+        (pdf ? new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).replace(/^data:[^;,]*/, "data:application/pdf")); }; r.onerror = rej; r.readAsDataURL(f); }) : jpeg(f, 1600))
+          .then(function(d){ return send("note", { note: "[חשבונית] " + f.name.slice(0, 120), photo: d }); })
+          .then(function(){ mark("inv"); el.disabled = false; el.value = ""; put("imsg", "החשבונית נשלחה. תודה!"); })
+          .catch(function(e){ console.error(e); el.disabled = false; el.value = ""; put("imsg", e && /תמונה/.test(e.message || "") ? e.message : NET, true); });
+      };
+    }
+    function closedView(){
+      app.innerHTML = '<div class="wrap">' + head("העבודה נסגרה", "תודה רבה" + (first ? ", " + first : "")) + '<section class="card">' + job() + '</section>' + invoice() + (tell ? '<div class="card" style="border:0;background:none;padding:0">' + tell + '</div>' : "") + '</div>'; bindInvoice();
+    }
+    function doneView(note, had){
+      app.innerHTML = '<div class="wrap">' + head("תודה" + (first ? ", " + first : ""), "העדכון הגיע ל" + boss) + '<section class="card">' + job() + '<div class="ok">בוצע, נשלח ' + (sent.done ? "ב-" + new Date(sent.done).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "") + '</div>' + (had ? '<div class="ln"><span>תמונה</span><b>צורפה</b></div>' : "") + (note ? '<div class="ln"><span>הערה</span><b>' + esc(note) + '</b></div>' : "") + '</section>' + invoice() +
+        '<div class="card" style="border:0;background:none;padding:0"><button type="button" class="b" id="again">שליחת עדכון נוסף</button>' + tell + '<p class="mut" style="text-align:center">אחרי ש' + esc(boss) + ' מאשר, העבודה נסגרת</p></div></div>';
+      bindInvoice(); document.getElementById("again").onclick = function(){ photo = null; workView(); window.scrollTo(0, 0); }; window.scrollTo(0, 0);
+    }
+    function workView(){
+      app.innerHTML = '<div class="wrap">' + head("שלום" + (first ? " " + first : ""), "עבודה מ" + (t.from || "המנהל")) +
+        '<section class="card">' + job() + (photos.length ? '<div class="ph">' + photos.map(function(u){ return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="תמונה של העבודה" loading="lazy"></a>'; }).join("") + '</div>' : "") + (t.notes ? '<p style="white-space:pre-line">' + esc(t.notes) + '</p>' : "") + '<button type="button" class="b' + (sent.start ? " did" : "") + '" id="bStart">' + (sent.start ? esc(boss) + " עודכן שהתחלת" : "התחלתי לעבוד") + '</button></section>' +
+        '<section class="card"><div><h2>סיימת?</h2><p class="mut">תמונה אחת של העבודה מספיקה</p></div><label class="b p"><span id="pl">צילום העבודה</span><input type="file" id="pf" accept="image/*" capture="environment"></label><img class="prev" id="prev" alt="התמונה שצולמה"><textarea id="note" maxlength="900" aria-label="הערה" placeholder="הערה ל' + esc(boss) + ' (לא חובה)"></textarea><div id="msg" role="status"></div><div class="two"><button type="button" class="b g" id="bDone" style="flex:1.4">שליחה: בוצע</button><button type="button" class="b" id="bNote" style="flex:1">רק הערה</button></div></section>' +
+        (tell ? '<div class="card" style="border:0;background:none;padding:0">' + tell + '</div>' : "") + '</div>';
+      var $ = function(id){ return document.getElementById(id); }, note = function(){ return $("note").value.trim(); };
+      $("bStart").onclick = function(){ var b = this; if (sent.start) return; b.disabled = true; send("start").then(function(){ mark("start"); b.disabled = false; b.className = "b did"; b.textContent = boss + " עודכן שהתחלת"; }).catch(function(e){ console.error(e); b.disabled = false; put("msg", NET, true); }); };
+      $("pf").onchange = function(){ var f = this.files && this.files[0]; if (!f) return; jpeg(f).then(function(d){ photo = d; $("prev").src = d; $("prev").style.display = "block"; $("pl").textContent = "צילום מחדש"; put("msg", ""); }).catch(function(e){ put("msg", e.message, true); }); };
+      $("bDone").onclick = function(){ if (!photo) { put("msg", "צריך לצלם תמונה אחת לפני השליחה", true); return; } var b = this, n = note(); b.disabled = true; b.textContent = "שולח…";
+        send("done", { photo: photo, note: n }).then(function(){ mark("done"); doneView(n, true); }).catch(function(e){ console.error(e); b.disabled = false; b.textContent = "שליחה: בוצע"; put("msg", NET, true); }); };
+      $("bNote").onclick = function(){ var n = note(), b = this; if (!n) { put("msg", "צריך לכתוב הערה קודם", true); $("note").focus(); return; } b.disabled = true; send("note", { note: n }).then(function(){ b.disabled = false; $("note").value = ""; put("msg", "ההערה נשלחה ל" + boss); }).catch(function(e){ console.error(e); b.disabled = false; put("msg", NET, true); }); };
+    }
+    if (t.closed) return closedView();
     if (!sent.open || Date.now() - sent.open > 6 * 3600e3) send("open").then(function(){ mark("open"); }).catch(function(){});
-    if (sent.done) say("כבר שלחת \"בוצע\" – תודה! אפשר לשלוח שוב אם צריך.");
-    document.getElementById("bStart").onclick = function(){
-      var b = this; b.disabled = true;
-      send("start").then(function(){ mark("start"); say("עודכן שהתחלת לעבוד. בהצלחה!"); }).catch(function(e){ b.disabled = false; say("השליחה לא הצליחה – בדוק אינטרנט ונסה שוב", true); });
-    };
-    document.getElementById("pf").onchange = function(){
-      var f = this.files && this.files[0]; if (!f) return;
-      jpeg(f).then(function(d){ photo = d; var p = document.getElementById("prev"); p.src = d; p.style.display = "block"; document.getElementById("bDone").style.display = "flex"; document.getElementById("bDone").scrollIntoView({ behavior: "smooth", block: "center" }); })
-        .catch(function(e){ say(e.message, true); });
-    };
-    document.getElementById("bDone").onclick = function(){
-      var b = this; b.disabled = true; b.textContent = "שולח…";
-      send("done", { photo: photo, note: document.getElementById("note").value.trim() }).then(function(){
-        mark("done"); b.style.display = "none"; say("תודה! המנהל קיבל את העדכון והתמונה.");
-      }).catch(function(){ b.disabled = false; b.textContent = "שליחה: בוצע"; say("השליחה לא הצליחה – בדוק אינטרנט ונסה שוב", true); });
-    };
-    document.getElementById("bNote").onclick = function(){
-      var n = document.getElementById("note").value.trim(); if (!n) { say("כתוב הערה קודם", true); return; }
-      var b = this; b.disabled = true;
-      send("note", { note: n }).then(function(){ b.disabled = false; document.getElementById("note").value = ""; say("ההערה נשלחה למנהל"); }).catch(function(){ b.disabled = false; say("השליחה לא הצליחה – נסה שוב", true); });
-    };
+    if (sent.done) doneView("", false); else workView();
   }).catch(function(e){
     app.innerHTML = '<div class="center">לא הצלחתי לפתוח את המשימה. נסה שוב בעוד רגע.</div>';
     console.error(e);
