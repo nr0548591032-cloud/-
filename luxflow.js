@@ -60,7 +60,8 @@
       var late = tkIsLate(t), n = t.due ? tkDaysTo(t.due) : null;
       S.push({ k: "work", t: "ביצוע", ok: j.done, s: j.done ? (dt(t.doneAt) ? "הושלם ב-" + dt(t.doneAt) : "הושלם") : [tkStatus(t), t.sentAt ? "נשלחה הודעה ב-" + dt(t.sentAt) : who ? "עוד לא נשלחה הודעה" : "", late && n !== null ? "באיחור " + -n + " ימים" : ""].filter(Boolean).join(" · "), go: src });
     } else S.push({ t: j.proc ? "רכישה" : vp && vp.recurringId ? "הוצאה קבועה" : "תשלום", ok: true, s: j.proc ? "נרשמה ברכש" : "נרשם" + (per ? " · " + acxPeriodLabel(per) : ""), go: j.proc ? src : toPay });
-    if (j.noCharge) S.push({ t: "תשלום", ok: true, s: j.noChargeNote || "ללא תשלום", go: src });
+    if (t && !vp && !j.docs.length && HOUSE[T(t.assignee)]) { /* איש צוות של הבניין: אין חשבונית ואין תשלום */ }
+    else if (j.noCharge) S.push({ t: "תשלום", ok: true, s: j.noChargeNote || "ללא תשלום", go: src });
     else {
       var inv = j.docs.filter(function(d){ return !/קבלה$/.test(d.docType || "") || /חשבונית/.test(d.docType || ""); })[0], rec = j.docs.filter(function(d){ return /קבלה/.test(d.docType || ""); })[0];
       S.push({ k: "invoice", t: "חשבונית", ok: j.hasInvoice || j.paid, skip: !j.hasInvoice && j.paid, s: j.hasInvoice ? "התקבלה" + (inv && dt(inv.uploadedAt) ? " ב-" + dt(inv.uploadedAt) : "") + (j.missingAmount ? " · חסר סכום" : "") : j.paid ? "לא צורפה" : "עוד לא התקבלה", doc: j.hasInvoice && inv ? inv.fileUrl : "", go: function(){ dbGo("files", function(){ setJobsFilter("all"); })(); } });
@@ -81,7 +82,7 @@
       if (now.k === "invoice" && t) next.push({ l: "בלי תשלום? פתיחת המשימה", go: src, away: 1 });
     }
     var proj = null, pid = (t && t.projectId) || (vp && vp.projectId) || (j.proc && j.proc.projectId); try { proj = pid && window.pjName ? window.pjName(pid) : null; } catch (e) {}
-    return { key: t ? "t" + t.id : j.key, h: j.title + (per && !t ? ", " + acxPeriodLabel(per) : ""), who: who, amt: j.amount, S: S, now: now, next: next, date: String(j.date || ""), late: !!(t && now && now.k === "work" && tkIsLate(t)), old: j.year && Number(j.year) < currentSchoolYearStart(), proj: proj, txt: [j.title, who, j.topic, j.code, t && t.place].join(" ") };
+    return { key: t ? "t" + t.id : j.key, h: j.title + (per && !t && j.title.indexOf(acxPeriodLabel(per)) === -1 ? ", " + acxPeriodLabel(per) : ""), who: who, amt: j.amount, S: S, now: now, next: next, date: String(j.date || ""), late: !!(t && now && now.k === "work" && tkIsLate(t)), old: j.year && Number(j.year) < currentSchoolYearStart(), proj: proj, txt: [j.title, who, j.topic, j.code, t && t.place].join(" ") };
   }
   function ask(who, txt){ var c = findContactByName(who); openOutLink("https://wa.me/" + (c && c.phone ? formatPhoneForWhatsApp(c.phone) : "") + "?text=" + encodeURIComponent(txt)); }
   function askReceipt(j, who){ ask(who, "שלום " + who + ",\nאשמח לקבל קבלה על התשלום שהועבר עבור " + j.title + (j.amount ? " (" + money(j.amount) + ")" : "") + ".\nתודה רבה"); }
@@ -98,9 +99,16 @@
     var now = S.filter(function(x){ return !x.ok; })[0];
     return { key: "j" + p.id, h: p.name || "פרויקט", who: "פרויקט" + (p.category ? " · " + p.category : ""), amt: ch ? Number(ch.price) : 0, S: S, now: now, next: [{ l: now.k === "quote" ? "בקשת הצעות" : now.k === "decide" ? "השוואה והחלטה" : "פתיחת הפרויקט", go: now.go, away: 1 }], date: String(p.created || ""), late: exp.length > 0, txt: [p.name, p.category, p.location].concat((p.quotes || []).map(function(q){ return q && q.vendor; })).join(" ") };
   }
+  /* מי שכבר סיים 3 עבודות או יותר ומעולם לא נרשם לו תשלום או חשבונית – עובד של הבניין, לא מחכים ממנו לחשבונית */
+  var HOUSE = {};
+  function house(J){
+    var pay = {}, done = {}; HOUSE = {}; J.forEach(function(j){ if (j.pro) pay[j.pro] = 1; if (j.task) pay[T(j.task.assignee)] = 1; });
+    (data.tasks || []).forEach(function(t){ var w = t && T(t.assignee); if (w && tkStatus(t) === "בוצע") done[w] = (done[w] || 0) + 1; });
+    Object.keys(done).forEach(function(w){ if (done[w] >= 3 && !pay[w]) HOUSE[w] = 1; });
+  }
   function threads(){
-    var out = [], has = {};
-    collectJobs().forEach(function(j){ if (j.task) has[j.task.id] = 1; out.push(fromJob(j, j.task)); });
+    var out = [], has = {}, J = collectJobs(); house(J);
+    J.forEach(function(j){ if (j.task) has[j.task.id] = 1; out.push(fromJob(j, j.task)); });
     (data.tasks || []).forEach(function(t){
       if (!t || has[t.id]) return; var j = buildJob(t, null, taskVP(t));
       if (j.done) { var n = ago(t.doneAt); if (j.noCharge || !T(t.assignee) || n === null || n > 60) return; }   /* בוצע מזמן ובלי מסמכים – לא מציפים */
@@ -197,7 +205,7 @@
         var G = all && f ? (data.keysInventory || []).filter(function(x){ return x && T(x.floor) === f; }) : [k], was = G.map(function(x){ return x.floor; }); G.forEach(function(x){ x.floor = v; }); saveKeys(); TD.n = G.length;
         return function(){ G.forEach(function(x, i){ x.floor = was[i]; }); saveKeys(); }; }, okl: "לא שייך לקומה", open: function(){ dbGo("keys", function(){ openKeyDetailModal(k.id); })(); } }; });
     } },
-    dish: { tab: "procurement", l: "מנות בלי כמויות", one: "מנה בלי כמויות", list: function(){
+    dish: { tab: "procurement", l: "מנות ותוספות בלי כמויות", one: "מנה בלי כמויות", list: function(){
       if (!window.SP || !SP.S || typeof SP.dishNoQty !== "function") return []; var pm = SP.productMap();
       return (SP.S.dishes || []).filter(function(d){ return d && SP.dishNoQty(d, pm); }).map(function(d){ return { id: String(d.id), h: d.name, s: d.ings && d.ings.length ? many(d.ings.length, "מוצר אחד", "מוצרים") + " במנה" : "עוד אין מוצרים במנה", q: "להשלים כמויות במנה?", go: [{ l: "פתיחת המנה", go: function(){ dbGo("procurement", function(){ SP.go("menu"); SP.openDish(d.id); })(); } }] }; });
     } }
