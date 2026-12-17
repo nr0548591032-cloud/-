@@ -751,6 +751,19 @@
   .pfx-big{ min-height:50px; border:none; border-radius:14px; color:#fff; font:inherit; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; } .pfx-big.pdf{ background:var(--m-staff,#101c30); } .pfx-big.xl{ background:#155e4a; } .pfx-big:disabled{ opacity:.6; }
   .pfx-sm{ min-height:44px; border:1px solid rgba(16,28,48,.16); border-radius:14px; background:transparent; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; color:#101c30; }
   .pfx-fine{ font-size:12px; color:#526078; text-align:center; } @media (max-width:520px){ .pfx-grid{ grid-template-columns:1fr; } }
+  /* העברת ממשיכים מהפעימה הקודמת */
+  #staffCarry .scc{ background:#ffffff; border-radius:16px; padding:14px; margin:0 0 14px; box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08); display:flex; flex-direction:column; gap:10px; }
+  #instMonthsModal{ z-index:510; }
+  #cfModal .modal-box{ max-width:560px; background:#ffffff; max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); padding-bottom:0; overflow:auto; }
+  .cf-warn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#fbf1dc; color:#6b4a0c; border-radius:12px; padding:10px 12px; font-size:13.5px; margin-bottom:10px; } .cf-warn span{ flex:1 1 200px; }
+  .cf-warn button, .cf-top button{ min-height:40px; border:1px solid rgba(16,28,48,.2); border-radius:10px; background:#ffffff; color:#101c30; font:inherit; font-size:13.5px; font-weight:700; padding:0 12px; cursor:pointer; }
+  .cf-top{ display:flex; align-items:center; gap:8px; margin-bottom:8px; } .cf-top b{ flex:1; font-size:14px; }
+  .cf-list{ display:flex; flex-direction:column; gap:6px; }
+  .cf-w{ background:#f4f7fa; border-radius:12px; padding:4px 12px; } .cf-w.off{ opacity:.72; } .cf-w.in{ background:transparent; border:1px dashed rgba(16,28,48,.2); }
+  .cf-l{ display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-size:14.5px; } .cf-w.in .cf-l{ cursor:default; }
+  .cf-l input{ width:20px; height:20px; margin:0; flex:0 0 auto; accent-color:var(--m-staff,#101c30); } .cf-l > span{ flex:1; min-width:0; overflow-wrap:anywhere; } .cf-l small{ display:block; font-size:12.5px; color:#526078; } .cf-l > b{ flex:0 0 auto; font-size:14px; }
+  .cf-r{ margin-inline-start:30px; border-top:1px solid rgba(16,28,48,.08); font-size:13.5px; } .cf-l small.hot{ color:#8a5a0a; font-weight:600; }
+  .cf-foot{ position:sticky; bottom:0; background:#ffffff; padding:12px 0 16px; margin-top:8px; display:flex; flex-direction:column; gap:8px; border-top:1px solid rgba(16,28,48,.1); } .cf-foot .scc-btn:disabled{ opacity:.45; cursor:default; }
   /* פעימה סגורה: הכרטיסים לקריאה בלבד */
   #tab-staff.sc-locked #staffBody input, #tab-staff.sc-locked #staffBody select, #tab-staff.sc-locked #staffBody textarea{ pointer-events:none; background:#dbe3ea !important; color:#526078 !important; }
   #tab-staff.sc-locked #staffBody button:not(.sc-chev):not(.mob-toggle){ pointer-events:none; opacity:.5; }
@@ -1411,9 +1424,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261168">
-<link rel="stylesheet" href="shell.css?v=20261168">
-<link rel="stylesheet" href="lux.css?v=20261168">
+<link rel="stylesheet" href="theme.css?v=20261169">
+<link rel="stylesheet" href="shell.css?v=20261169">
+<link rel="stylesheet" href="lux.css?v=20261169">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3000,6 +3013,16 @@ button.ct-tl:hover{background:#ffffff}
     </div>
   </div>
 
+  <div id="cfModal" class="modal-overlay" style="display:none" onclick="if(event.target===this) cfClose()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+      <div class="pfx-h">
+        <div><b id="cfTitle">העברת ממשיכים</b><span id="cfSub"></span></div>
+        <button type="button" class="mr-x" onclick="cfClose()" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div id="cfBody"></div>
+    </div>
+  </div>
+
   <div id="roleCatalogModal" class="modal-overlay" style="display:none">
     <div class="modal-box" style="max-width:640px;max-height:90vh;overflow:auto">
       <div style="font-weight:700;font-size:16px;margin-bottom:4px">תעריפון תפקידים</div>
@@ -3227,12 +3250,14 @@ button.ct-tl:hover{background:#ffffff}
         <span>חודשי הפעימה:</span>
         <span class="sc-months-label" id="staffInstMonthsLabel">לא הוגדרו</span>
         <button type="button" class="sc-link-btn" onclick="openInstMonthsModal()">הגדרת חודשים</button>
+        <button type="button" class="sc-link-btn" id="cfOpenBtn" style="display:none" onclick="cfOpen()">העברת ממשיכים מהפעימה הקודמת</button>
         <span style="flex:1"></span>
         <button type="button" class="sc-link-btn" onclick="openRoleCatalogModal()">תעריפון תפקידים</button>
         <button type="button" class="sc-link-btn" onclick="openBankModal()">כל פרטי הבנק</button>
         <button type="button" class="sc-link-btn" onclick="pfxOpen()">קובץ תשלומים</button>
         <button type="button" class="sc-link-btn sn-open-btn" onclick="snOpen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h1l4 4V5L6 9H5a2 2 0 0 0-2 2Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>מודעה + טופס פרטי בנק</button>
       </div>
+      <div id="staffCarry"></div>
       <div id="staffClose"></div>
       <div id="staffHeld"></div>
       <div class="sc-stats">
@@ -3828,7 +3853,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261168; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261169; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -12305,6 +12330,7 @@ function renderStaff(){
   updateStaffSummary();
   renderRoleCatalogDatalist();
   applyStaffView();
+  try{ cfRenderEntry(); }catch(e){ console.error(e); }
   try{ renderStaffClose(); }catch(e){ console.error(e); }
   try{ scDrawerRefresh(); }catch(e){ console.error(e); }
 }
@@ -12728,6 +12754,118 @@ function saveInstMonths(){
   closeInstMonthsModal();
   buildInstallmentTabs();
   renderStaff();
+  if(cfCtx && cfCtx.to === activeInstallment) cfRender();
+}
+
+/* ====================================================================
+   העברת ממשיכים מהפעימה הקודמת (דצמבר 2026)
+   - רק מוסיף שורות לפעימה הפתוחה. הפעימה הקודמת לא משתנה, ושורה קיימת לא נדרסת.
+   - עובר: שם, תפקידים והתעריף שהיה בתוקף בחודש האחרון. לא עובר: חיסורים, תשלומים חד-פעמיים,
+     העלאות, עיכובים, הערות, מסמכים, אישור/שליחה/תשלום וסימוני המשגיח והמנהל.
+   - מי שיש לו בפעימה רק שורת יתרה מעוכבת (בלי תפקיד) – התפקידים נכנסים לאותה שורה.
+   ==================================================================== */
+let cfCtx = null;   // { to, off:{ "idשורה|תפקיד": true } }
+function cfNm(r){ return String((r && r.name) || "").trim().replace(/\s+/g, " "); }
+function cfHasRole(r){ return !!r && (!!String(r.role || "").trim() || (parseFloat(r.monthly) || 0) > 0); }
+function cfRowRoles(row){ return [row].concat(row.extraRoles || []).filter(cfHasRole); }
+function cfRate(r){ return roleRateForMonth(r, roleStartMonth(r) + Math.ceil(roleMonthCount(r)) - 1); }
+/* שורת יתרה בלבד: בלי תפקיד, לא שולמה, לא אושרה ולא נשלחה */
+function cfIsShell(r){ return !!r && !r.heldFrom && !cfRowRoles(r).length && !r.paid && !r.approved && !r.sentAt && !r.periodClosed; }
+function cfList(to){
+  const target = scRowsOf(to);
+  return scRowsOf(to - 1).filter(r => !r.heldFrom && cfRowRoles(r).length).map(r => {
+    const nm = cfNm(r);
+    return { r, nm, roles: cfRowRoles(r), inTo: target.some(t => cfNm(t) === nm && !t.heldFrom && !cfIsShell(t)) };
+  });
+}
+function cfCan(to){ return currentRole === "admin" && to > 0 && !scIsClosed(to) && cfList(to).length > 0; }
+function cfRenderEntry(){
+  const to = activeInstallment, can = cfCan(to);
+  const btn = document.getElementById("cfOpenBtn"), box = document.getElementById("staffCarry");
+  const empty = can && !scRowsOf(to).some(r => cfRowRoles(r).length);
+  if(btn) btn.style.display = can && !empty ? "" : "none";
+  if(!box) return;
+  box.innerHTML = empty ? `<div class="scc"><div class="scc-h"><b>מי ממשיך לפעימה ${to + 1}?</b></div>
+    <div class="scc-sub">אפשר להעביר לכאן את העובדים והתורנים מפעימה ${to}, עם התפקידים והתעריף האחרון, ולהוריד את הסימון ממי שסיים.</div>
+    <button type="button" class="scc-btn" onclick="cfOpen()">${svgIcon("users", 16)} העברת ממשיכים מפעימה ${to}</button></div>` : "";
+}
+function cfOpen(){
+  if(!cfCan(activeInstallment)) return;
+  cfCtx = { to: activeInstallment, off: {} };
+  document.getElementById("cfModal").style.display = "flex";
+  cfRender();
+}
+function cfClose(){ document.getElementById("cfModal").style.display = "none"; cfCtx = null; }
+function cfMonths(){ const m = cfCtx && instMeta(cfCtx.to); return m ? (parseInt(m.count, 10) || 0) : 0; }
+function cfPicked(w){ return w.roles.filter((_, i) => !cfCtx.off[w.r.id + "|" + i]); }
+/* פתיחת "הגדרת חודשים" עם הצעה: החודש שאחרי סוף הפעימה הקודמת */
+function cfSetMonths(){
+  const to = cfCtx.to, prev = instMeta(to - 1);
+  openInstMonthsModal();
+  if(instMeta(to) || !prev || !prev.start) return;
+  document.getElementById("instMonthsLeap").checked = !!prev.leap;
+  fillInstMonthsSelect(instMonthLabel(to - 1, (parseInt(prev.count, 10) || 1) + 1));
+  document.getElementById("instMonthsCount").value = parseInt(prev.count, 10) || 1;
+}
+function cfToggle(id, i, on){
+  const w = cfList(cfCtx.to).find(x => x.r.id === id); if(!w) return;
+  w.roles.forEach((_, k) => { if(i < 0 || k === i){ if(on) delete cfCtx.off[id + "|" + k]; else cfCtx.off[id + "|" + k] = true; } });
+  cfRender();
+}
+function cfAll(on){
+  cfList(cfCtx.to).forEach(w => w.roles.forEach((_, k) => { if(on) delete cfCtx.off[w.r.id + "|" + k]; else cfCtx.off[w.r.id + "|" + k] = true; }));
+  cfRender();
+}
+function cfRender(){
+  if(!cfCtx) return;
+  const to = cfCtx.to, L = cfList(to), free = L.filter(w => !w.inTo), months = cfMonths();
+  const pick = free.filter(w => cfPicked(w).length);
+  const sum = months ? pick.reduce((s, w) => s + cfPicked(w).reduce((a, r) => a + cfRate(r) * months, 0), 0) : 0;
+  const range = instRangeLabel(to), exp = staffExpectedMonths(null, to - 1);
+  document.getElementById("cfTitle").textContent = `העברת ממשיכים לפעימה ${to + 1}`;
+  document.getElementById("cfSub").textContent = months ? `${range} · ${months === 1 ? "חודש אחד" : months + " חודשים"} לכל תפקיד` : "מורידים את הסימון ממי שסיים";
+  const roleTxt = r => escHtml(String(r.role || "").trim() || "ללא שם תפקיד");
+  /* תפקיד שלא נמשך עד סוף הפעימה הקודמת – רק הערה, ההחלטה של המשתמש */
+  const ended = r => { const e = exp, last = roleStartMonth(r) + roleMonthCount(r) - 1; return e > 0 && (parseFloat(r.months) || 0) > 0 && last < e ? `<small class="hot">עבד רק עד ${escHtml(instMonthLabel(to - 1, Math.ceil(last)))}</small>` : ""; };
+  const rate = r => `<b>${fmtMoney(cfRate(r))}</b>`;
+  const card = w => {
+    if(w.inTo) return `<div class="cf-w in"><div class="cf-l"><span>${escHtml(w.nm)}<small>כבר נמצא בפעימה ${to + 1}, לא ישתנה</small></span></div></div>`;
+    const p = cfPicked(w), one = w.roles.length === 1;
+    return `<div class="cf-w${p.length ? "" : " off"}"><label class="cf-l"><input type="checkbox" data-cf="${w.r.id}" ${p.length ? "checked" : ""} onchange="cfToggle(${w.r.id},-1,this.checked)"><span><b>${escHtml(w.nm)}</b>${one ? `<small>${roleTxt(w.roles[0])}</small>${ended(w.roles[0])}` : `<small>${w.roles.length} תפקידים</small>`}</span>${one ? rate(w.roles[0]) : ""}</label>`
+      + (one ? "" : w.roles.map((r, i) => `<label class="cf-l cf-r"><input type="checkbox" data-cf="${w.r.id}|${i}" ${cfCtx.off[w.r.id + "|" + i] ? "" : "checked"} onchange="cfToggle(${w.r.id},${i},this.checked)"><span>${roleTxt(r)}${ended(r)}</span>${rate(r)}</label>`).join("")) + `</div>`;
+  };
+  const box = document.querySelector("#cfModal .modal-box"), top = box.scrollTop, a = document.activeElement, foc = a && a.dataset ? a.dataset.cf : "";
+  document.getElementById("cfBody").innerHTML =
+    (months ? "" : `<div class="cf-warn"><span>חודשי פעימה ${to + 1} עוד לא הוגדרו. צריך להגדיר אותם כדי לחשב את הסכומים.</span><button type="button" onclick="cfSetMonths()">הגדרת חודשים</button></div>`)
+    + (free.length ? `<div class="cf-top"><b>${pick.length} מתוך ${free.length} ממשיכים</b><button type="button" onclick="cfAll(true)">סימון הכול</button><button type="button" onclick="cfAll(false)">ניקוי</button></div>` : "")
+    + `<div class="cf-list">${free.concat(L.filter(w => w.inTo)).map(card).join("")}</div>
+    <div class="cf-foot"><div class="scc-sub">עוברים התפקיד והתעריף החודשי האחרון. חיסורים, תשלומים חד-פעמיים, הערות ואישורים לא עוברים. פעימה ${to} לא משתנה.</div>
+    <button type="button" class="scc-btn" id="cfGo" ${pick.length && months ? "" : "disabled"} onclick="cfApply()">${!free.length ? "כולם כבר בפעימה " + (to + 1) : !pick.length ? "לא נבחרו ממשיכים" : `העברת ${pick.length === 1 ? "עובד אחד" : pick.length + " עובדים"}${months ? " · " + fmtMoney(sum) : ""}`}</button></div>`;
+  box.scrollTop = top;
+  if(foc){ const el = document.querySelector(`#cfModal [data-cf="${foc}"]`); if(el) el.focus({ preventScroll: true }); }
+}
+function cfApply(){
+  if(!cfCtx) return;
+  const to = cfCtx.to, months = cfMonths();
+  if(!months || !cfCan(to)) return;
+  /* הרשימה מחושבת מחדש ברגע הלחיצה – אם מישהו נוסף בינתיים ממכשיר אחר הוא לא יוכפל */
+  const L = cfList(to).filter(w => !w.inTo && cfPicked(w).length);
+  if(!L.length){ cfRender(); return; }
+  const mk = r => ({ role: r.role || "", monthly: cfRate(r), daily: 0, missing: 0, months });
+  const used = new Set();
+  L.forEach(w => {
+    const roles = cfPicked(w).map(mk), shell = (data.installments[to] || []).find(t => cfNm(t) === w.nm && cfIsShell(t) && !used.has(t.id));
+    const row = shell || { id: nextId() + 4000, name: w.r.name, link: "", notes: "", approved: false };
+    Object.assign(row, roles[0]);
+    if(roles.length > 1) row.extraRoles = roles.slice(1);
+    if(!shell) data.installments[to].push(row);
+    used.add(row.id);
+  });
+  saveInstallments();
+  cfClose();
+  withScrollPreserved(() => { renderStaff(); renderPayment(); });
+  try{ renderAccountantReport(); }catch(e){ console.error(e); }
+  jobToast(L.length === 1 ? `עובד אחד עבר לפעימה ${to + 1}` : `${L.length} עובדים עברו לפעימה ${to + 1}`);
 }
 
 
@@ -30853,20 +30991,20 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261168"></script>
-<script src="shell.js?v=20261168"></script>
-<script src="ai.js?v=20261168"></script>
-<script src="users.js?v=20261168"></script>
-<script src="history.js?v=20261168"></script>
-<script src="voice.js?v=20261168"></script>
-<script src="prolinks.js?v=20261168"></script>
-<script src="mgrlinks.js?v=20261168"></script>
-<script src="mashlinks.js?v=20261168"></script>
-<script src="projects.js?v=20261168"></script>
-<script src="waiting.js?v=20261168"></script>
-<script src="luxart.js?v=20261168"></script>
-<script src="lux.js?v=20261168"></script>
-<script src="luxrules.js?v=20261168"></script>
+<script src="theme.js?v=20261169"></script>
+<script src="shell.js?v=20261169"></script>
+<script src="ai.js?v=20261169"></script>
+<script src="users.js?v=20261169"></script>
+<script src="history.js?v=20261169"></script>
+<script src="voice.js?v=20261169"></script>
+<script src="prolinks.js?v=20261169"></script>
+<script src="mgrlinks.js?v=20261169"></script>
+<script src="mashlinks.js?v=20261169"></script>
+<script src="projects.js?v=20261169"></script>
+<script src="waiting.js?v=20261169"></script>
+<script src="luxart.js?v=20261169"></script>
+<script src="lux.js?v=20261169"></script>
+<script src="luxrules.js?v=20261169"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
