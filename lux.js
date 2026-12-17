@@ -204,6 +204,7 @@
         '<div class="lx-acts">' + (admin() ? '<button type="button" class="lx-btn p big" data-lx="focus">' + ic("focus", 18) + 'דבר אחד בכל פעם</button><button type="button" class="lx-btn big" data-sh="plus">' + ic("plus", 17) + 'חדש</button>' + (window.lxRulesBtn ? window.lxRulesBtn() : '') : '') +
           '<span class="lx-health ' + H.tone + '" title="' + esc(H.label) + '">מצב הבניין <b>' + H.s + '</b> מתוך 100</span></div></div>' +
       '<div class="lx-bw">' + building(k, Math.round(58 * k / .405), 72, false, M0, S.gen ? -1 : S.sel) + '</div></section>' +
+      (window.lxFlowBar ? window.lxFlowBar() : '') +
       (T.length ? '<section class="lx-tiles">' + T.map(function(t, i){ return '<button type="button" class="lx-tile" data-lx-tile="' + i + '"><span>' + ic(t.i) + esc(t.l) + '</span><b>' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></button>'; }).join("") + '</section>' : '');
   }
   window.luxHero = hero;
@@ -215,7 +216,7 @@
     LAST = { M0: M0 };
     return '<div class="lx-mob"><section class="lx-scene mini ' + skyOf(new Date().getHours()) + '" data-lx-scene="mini">' + STARS + '<span class="lx-orb" aria-hidden="true"></span>' + FAR + '<p class="lx-line">' + lineOf(M0, alerts || []) + '</p><div class="lx-bw">' + building(k, 38, 38, true, M0, S.gen ? -1 : S.sel) + '</div></section>' +
       '<section class="lx-panel mini" aria-live="polite">' + panel(M0, true) + '</section></div>' +
-      (admin() ? '<button type="button" class="lx-btn p big wide" data-lx="focus">' + ic("focus", 19) + 'דבר אחד בכל פעם</button>' + (window.lxRulesBtn ? window.lxRulesBtn(true) : '') : '');
+      (admin() ? '<button type="button" class="lx-btn p big wide" data-lx="focus">' + ic("focus", 19) + 'דבר אחד בכל פעם</button>' + (window.lxRulesBtn ? window.lxRulesBtn(true) : '') : '') + (window.lxFlowBar ? window.lxFlowBar() : '');
   };
   window.luxSig = function(){ return [S.sel, S.gen, S.all, skyOf(new Date().getHours()), window.innerWidth].join("|"); };
 

@@ -1424,9 +1424,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261169">
-<link rel="stylesheet" href="shell.css?v=20261169">
-<link rel="stylesheet" href="lux.css?v=20261169">
+<link rel="stylesheet" href="theme.css?v=20261170">
+<link rel="stylesheet" href="shell.css?v=20261170">
+<link rel="stylesheet" href="lux.css?v=20261170">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3853,7 +3853,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261169; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261170; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -6387,6 +6387,7 @@ function tkRenderDrawer(){
       </div>
       <div class="tk-dr-foot">
         ${t.place ? `<button type="button" class="tk-btn sm soft" data-tk-place="${escHtml(t.place)}">${tkIcon("history", 15)}כל מה שנעשה ב${escHtml(t.place)}</button>` : "<span></span>"}
+        ${currentRole === "admin" ? `<button type="button" class="tk-btn sm soft" data-lx-flow="thread" data-key="t${t.id}">חוט הטיפול</button>` : ""}
         <button type="button" class="tk-btn sm danger" data-tk-act="delete" data-tk-id="${t.id}">${svgIcon("trash", 15)}מחיקת המשימה</button>
       </div>
     </div>`;
@@ -19324,6 +19325,7 @@ function renderFiles(){
             ${umMenu([
               adm ? { label: "עריכת נושא ותשלום", icon: "edit", attrs: `data-job-edit="${j.key}"` } : null,
               j.task && canOpenTab("tasks") ? { label: "פתיחת המשימה", icon: "open", attrs: `data-job-act="open" data-job-key="${j.key}"` } : null,
+              adm ? { label: "חוט הטיפול", icon: "link", attrs: `data-lx-flow="thread" data-key="${j.key}"` } : null,
               j.pro ? { label: `כל העבודות של ${j.pro}`, icon: "contacts", attrs: `data-pro="${escHtml(j.pro)}"` } : null
             ], { cls: "um-inrow" })}
             <div class="job-amount ${j.amount > 0 ? "" : "none"}">${amt}</div>
@@ -30631,6 +30633,7 @@ Object.defineProperties(SPX, {
 "menuSets":{get(){return menuSets},enumerable:true},
 "dSearch":{get(){return dSearch},enumerable:true},
 "openDish":{get(){return openDish},enumerable:true},
+"dishNoQty":{get(){return dishNoQty},enumerable:true},
 "drDirty":{get(){return drDirty},enumerable:true},
 "drSet":{get(){return drSet},enumerable:true},
 "drawDish":{get(){return drawDish},enumerable:true},
@@ -30991,20 +30994,21 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261169"></script>
-<script src="shell.js?v=20261169"></script>
-<script src="ai.js?v=20261169"></script>
-<script src="users.js?v=20261169"></script>
-<script src="history.js?v=20261169"></script>
-<script src="voice.js?v=20261169"></script>
-<script src="prolinks.js?v=20261169"></script>
-<script src="mgrlinks.js?v=20261169"></script>
-<script src="mashlinks.js?v=20261169"></script>
-<script src="projects.js?v=20261169"></script>
-<script src="waiting.js?v=20261169"></script>
-<script src="luxart.js?v=20261169"></script>
-<script src="lux.js?v=20261169"></script>
-<script src="luxrules.js?v=20261169"></script>
+<script src="theme.js?v=20261170"></script>
+<script src="shell.js?v=20261170"></script>
+<script src="ai.js?v=20261170"></script>
+<script src="users.js?v=20261170"></script>
+<script src="history.js?v=20261170"></script>
+<script src="voice.js?v=20261170"></script>
+<script src="prolinks.js?v=20261170"></script>
+<script src="mgrlinks.js?v=20261170"></script>
+<script src="mashlinks.js?v=20261170"></script>
+<script src="projects.js?v=20261170"></script>
+<script src="waiting.js?v=20261170"></script>
+<script src="luxart.js?v=20261170"></script>
+<script src="lux.js?v=20261170"></script>
+<script src="luxrules.js?v=20261170"></script>
+<script src="luxflow.js?v=20261170"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
