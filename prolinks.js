@@ -34,7 +34,7 @@
   }
 
   /* הטלפון שלי, מאנשי הקשר – לכפתור "הודעה לנפתלי" בדפי הקישור. אין איש קשר כזה = אין כפתור */
-  window.selfWa = function(){ try { var c = findContactByName("נפתלי רוזנברג"); return c && c.phone ? String(formatPhoneForWhatsApp(c.phone)).replace(/\D/g, "") : ""; } catch (e) { return ""; } };   // eslint-disable-line no-undef
+  window.selfWa = function(){ try { var c = data.contacts.find(function(x){ return x && x.phone && String(x.name || "").replace(/\s+/g, " ").trim() === "נפתלי רוזנברג"; }); return c && c.phone ? String(formatPhoneForWhatsApp(c.phone)).replace(/\D/g, "") : ""; } catch (e) { return ""; } };   // eslint-disable-line no-undef
   var isInv = function(u){ return u.kind === "note" && /^\[חשבונית\]/.test(u.note || ""); };
 
   /* יצירת/עדכון הקישור למשימה. מחזיר כתובת, או "" אם הקישורים עוד לא פעילים */
