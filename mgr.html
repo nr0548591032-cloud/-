@@ -479,6 +479,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(3
   ref.get().then(function(snap){
     if (!snap.exists) { app.innerHTML = '<div class="center">הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש.</div>'; return; }
     D = snap.data() || {};
+    if (D.sub === "pulse") { location.replace("/pulse.html#" + token); return; }
     DEC = D.dec || {};
     lockState();
     if (PDF_ONLY) { printDoc(true, true); return; }

@@ -1376,7 +1376,7 @@
   /* ---------- חשיפה גלובלית ---------- */
   window.renderProjects = render;
   window.addProject = () => editProject(null);
-  window.pjNew = () => editProject(null);
+  window.pjNew = preset => editProject(null, preset && preset.name ? preset : null);
   window.pjOpen = (id, tab) => open(id, tab);
   window.pjFromFile = fromFile;
   window.pjRequest = () => { const act = visible().filter(p => !isArch(p)); if (act.length === 1) requestQuotes(act[0].id); else toast("פותחים פרויקט ולוחצים \"בקשת הצעות\""); };

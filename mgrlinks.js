@@ -58,7 +58,7 @@
     loadedAt = Date.now();
     try {
       var snap = await DB().collection(COL).where("kind", "==", "pay").get();
-      var L = []; snap.forEach(function(d){ var v = d.data() || {}; v._id = d.id; L.push(v); });
+      var L = []; snap.forEach(function(d){ var v = d.data() || {}; if (v.sub) return; v._id = d.id; L.push(v); });   /* sub="pulse" = דופק למנהל (luxcare.js) */
       LINKS = L;
     } catch (e) { console.warn("mgrApprovals:", e); }
     var changed = false;

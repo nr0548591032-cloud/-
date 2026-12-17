@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1829">
+<title>מה קורה בבניין</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<!--
+  דופק למנהל (דצמבר 2026). בלי סיסמה ובלי גישה לשום דבר אחר:
+  - קורא רק את המסמך mgrApprovals/{הקוד שבקישור} (sub="pulse") – עותק של מה שנפתלי בחר לשלוח.
+  - כותב רק תשובות (מאשר / שאלה / לא עכשיו, והערה) לאותו מסמך. כל סימון נשמר מיד.
+  - שום דבר באפליקציה לא משתנה מכאן.
+  - ?view=1 = תצוגה לפני שליחה: לא נרשמת פתיחה ואי אפשר לסמן.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaeff3;color:#101c30;font-family:Rubik,system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,textarea{font-family:inherit}
+h1,h2{font-family:"Frank Ruhl Libre",Rubik,serif;font-weight:500;margin:0;line-height:1.2}
+header{background:#0d1829;color:#f7efdd;padding:26px 20px 24px}
+header>div,main{max-width:620px;margin:0 auto}
+h1{font-size:34px;color:#ecd08d}
+header p{margin:4px 0 0;color:#cfd8e4;font-size:16px}
+main{padding:16px 16px 48px;display:flex;flex-direction:column;gap:14px}
+section{background:#fff;border:1px solid #dbe3ea;border-radius:16px;padding:18px 20px}
+h2{font-size:24px}
+.mut{color:#526078;font-size:15px;margin:2px 0 0}
+.word{white-space:pre-line;margin:0;overflow-wrap:anywhere}
+.ask{border-top:1px solid #dbe3ea;padding:16px 0}.ask:first-of-type{margin-top:12px}.ask:last-child{padding-bottom:0}
+.t{display:flex;justify-content:space-between;align-items:baseline;gap:14px}.t b{font-weight:600;font-size:18px;overflow-wrap:anywhere;min-width:0}.t span{font-family:"Frank Ruhl Libre",serif;font-size:26px;white-space:nowrap}
+.b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.b button{min-height:50px;border-radius:12px;border:1.5px solid #8d9bb0;background:#fff;color:#101c30;font-size:16px;font-weight:600;cursor:pointer}
+.b button[aria-pressed=true]{background:#101c30;border-color:#101c30;color:#f5e6c4}.b .ok[aria-pressed=true]{background:#155e4a;border-color:#155e4a;color:#fff}
+button:focus-visible,textarea:focus-visible{outline:2px solid #b98f3c;outline-offset:2px}button:disabled{cursor:default}
+textarea{display:block;width:100%;min-height:76px;margin-top:6px;border:1px solid #8d9bb0;border-radius:12px;padding:10px 12px;font-size:16px;color:#101c30;resize:vertical}
+label{display:block;margin-top:12px;font-size:15px;font-weight:600}
+.s{min-height:22px;margin:6px 0 0;font-size:14.5px;color:#155e4a}.s.bad{color:#a8341d;font-weight:600}
+ul{margin:8px 0 0;padding:0;list-style:none}li{padding:8px 0;border-top:1px solid #edf1f5;overflow-wrap:anywhere}li:first-child{border-top:0}
+.msg{background:#f8edd2;border-color:#d9b566;color:#5f4100}
+.c{text-align:center;padding:70px 24px;color:#526078}
+footer{text-align:center;color:#526078;font-size:14.5px}
+@media print{.b button[aria-pressed=false],textarea,label{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="c">טוען…</div></div>
+<script>
+(function(){
+  "use strict";
+  var app = document.getElementById("app"), VIEW = /[?&]view=1/.test(location.search), token = (location.hash || "").replace(/^#/, "").trim(), D = null, DEC = {}, TM = {};
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var money = function(n){ return "₪" + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("he-IL"); };
+  var BT = [["ok", "מאשר"], ["q", "שאלה"], ["later", "לא עכשיו"]];
+  var gone = function(t){ app.innerHTML = '<div class="c">' + t + '</div>'; };
+  if (!/^[A-Za-z0-9]{12,40}$/.test(token)) return gone("הקישור לא שלם. כדאי לפתוח אותו שוב מתוך ההודעה.");
+  firebase.initializeApp({ apiKey: "AIzaSyAK0JwkVu7BhPhTTv8RpboK5NnGKbe_Nf4", authDomain: "naftali-menael.firebaseapp.com", projectId: "naftali-menael" });
+  var ref = firebase.firestore().collection("mgrApprovals").doc(token);
+  var shut = function(){ return D.status !== "open" || Date.now() > D.expiresAt; };
+  function askHtml(a, i){
+    var d = DEC[a.id] || {}, ro = VIEW || shut();
+    return '<div class="ask" data-i="' + i + '"><div class="t"><b>' + esc(a.t) + '</b>' + (a.a ? '<span>' + money(a.a) + '</span>' : "") + '</div>' + (a.s ? '<p class="mut">' + esc(a.s) + '</p>' : "") +
+      '<div class="b" role="group" aria-label="תשובה">' + BT.map(function(x){ return '<button type="button" class="' + x[0] + '" data-d="' + x[0] + '" aria-pressed="' + (d.d === x[0]) + '"' + (ro ? " disabled" : "") + '>' + x[1] + '</button>'; }).join("") + '</div>' +
+      (d.d && !ro ? '<label>' + (d.d === "q" ? "מה השאלה?" : "הערה (לא חובה)") + '<textarea maxlength="1000" data-n="1">' + esc(d.note || "") + '</textarea></label>' : ro && d.note ? '<p class="mut">' + esc(d.note) + '</p>' : "") + '<p class="s" role="status"></p></div>';
+  }
+  function render(){
+    var A = D.ask || [], f = D.fromFirst || "נפתלי";
+    app.innerHTML = '<header><div><h1>מה קורה בבניין</h1><p>' + esc(D.label || "") + ' · מ' + esc(D.from || f) + '</p></div></header><main>' +
+      (VIEW ? '<section class="msg">כך המנהל יראה את העמוד. בתצוגה הזו אי אפשר לסמן, ולא נרשם שהעמוד נפתח.</section>' : shut() ? '<section class="msg">התוקף של העמוד הסתיים. אפשר לקרוא אותו, ולבקש מ' + esc(f) + ' עמוד חדש.</section>' : "") +
+      (D.word ? '<section><p class="word">' + esc(D.word) + '</p></section>' : "") +
+      (A.length ? '<section><h2>מחכה להחלטה שלך</h2><p class="mut">כל סימון נשמר מיד ומגיע ל' + esc(f) + '.</p>' + A.map(askHtml).join("") + '</section>' : "") +
+      (D.secs || []).map(function(s){ return '<section><h2>' + esc(s.t) + '</h2><ul>' + (s.rows || []).map(function(r){ return '<li>' + esc(r) + '</li>'; }).join("") + '</ul></section>'; }).join("") + '<footer>העמוד הוא לעיניך בלבד</footer></main>';
+  }
+  function save(i){
+    var a = D.ask[i], d = DEC[a.id], upd = { seenAt: Date.now() }, say = function(t, bad){ var s = app.querySelector('[data-i="' + i + '"] .s'); if (s) { s.textContent = t; s.className = "s" + (bad ? " bad" : ""); } };
+    d.at = Date.now(); upd["dec." + a.id] = d; say("שומר…");
+    ref.update(upd).then(function(){ say("נשמר"); }).catch(function(e){ console.error(e); say("לא נשמר. כדאי לבדוק את החיבור לאינטרנט ולסמן שוב.", true); });
+  }
+  app.addEventListener("click", function(e){
+    var b = e.target.closest("[data-d]"); if (!b || VIEW || shut()) return; var el = b.closest("[data-i]"), i = Number(el.getAttribute("data-i")), a = D.ask[i], old = DEC[a.id] || {}, n = el.querySelector("textarea"), v = b.getAttribute("data-d");
+    clearTimeout(TM[i]); DEC[a.id] = { d: v, note: n ? n.value.trim() : old.note || "" };
+    var t = document.createElement("div"); t.innerHTML = askHtml(a, i); el.replaceWith(t.firstChild); save(i);
+    var f = app.querySelector('[data-i="' + i + '"] ' + (v === "q" ? "textarea" : '[data-d="' + v + '"]')); if (f) f.focus({ preventScroll: true });
+  });
+  app.addEventListener("input", function(e){ if (!e.target.hasAttribute("data-n")) return; var i = Number(e.target.closest("[data-i]").getAttribute("data-i")); DEC[D.ask[i].id].note = e.target.value.trim(); clearTimeout(TM[i]); TM[i] = setTimeout(function(){ TM[i] = 0; save(i); }, 700); });
+  var flush = function(){ Object.keys(TM).forEach(function(i){ if (TM[i]) { clearTimeout(TM[i]); TM[i] = 0; save(Number(i)); } }); };
+  app.addEventListener("focusout", flush); document.addEventListener("visibilitychange", function(){ if (document.hidden) flush(); });
+  ref.get().then(function(s){
+    D = s.exists ? s.data() || {} : null; if (!D || D.sub !== "pulse" || D.status === "cancelled") return gone("העמוד הזה כבר לא זמין. אפשר לבקש קישור חדש.");
+    DEC = D.dec || {}; render();
+    if (!VIEW && !shut()) { var u = { seenAt: Date.now() }; if (!D.firstSeenAt) u.firstSeenAt = u.seenAt; ref.update(u).catch(function(){}); }
+  }).catch(function(e){ console.error(e); gone("לא הצלחתי לפתוח את העמוד. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב בעוד רגע."); });
+})();
+</script>
+</body>
+</html>
