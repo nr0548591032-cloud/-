@@ -865,6 +865,8 @@
   .sc-pills .pill{ display:inline-flex; align-items:center; gap:4px; }
   .sc-flag{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:var(--red); background:var(--red-bg); border-radius:999px; padding:3px 9px; }
   .sc-total{ text-align:left; min-width:86px; }
+  .sc-subt{ max-width:230px; line-height:1.35; } .sc-subt:empty, #staffTotalSub:empty{ display:none !important; }
+  #tab-staff #staffBody .sc-total{ flex-wrap:wrap; } #tab-staff #staffBody .sc-total .sc-subt{ flex-basis:100%; max-width:none; }
   .sc-total small{ display:block; font-size:11px; color:var(--ink-soft); }
   .sc-total b{ font-size:18px; font-weight:800; }
   .sc-chev{ color:var(--ink-soft); transition:transform .18s ease; display:flex; }
@@ -1425,9 +1427,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261177">
-<link rel="stylesheet" href="shell.css?v=20261177">
-<link rel="stylesheet" href="lux.css?v=20261177">
+<link rel="stylesheet" href="theme.css?v=20261178">
+<link rel="stylesheet" href="shell.css?v=20261178">
+<link rel="stylesheet" href="lux.css?v=20261178">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3266,7 +3268,7 @@ button.ct-tl:hover{background:#ffffff}
       <div id="staffClose"></div>
       <div id="staffHeld"></div>
       <div class="sc-stats">
-        <div class="sc-stat"><small>סה"כ לתשלום לפעימה</small><b id="staffTotal"></b></div>
+        <div class="sc-stat"><small>סה"כ לתשלום לפעימה</small><b id="staffTotal"></b><small id="staffTotalSub"></small></div>
         <div class="sc-stat"><small>אושרו לתשלום</small><b id="staffApprovedCount"></b></div>
         <div class="sc-stat"><small>שולמו</small><b id="staffPaidCount"></b></div>
       </div>
@@ -3296,7 +3298,7 @@ button.ct-tl:hover{background:#ffffff}
     <div class="tk-dr-head">
       <div class="sc-avatar" id="scDrAv"></div>
       <div class="t"><div class="k" id="scDrK">כרטסת עובד</div><div class="h" id="scDrName"></div><div class="sc-dr-pills" id="scDrPills"></div></div>
-      <div class="sc-dr-tot"><small>לתשלום</small><b id="scDrTot"></b></div>
+      <div class="sc-dr-tot"><small>לתשלום</small><b id="scDrTot"></b><small id="scDrSub" class="sc-subt"></small></div>
       <button type="button" class="tk-x" onclick="scDrawerClose()" aria-label="סגירת הכרטסת"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="tk-dr-body" id="scDrBody">
@@ -3858,7 +3860,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261177; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261178; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -12154,6 +12156,13 @@ function staffBankInner(row){
   const f = (key, label, w) => `<label>${label}<input type="text" data-bf="${key}" value="${escHtml(b[key]||"")}"></label>`;
   return `<div class="sc-mini-fields">${f("bank","בנק")}${f("branch","סניף")}${f("account","מספר חשבון")}${f("holder","שם בעל החשבון")}</div>`;
 }
+/* מתחת לסכום שיוצא בפועל: מה נשאר אצלך, מה ירד, ומתוך כמה */
+function staffSubTxt(row){
+  if(isStaffFrozen(row)) return staffDep(row) > 0 ? "ערבון " + fmtMoney(staffDep(row)) : "";
+  const dep = staffDep(row), pl = staffHeldPlain(row), vd = staffVoid(row), out = Math.max(0, staffHeldOut(row) - vd);
+  const L = [dep > 0 ? "ערבון " + fmtMoney(dep) : "", pl > 0 ? "מעוכב " + fmtMoney(pl) : "", vd > 0 ? "הורדה " + fmtMoney(vd) : "", out > 0 ? "עבר לשורה אחרת " + fmtMoney(out) : ""].filter(Boolean);
+  return L.length ? L.concat(["מתוך " + fmtMoney(computeLiveStaffTotal(row))]).join(" · ") : "";
+}
 function staffGrandInner(row){
   const live = computeLiveStaffTotal(row);
   if(isStaffFrozen(row)){
@@ -12161,8 +12170,8 @@ function staffGrandInner(row){
     return `<span>סה"כ ששולם <span class="sc-frozen-note">(נעול${mismatch ? " · החישוב הנוכחי: " + fmtMoney(live) : ""})</span></span>
       <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${mismatch ? `<button type="button" class="sc-link-btn" onclick="refreshFrozenStaffTotal(${row.id})">עדכון לסכום החדש</button>` : ""}<b>${fmtMoney(row.paidTotal)}</b></span>`;
   }
-  const held = staffHeld(row), dep = staffDep(row), pl = staffHeldPlain(row), vd = staffVoid(row), out = Math.max(0, staffHeldOut(row) - vd);
-  if(held || out || vd) return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)<span class="sc-frozen-note" style="display:block">${[pl > 0 ? "מעוכב: " + fmtMoney(pl) : "", dep > 0 ? "ערבון: " + fmtMoney(dep) : "", held ? "להעברה עכשיו: " + fmtMoney(staffPayable(row)) : "", vd ? "הורדה: " + fmtMoney(vd) : "", out ? "עבר לשורה אחרת: " + fmtMoney(out) : ""].filter(Boolean).join(" · ")}</span></span><b>${fmtMoney(computeStaffTotal(row))}</b>`;
+  const sub = staffSubTxt(row);
+  if(sub) return `<span>יוצא לתשלום עכשיו<span class="sc-frozen-note" style="display:block">${sub}</span></span><b>${fmtMoney(staffPayable(row))}</b>`;
   return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)</span><b>${fmtMoney(live)}</b>`;
 }
 function staffStartSelectHtml(r, instIdx, attrs){
@@ -12211,7 +12220,7 @@ function buildStaffRowElement(row){
       <div class="sc-avatar">${escHtml(staffInitials(row.name))}</div>
       <div class="sc-who"><div class="sc-name">${escHtml(row.name || "עובד חדש")}</div><div class="sc-role">${escHtml([row.role].concat((row.extraRoles||[]).map(e=>e.role)).filter(Boolean).join(" · ") || "ללא תפקיד")}</div></div>
       <div class="sc-pills">${staffHeadPillsHtml(row)}</div>
-      <div class="sc-total"><small>לתשלום</small><b>${fmtMoney(computeStaffTotal(row))}</b></div>
+      <div class="sc-total"><small>לתשלום</small><b>${fmtMoney(staffPayable(row))}</b><small class="sc-subt">${staffSubTxt(row)}</small></div>
       <span class="sc-chev">${svgIcon('chevronDown',18)}</span>
     </div>
     <div class="sc-body">
@@ -12332,7 +12341,8 @@ function patchStaffCard(tr, row){
   if(q(".sc-name")) q(".sc-name").textContent = row.name || "עובד חדש";
   if(q(".sc-role")) q(".sc-role").textContent = [row.role].concat((row.extraRoles||[]).map(e=>e.role)).filter(Boolean).join(" · ") || "ללא תפקיד";
   if(q(".sc-pills")) q(".sc-pills").innerHTML = staffHeadPillsHtml(row);
-  if(q(".sc-total b")) q(".sc-total b").textContent = fmtMoney(computeStaffTotal(row));
+  if(q(".sc-total b")) q(".sc-total b").textContent = fmtMoney(staffPayable(row));
+  if(q(".sc-subt")) q(".sc-subt").textContent = staffSubTxt(row);
   tr.querySelectorAll(".sc-calc").forEach(box => {
     const idx = parseInt(box.dataset.role, 10);
     const r = staffRoleObj(row, idx);
@@ -12354,7 +12364,9 @@ function patchStaffCard(tr, row){
 function updateStaffSummary(){
   const inst = data.installments[activeInstallment] || [];
   const totalEl = document.getElementById("staffTotal");
-  if(totalEl) totalEl.textContent = fmtMoney(inst.reduce((s,r)=>s+computeStaffTotal(r),0));
+  if(totalEl) totalEl.textContent = fmtMoney(inst.reduce((s,r)=>s+staffPayable(r),0));
+  const totSub = document.getElementById("staffTotalSub"), allSum = inst.reduce((s,r)=>s+staffFullTotal(r),0);
+  if(totSub) totSub.textContent = allSum - inst.reduce((s,r)=>s+staffPayable(r),0) > 0.5 ? "מתוך " + fmtMoney(allSum) : "";
   const apEl = document.getElementById("staffApprovedCount");
   if(apEl) apEl.textContent = inst.filter(r=>r.approved).length + " מתוך " + inst.length;
   const pdEl = document.getElementById("staffPaidCount");
@@ -12434,7 +12446,7 @@ function renderStaffClose(){
   const mrDone = rows.filter(x => mrRev(x.r)).length;
   const mrMain = step <= 2;
   const mrBtn = `<button type="button" class="scc-btn${mrMain ? "" : " soft"}" onclick="mrOpen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M15 11.5l2 2 4-4"/></svg> ${mrDone ? `ישיבת אישור · ${mrDone}/${rows.length} נבדקו` : "ישיבת אישור עם המנהל"}</button>`;
-  if(toApprove.length) act = `<button type="button" class="scc-btn${mrMain ? " soft" : ""}" onclick="scApproveReady()">${svgIcon("check", 16)} אישור ${toApprove.length === 1 ? "העובד המוכן" : toApprove.length + " העובדים המוכנים"} בבת אחת · ${fmtMoney(toApprove.reduce((s, x) => s + x.amount, 0))}</button>`;
+  if(toApprove.length) act = `<button type="button" class="scc-btn${mrMain ? " soft" : ""}" onclick="scApproveReady()">${svgIcon("check", 16)} אישור ${toApprove.length === 1 ? "העובד המוכן" : toApprove.length + " העובדים המוכנים"} בבת אחת · ${fmtMoney(toApprove.reduce((s, x) => s + x.pay, 0))}</button>`;
   else if(unsent.length) act = `<button type="button" class="scc-btn" onclick="scSend()">${svgIcon("whatsapp", 16)} שליחה למנהל החשבונות · ${unsent.length === 1 ? "תשלום אחד" : unsent.length + " תשלומים"}</button>`;
   else if(approved.length) act = `<button type="button" class="scc-btn dark" onclick="scClose()">${svgIcon("lock", 16)} סגירת הפעימה</button>`;
   else act = `<div class="scc-sub">כדי להתחיל – משלימים את הפרטים החסרים בכרטיסי העובדים</div>`;
@@ -12523,7 +12535,8 @@ function scDrawerHead(row){
   const roles = [row.role].concat((row.extraRoles || []).map(e => e.role)).filter(Boolean).join(" · ");
   set("scDrK", "כרטסת עובד · פעימה " + (activeInstallment + 1) + (roles ? " · " + roles : ""));
   set("scDrPills", staffHeadPillsHtml(row), true);
-  set("scDrTot", fmtMoney(computeStaffTotal(row)));
+  set("scDrTot", fmtMoney(staffPayable(row)));
+  set("scDrSub", staffSubTxt(row));
 }
 function scDrawerBuild(focusField){
   const row = scDrawerRow();
@@ -30965,22 +30978,22 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261177"></script>
-<script src="shell.js?v=20261177"></script>
-<script src="ai.js?v=20261177"></script>
-<script src="users.js?v=20261177"></script>
-<script src="history.js?v=20261177"></script>
-<script src="voice.js?v=20261177"></script>
-<script src="prolinks.js?v=20261177"></script>
-<script src="mgrlinks.js?v=20261177"></script>
-<script src="mashlinks.js?v=20261177"></script>
-<script src="projects.js?v=20261177"></script>
-<script src="waiting.js?v=20261177"></script>
-<script src="luxart.js?v=20261177"></script>
-<script src="lux.js?v=20261177"></script>
-<script src="luxrules.js?v=20261177"></script>
-<script src="luxflow.js?v=20261177"></script>
-<script src="luxcare.js?v=20261177"></script>
+<script src="theme.js?v=20261178"></script>
+<script src="shell.js?v=20261178"></script>
+<script src="ai.js?v=20261178"></script>
+<script src="users.js?v=20261178"></script>
+<script src="history.js?v=20261178"></script>
+<script src="voice.js?v=20261178"></script>
+<script src="prolinks.js?v=20261178"></script>
+<script src="mgrlinks.js?v=20261178"></script>
+<script src="mashlinks.js?v=20261178"></script>
+<script src="projects.js?v=20261178"></script>
+<script src="waiting.js?v=20261178"></script>
+<script src="luxart.js?v=20261178"></script>
+<script src="lux.js?v=20261178"></script>
+<script src="luxrules.js?v=20261178"></script>
+<script src="luxflow.js?v=20261178"></script>
+<script src="luxcare.js?v=20261178"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
