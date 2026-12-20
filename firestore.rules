@@ -84,13 +84,22 @@ service cloud.firestore {
 
     // המשגיח (דצמבר 2026): קישור קבוע אחד. מי שיש לו את הקוד המדויק קורא את עותק התורנים בלבד. אין רשימה.
     // מותר לו לעדכן רק את היומן, ואת הסימונים – רק כשהבדיקה פתוחה. תורנים, סכומים והגדרות: רק המנהל, בחוק שלמעלה.
+    // שיחה עם נפתלי (chat): מותר רק להוסיף הודעה משלו. אי אפשר לשנות או למחוק הודעה קיימת.
+    function mashChatOk(a, b) {
+      let x = a.get("chat", {}); let y = b.get("chat", {}); let id = b.get("chatLast", "");
+      return (x == y && id == a.get("chatLast", ""))
+        || (y is map && y.size() <= 900 && id is string && id.size() >= 8 && id.size() <= 40
+            && y.diff(x).affectedKeys().hasOnly([id]) && y.diff(x).addedKeys().hasAll([id]) && mashMsgOk(y[id]));
+    }
+    function mashMsgOk(m) { return m.keys().hasOnly(["w", "me", "t", "at"]) && m.me == "m" && m.w is string && m.w.size() <= 200 && m.t is string && m.t.size() > 0 && m.t.size() <= 1000 && m.at is number; }
     match /mashLinks/{token} {
       allow get: if resource.data.active == true;
       allow update: if resource.data.kind == "mash"
                     && resource.data.active == true
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dec", "log", "seenAt", "firstSeenAt", "status", "submittedAt"])
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dec", "log", "chat", "chatLast", "seenAt", "firstSeenAt", "status", "submittedAt"])
                     && request.resource.data.dec is map && request.resource.data.dec.size() <= 400
                     && request.resource.data.log is map && request.resource.data.log.size() <= 1500
+                    && mashChatOk(resource.data, request.resource.data)
                     && (resource.data.status == "open" || request.resource.data.dec == resource.data.dec)
                     && (request.resource.data.status == resource.data.status
                         || (resource.data.status == "open" && request.resource.data.status == "submitted" && request.resource.data.submittedAt is number));

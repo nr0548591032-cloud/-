@@ -12,7 +12,7 @@
 <!--
   הדף הקבוע של המשגיח (דצמבר 2026). בלי סיסמה ובלי גישה לשום דבר אחר:
   - קורא רק את mashLinks/{הקוד שבקישור} – עותק של התורנים בלבד.
-  - כותב רק את הסימונים, היומן ושעת הכניסה. ל-mashPub נכתב רק מצב הסימון (בלי סיבות ובלי הערות) – משם המנהל מתעדכן.
+  - כותב רק את הסימונים, היומן, הודעות שלו בשיחה ושעת הכניסה. ל-mashPub נכתב רק מצב הסימון (בלי סיבות ובלי הערות) – משם המנהל מתעדכן.
   - שום סכום באפליקציה לא משתנה מכאן. נפתלי מחליט מתי לשחרר תשלום מעוכב.
 -->
 <style>
@@ -104,6 +104,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
 .le{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:2px 10px;font-size:13.5px;line-height:1.5}.le b.miss{color:#a8341d}.le b.good{color:#155e4a}.x{width:44px;height:44px;border:0;background:none;color:#526078;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .jl{background:#edf1f5;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
 .mbox input[type=date],.mbox select{height:48px;border-radius:12px;border:1.5px solid rgba(16,28,48,.15);padding:0 10px;font-size:16px;font-family:inherit;width:100%;background:#fff;color:#101c30}.mbox label{font-size:12.5px;font-weight:700;color:#526078;display:flex;flex-direction:column;gap:5px}
+.ct{border-top:1px solid #dbe3ea;padding-top:12px;display:flex;flex-direction:column;gap:8px}.msg{max-width:88%;align-self:flex-end;background:#edf1f5;border-radius:12px;padding:8px 12px;font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.msg.me{align-self:flex-start;background:#e0f0ea}.msg.new{background:#f8edd2}.msg small{display:block;font-size:13px;color:#526078}.ct textarea{min-height:48px;box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="/links.css?v=1">
 <script src="/luxart.js"></script>
@@ -123,7 +124,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
   var svg = function(p, s){ return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto">' + p + '</svg>'; };
   var BLD = '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-4h6v4"/><path d="M8 8h2M14 8h2M8 12h2M14 12h2"/>', CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', X = '<path d="M6 6l12 12M18 6L6 18"/>', LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
   var WHY = ["התורנות לא הושלמה", "שיקול חינוכי", "אסביר בעל פה"], LT = { miss: "לא הגיע", good: "עשה יפה", note: "הערה" };
-  var D = null, DEC = {}, LOG = {}, TAB = "", OPEN = "", ref = null, saveT = {}, LX = null, drawing = false;
+  var D = null, DEC = {}, LOG = {}, TAB = "", OPEN = "", ref = null, saveT = {}, LX = null, drawing = false, CH = {}, BASE = null, sending = false;
   function toast(t, bad){ var e = document.getElementById("toast"); e.textContent = t; e.className = "toast" + (bad ? " bad" : ""); e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function(){ e.style.display = "none"; }, bad ? 5000 : 2200); }
   function modal(h){ document.getElementById("mbox").innerHTML = h; document.getElementById("mov").style.display = "flex"; }
   function unmodal(){ document.getElementById("mov").style.display = "none"; LX = null; }
@@ -179,6 +180,40 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
   }
   function delLog(id){ var u = {}; u["log." + id] = FV.delete(); ref.update(u).then(function(){ delete LOG[id]; unmodal(); draw(); toast("הרישום הוסר"); }).catch(function(e){ console.error(e); toast("ההסרה לא הצליחה – נסה שוב", true); }); }
 
+  /* ---------- שיחה עם נפתלי, והחלטות שלו. השיחה פתוחה תמיד, גם אחרי שהבדיקה נשלחה ---------- */
+  function msgs(w){
+    var L = [], C = D.chat || {};
+    Object.keys(C).forEach(function(id){ var m = C[id]; if (m && m.w === w.name) L.push({ me: m.me === "m", t: m.t, at: m.at || 0 }); });
+    (w.roles || []).forEach(function(r){ var d = dec("w" + w.id + "_" + r.k); if (d.note && !(OPEN === "w" + w.id + "_" + r.k && editable())) L.push({ me: true, t: d.note, at: d.at || 0, on: r.t }); });
+    return L.sort(function(a, b){ return a.at - b.at; });
+  }
+  function isNew(m){ return !m.me && BASE !== null && m.at > BASE; }
+  function chatHtml(w){
+    var L = msgs(w), id = String(w.id);
+    return '<div class="ct"><div class="lh">שיחה עם ' + esc(who()) + '</div>' + L.map(function(m){ return '<div class="msg' + (m.me ? " me" : "") + (isNew(m) ? " new" : "") + '"><small>' + (m.me ? "אני" : esc(who())) + (m.on ? " · " + esc(m.on) : "") + (isNew(m) ? " · חדש" : "") + '</small>' + esc(m.t) + '</div>'; }).join("") +
+      '<textarea id="c_' + esc(id) + '" data-a="chat" data-k="' + esc(id) + '" rows="1" maxlength="1000" aria-label="הודעה ל' + esc(who()) + ' על ' + esc(w.name) + '" placeholder="הודעה ל' + esc(who()) + '">' + esc(CH[id] || "") + '</textarea><button type="button" class="b" data-a="c-send" data-k="' + esc(id) + '">שליחת הודעה</button></div>';
+  }
+  function actsHtml(w){
+    var A = ((D.adm || {}).acts || []).filter(function(a){ return a.w === w.id; }), T = { open: "מעוכב", dep: "ערבון ששמור אצל " + who(), void: "לא ישולם", free: "שוחרר לתשלום" };
+    return A.length ? '<div class="ct"><div class="lh">מה ' + esc(who()) + ' החליט</div>' + A.map(function(a){ return '<div class="ln"><div><b>' + esc(T[a.st] || "") + '</b><small>' + esc([a.t, a.why, a.until ? "עד " + dT(a.until) : ""].filter(Boolean).join(" · ")) + '</small></div><div class="a">' + money(a.a) + '</div></div>'; }).join("") + '</div>' : "";
+  }
+  function depsHtml(){
+    var L = ((D.adm || {}).deps || []).slice().sort(function(a, b){ return (a.back ? 1 : 0) - (b.back ? 1 : 0) || b.at - a.at; }); if (!L.length) return "";
+    return '<section class="card"><div class="eh"><div class="nm">ערבונות</div><div class="tot"><b>' + money(L.reduce(function(s, x){ return s + (x.back ? 0 : Number(x.a) || 0); }, 0)) + '</b></div></div><div class="mut">הכסף שמור אצל ' + esc(who()) + ' ולא יוצא לתשלום עד שהוא משחרר.</div>' +
+      L.map(function(x){ return '<div class="ln"><div><b>' + esc(x.n) + '</b><small>' + esc([x.why, "פעימה " + x.p, x.back ? "שוחרר לתשלום" : "שמור"].filter(Boolean).join(" · ")) + '</small></div><div class="a">' + money(x.a) + '</div></div>'; }).join("") + '</section>';
+  }
+  function newHtml(){
+    var L = W().filter(function(w){ return msgs(w).some(isNew); }); if (!L.length) return "";
+    return '<div class="card"><div class="lh">' + esc(who()) + ' כתב לך על</div><div class="chips">' + L.map(function(w){ return '<button type="button" data-a="jump" data-v="' + esc(w.id) + '">' + esc(w.name) + '</button>'; }).join("") + '</div></div>';
+  }
+  function sendChat(b){
+    var k = b.getAttribute("data-k"), w = W().find(function(x){ return String(x.id) === k; }), el = document.getElementById("c_" + k), t = (el ? el.value : CH[k] || "").trim(); if (!w || !t || sending) return;
+    sending = true; b.disabled = true;
+    var id = "m" + rnd(), m = { w: w.name, me: "m", t: t.slice(0, 1000), at: Date.now() }, u = { chatLast: id, seenAt: Date.now() }; u["chat." + id] = m;
+    ref.update(u).then(function(){ sending = false; if ((CH[k] || "").trim() === t) delete CH[k]; var n = document.getElementById("c_" + k); if (n && n.value.trim() === t) n.value = ""; D.chat = Object.assign({}, D.chat); D.chat[id] = m; soft(); toast("ההודעה נשלחה ל" + who()); })
+      .catch(function(e){ console.error(e); sending = false; b.disabled = false; toast("ההודעה לא נשלחה – בדוק אינטרנט ונסה שוב", true); });
+  }
+
   /* ---------- ציור ---------- */
   function headHtml(w, tot){ return '<div class="eh"><div class="row"><div class="av">' + esc(w.ini || "") + '</div><div class="nm">' + esc(w.name) + '</div></div>' + (tot ? '<div class="tot"><b>' + money((w.roles || []).reduce(function(s, r){ return s + (Number(r.a) || 0); }, 0)) + '</b></div>' : '') + '</div>'; }
   function roleHtml(w, r){
@@ -205,18 +240,20 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
       '<div class="stats"><div><small>תורנים</small><b>' + W().length + '</b></div><div><small>תורנויות</small><b>' + A.length + '</b></div>' + (lg ? '<div><small>רישומים</small><b style="color:#ecd08d">' + Object.keys(LOG).filter(function(i){ return LOG[i].i === D.inst; }).length + '</b></div>' : '<div><small>נבדקו</small><b style="color:#ecd08d">' + n + '/' + A.length + '</b></div>') + '</div><div class="saved" id="saved">כל סימון נשמר מיד</div></header>';
     if (!lg) h += '<div class="tabs" role="tablist"><button type="button" role="tab" data-a="tab" data-v="chk" class="' + (TAB === "chk" ? "on" : "") + '" aria-selected="' + (TAB === "chk") + '">בדיקת הפעימה</button><button type="button" role="tab" data-a="tab" data-v="log" class="' + (TAB === "log" ? "on" : "") + '" aria-selected="' + (TAB === "log") + '">יומן</button></div>';
     if (!W().length) h += '<div class="center">אין עדיין תורנים ברשימה.</div>';
+    h += newHtml();
     if (TAB === "chk") {
       if (D.status === "submitted") h += '<div class="card lock"><div class="info">' + svg(CHECK, 22) + '<div><b>הבדיקה נשלחה ל' + esc(who()) + '</b><br>אם משהו השתנה, בקש ממנו לפתוח שוב לסימון. היומן ממשיך לעבוד כרגיל.</div></div></div>';
       else if (left) h += '<button type="button" class="all" data-a="all">' + svg(CHECK, 20) + (n ? "כל השאר בוצע" : "הכול בוצע") + ' (' + left + ')</button>';
-      h += W().map(function(w){ return '<article class="card" id="c' + esc(w.id) + '">' + headHtml(w, true) + (w.roles || []).map(function(r){ return roleHtml(w, r); }).join("") + '</article>'; }).join("");
+      h += W().map(function(w){ return '<article class="card" id="c' + esc(w.id) + '">' + headHtml(w, true) + (w.roles || []).map(function(r){ return roleHtml(w, r); }).join("") + actsHtml(w) + chatHtml(w) + '</article>'; }).join("");
       if (editable() && A.length) h += '<section class="card send"><div style="font-size:13.5px;color:#cfd8e4">' + (held ? 'עיכוב של ' + money(held) + ' מתוך ' + money(tot) : 'אין עיכובים') + '</div><button type="button" class="big go" data-a="submit"' + (left ? " disabled" : "") + '>' + (left ? (left === 1 ? "נשארה עוד תורנות אחת" : "נשארו עוד " + left + " תורנויות") : "סיימתי, לשלוח ל" + esc(who())) + '</button></section>';
     } else {
       h += '<div class="card"><div class="info"><div>רשום כאן במשך הפעימה מי לא הגיע ומי עשה יפה. כשמגיע זמן התשלום, הרישומים מחכים לך ליד כל תורן. ' + esc(who()) + ' רואה את היומן, המנהל לא.</div></div></div>' + W().map(function(w, i){
         var L = logs(w);
-        return '<article class="card">' + headHtml(w) + '<div class="mut" style="margin-top:-6px">' + (w.roles || []).map(function(r){ return esc(r.t); }).join(" · ") + '</div><div class="lg">' + ["miss", "good", "note"].map(function(t){ return '<button type="button" class="' + t + '" data-a="log" data-i="' + i + '" data-v="' + t + '">' + LT[t] + '</button>'; }).join("") + '</div>' +
-          L.map(function(x){ return '<div class="le"><span>' + logLine(x) + '</span><button type="button" class="x" data-a="l-del" data-v="' + esc(x.id) + '" aria-label="הסרת הרישום">' + svg(X, 16) + '</button></div>'; }).join("") + '</article>';
+        return '<article class="card" id="l' + esc(w.id) + '">' + headHtml(w) + '<div class="mut" style="margin-top:-6px">' + (w.roles || []).map(function(r){ return esc(r.t); }).join(" · ") + '</div><div class="lg">' + ["miss", "good", "note"].map(function(t){ return '<button type="button" class="' + t + '" data-a="log" data-i="' + i + '" data-v="' + t + '">' + LT[t] + '</button>'; }).join("") + '</div>' +
+          L.map(function(x){ return '<div class="le"><span>' + logLine(x) + '</span><button type="button" class="x" data-a="l-del" data-v="' + esc(x.id) + '" aria-label="הסרת הרישום">' + svg(X, 16) + '</button></div>'; }).join("") + (lg ? actsHtml(w) + chatHtml(w) : "") + '</article>';
       }).join("");
     }
+    h += depsHtml();
     drawing = true; try { app.innerHTML = h + '</div>'; } finally { drawing = false; }
   }
   function soft(){
@@ -228,8 +265,10 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
   document.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]"); if (!b || !D) return;
     var a = b.getAttribute("data-a"), k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
-    if (/^(amt|note|date)$/.test(a)) return;
+    if (/^(amt|note|date|chat)$/.test(a)) return;
     if (a === "tab") { flush(); TAB = v; draw(); window.scrollTo(0, 0); return; }
+    if (a === "c-send") { sendChat(b); return; }
+    if (a === "jump") { var je = document.getElementById((TAB === "log" ? "l" : "c") + v); if (TAB === "log" && D.status !== "log") { TAB = "chk"; draw(); je = document.getElementById("c" + v); } if (je) { var ms = je.querySelector(".msg.new") || je; ms.scrollIntoView({ block: "center" }); } return; }
     if (a === "m-no") { unmodal(); return; }
     if (a === "log") { askLog(W()[Number(b.getAttribute("data-i"))], v); return; }
     if (a === "l-yes") { addLog(b); return; }
@@ -248,7 +287,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
     if (a === "until") { put([{ k: k, v: { until: v } }]); soft(); return; }
     if (a === "open") { OPEN = k; soft(); return; }
     if (a === "all") { put(all().filter(function(y){ return !dec(y.k).d; }).map(function(y){ return { k: y.k, v: { d: "ok" } }; })); soft(); return; }
-    if (a === "submit") { flush(); var H = all().filter(function(y){ return isHold(dec(y.k)); }).length; modal('<div class="h" style="font-size:19px">לשלוח ל' + esc(who()) + '?</div><div style="font-size:14.5px;line-height:1.6">' + (H ? (H === 1 ? "תורנות אחת" : H + " תורנויות") + " עם עיכוב, והשאר בוצעו." : "כל התורנויות בוצעו.") + '</div><div class="b2"><button type="button" data-a="s-yes" style="background:#155e4a;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#edf1f5">חזרה</button></div>'); return; }
+    if (a === "submit") { flush(); var Z = all().find(function(y){ return dec(y.k).d === "part" && !(dec(y.k).amt > 0) && y.r.a > 0; }); if (Z) { OPEN = Z.k; draw(); var zc = document.getElementById("a_" + Z.k); if (zc) { zc.scrollIntoView({ block: "center" }); zc.focus({ preventScroll: true }); } toast("כמה לעכב אצל " + Z.w.name + "? חסר סכום", true); return; } var H = all().filter(function(y){ return isHold(dec(y.k)); }).length; modal('<div class="h" style="font-size:19px">לשלוח ל' + esc(who()) + '?</div><div style="font-size:14.5px;line-height:1.6">' + (H ? (H === 1 ? "תורנות אחת" : H + " תורנויות") + " עם עיכוב, והשאר בוצעו." : "כל התורנויות בוצעו.") + '</div><div class="b2"><button type="button" data-a="s-yes" style="background:#155e4a;color:#fff">שליחה</button><button type="button" data-a="m-no" style="background:#edf1f5">חזרה</button></div>'); return; }
     if (a === "s-yes") {
       b.disabled = true; var t = Date.now();
       ref.get({ source: "server" }).then(function(s){
@@ -260,7 +299,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
     }
   });
   document.addEventListener("input", function(e){
-    var el = e.target, a = el.getAttribute && el.getAttribute("data-a"), k = el.getAttribute && el.getAttribute("data-k"); if ((a !== "amt" && a !== "note") || !editable()) return;
+    var el = e.target, a = el.getAttribute && el.getAttribute("data-a"), k = el.getAttribute && el.getAttribute("data-k"); if (a === "chat") { CH[k] = el.value; return; } if ((a !== "amt" && a !== "note") || !editable()) return;
     var id = a + k; if (saveT[id]) clearTimeout(saveT[id].t); saved("שומר…");
     var f = function(){ delete saveT[id]; var p = {}; p[a] = el.value; put([{ k: k, v: p }]); };
     saveT[id] = { f: f, t: setTimeout(f, 800) };
@@ -277,14 +316,16 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
   }
   if (!/^[A-Za-z0-9]{16,40}$/.test(token)) { app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור לא תקין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
   ref = db.collection("mashLinks").doc(token);
-  var first = true, last = "";
+  var first = true, last = "", last_ = Date.now();
   ref.onSnapshot(function(s){
     if (!s.exists) { if (s.metadata.fromCache) return; app.innerHTML = '<div class="center"><h2>העמוד הזה לא זמין</h2>הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי.</div>'; return; }
     if (s.metadata.hasPendingWrites && !first) return;
-    var v = s.data() || {}, g = JSON.stringify([v.workers, v.dec, v.log, v.status, v.inst, v.label]);
+    var v = s.data() || {}, g = JSON.stringify([v.workers, v.dec, v.log, v.status, v.inst, v.label, v.chat, v.adm]);
+    if (BASE === null) BASE = Number(v.seenAt) || 0;
     var changed = !first && D && D.updatedAt !== v.updatedAt && JSON.stringify(D.workers) !== JSON.stringify(v.workers);
     take(v); if (g === last) return; last = g;
-    soft(); if (changed) toast(who() + " עדכן את רשימת התורנים. מה שסימנת נשמר.");
+    var nm = !first && W().some(function(w){ return msgs(w).some(function(m){ return isNew(m) && m.at > (last_ || 0); }); }); last_ = Date.now();
+    soft(); if (nm) toast("הודעה חדשה מ" + who()); else if (changed) toast(who() + " עדכן את רשימת התורנים. מה שסימנת נשמר.");
     if (first) { first = false; var u = { seenAt: Date.now() }; if (!v.firstSeenAt) u.firstSeenAt = u.seenAt; ref.update(u).catch(function(){}); }
   }, function(e){ console.error(e); app.innerHTML = '<div class="center">' + (e && e.code === "permission-denied" ? "הקישור הזה כבר לא זמין. אפשר לבקש קישור חדש מנפתלי." : "לא הצלחתי לפתוח את הקישור. בדוק אינטרנט ונסה שוב.") + '</div>'; });
 })();
