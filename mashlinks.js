@@ -252,7 +252,7 @@
   window.mhHeldRender = function(){
     var box = document.getElementById("staffHeld"); if (!box) return;
     if (box.contains(document.activeElement) && document.activeElement.type === "date") return;
-    var all = heldList(), L = all.filter(function(x){ return !x.h.dep; }), dp = depHtml(all.filter(function(x){ return x.h.dep; })); if (!L.length) { box.innerHTML = dp; return; }
+    var all = heldList(), L = all.filter(function(x){ return !x.h.dep; }), dp = depHtml(all.filter(function(x){ return x.h.dep; })); if (!L.length) { box.innerHTML = cutsHtml() + dp; return; }
     var sum = L.filter(function(x){ return x.open; }).reduce(function(s, x){ return s + x.amt; }, 0);
     box.innerHTML = '<div class="mh-card"><div class="ml-rh"><b class="mh-t">תשלומים מעוכבים</b><b class="mh-sum">' + money(sum) + '</b></div>' + L.map(function(x){
       var h = x.h, d = due(h) && x.open, full = h.all ? "כל התורנות" : "חלק מהתורנות", at = 'data-mh-k="' + esc(x.key) + '"';
@@ -262,7 +262,7 @@
           '<div class="ml-btns"><button type="button" class="ml-b green" data-mh="free" ' + at + '>לשחרר לתשלום</button><button type="button" class="ml-b" data-mh="row" data-i="' + x.i + '" data-id="' + x.r.id + '">טיפול ותגובה</button><label class="ml-b mh-date">מועד<input type="date" data-mh-until ' + at + ' value="' + esc(h.until || "") + '"></label>' +
           '<label class="mh-ck"><input type="checkbox" data-mh-share ' + at + (h.share ? " checked" : "") + '>להראות את הסיבה למנהל</label></div>'
         : '<div class="ml-rh"><b class="mh-ok">✓ שוחרר לתשלום</b><button type="button" class="ml-lnk" data-mh="unfree" ' + at + '>ביטול השחרור</button></div>') + '</div>';
-    }).join("") + '<div class="ml-fine"><span>הסכום בכרטסת לא משתנה. החלק המעוכב לא נכנס להעברה עד שתשחרר. הסיבות לא מופיעות בדוח למנהל החשבונות ובקבצים.</span></div></div>' + dp;
+    }).join("") + '<div class="ml-fine"><span>הסכום בכרטסת לא משתנה. החלק המעוכב לא נכנס להעברה עד שתשחרר. הסיבות לא מופיעות בדוח למנהל החשבונות ובקבצים.</span></div></div>' + cutsHtml() + dp;
   };
   function depHtml(L){
     if (!L.length) return "";
@@ -278,8 +278,9 @@
   var KD = {
     hold: ["לעכב", "הסכום מחכה אצלך עד שתשחרר אותו.", "מעוכב", "לעכב את הסכום"],
     dep: ["ערבון", "הסכום לא יוצא לתשלום ונשמר אצלך כערבון עד שתשחרר. רק אתה והמשגיח רואים.", "ערבון ששמור אצלך", "לשמור כערבון"],
-    no: ["לא לשלם", "הסכום יורד מהתשלום ולא עובר לפעימה הבאה. הסיבה והתאריך נשמרים.", "לא ישולם", "לרשום שלא ישולם"]
+    no: ["הורדה", "הסכום יורד מהתשלום ולא ישולם. הסכום, התאריך, מי ביקש והסיבה נשמרים בכרטסת.", "הורדה", "לרשום הורדה"]
   };
+  var WHO = ["המנהל", "המשגיח", "החלטה שלי"];
   function hsum(row, f){ return staffHolds(row).filter(f).reduce(function(s, h){ return s + staffHoldAmt(row, h); }, 0); }
   function reqs(row, key){ return staffHolds(row).filter(function(h){ return h.status === "open" && !isAct(h) && (!key || h.key === key); }); }
   /* כמה אפשר לרשום: ערבון ואי-תשלום יכולים "לקחת" גם ממה שהמשגיח ביקש לעכב. אחרי ששולם – רק ממה שמעוכב */
@@ -310,6 +311,7 @@
     }
     var h = { id: "a_" + Date.now().toString(36) + rnd(4), key: p.key || "", role: l ? l.t : "חלק מהתשלום", all: false, amt: amt, why: String(p.why || "").trim().slice(0, 300), note: "", sm: !!p.sm, until: p.kind === "hold" ? p.until || "" : "", at: Date.now(), status: p.kind === "no" ? "void" : "open" };
     if (p.kind === "dep") h.dep = true;
+    if (p.kind === "no" && p.who) h.who = p.who;
     if (fr) h.cut = true;
     if (took.length) h.took = took;
     row.holds = staffHolds(row).concat([h]);
@@ -346,7 +348,7 @@
       .catch(function(e){ console.error(e); PD.sending = false; toast("התגובה לא נשלחה – בדוק אינטרנט ונסה שוב", 5000); });
   }
   function rowBy(id){ return rows(CUR).find(function(r){ return String(r.id) === String(id); }); }
-  function openRow(i, id){ if (CUR < 0) window.mhOpen(i); CUR = i; VIEW = "w:" + id; PD = { kind: "hold", key: "", amt: "", why: "", sm: true, until: "", rep: "", err: "" }; render(); var m = document.getElementById("mhModal"); if (m) m.scrollTop = 0; var r = rowBy(id); if (r) markSeen(r.name); }
+  function openRow(i, id, kind){ if (CUR < 0) window.mhOpen(i); CUR = i; VIEW = "w:" + id; PD = { kind: kind || "no", who: "", key: "", amt: "", why: "", sm: true, until: "", rep: "", err: "" }; render(); var m = document.getElementById("mhModal"); if (m) m.scrollTop = 0; var r = rowBy(id); if (r) markSeen(r.name); }
   function rowHtml(row){
     var L = staffKeyedLines(row).filter(function(l){ return l.a > 0; }), P = PD, nm = String(row.name).trim(), inL = !!LINK && (belongs(LINK, CUR) && LINK.workers.some(function(w){ return w.id === row.id; }) || msgsOf(nm).length > 0), M = inL ? msgsOf(nm) : [];
     var h = '<div class="ml-sec"><div class="ml-rh"><button type="button" class="ml-lnk" data-mh="back">‹ לכל הרשימה</button></div><div class="ml-rh mh-big"><b>' + esc(nm) + '</b><b>' + money(staffFullTotal(row)) + '</b></div>' +
@@ -354,20 +356,39 @@
     if (inL) h += '<div class="ml-sec"><div class="ml-t">שיחה עם המשגיח</div>' + (M.length ? '<div class="mh-chat">' + M.map(function(m){ return '<div class="' + (m.me ? "me" : "") + '"><small>' + (m.me ? "אני" : "המשגיח") + (m.on ? " · " + esc(m.on) : "") + (m.at ? " · " + esc(dtTxt(m.at)) : "") + '</small>' + esc(m.t) + '</div>'; }).join("") + '</div>' : '<div class="ml-s">עוד לא כתבתם על התורן הזה.</div>') +
       '<label class="mh-fl">התגובה שלך<textarea id="mhRep" data-mh-pd="rep" rows="2" maxlength="1000">' + esc(P.rep) + '</textarea></label><div class="ml-btns"><button type="button" class="ml-b dark" data-mh="say">שליחת תגובה</button>' + (P.sent ? '<button type="button" class="ml-b" data-mh="tell">להודיע לו בוואטסאפ</button>' : '') + '</div><div class="ml-s">התגובה מופיעה אצלו בקישור הקבוע. המנהל לא רואה את השיחה.</div></div>';
     var K = P.kind, room = roomOf(row, K, P.key), chip = function(on, attr, t){ return '<button type="button" class="ml-b' + (on ? " dark" : "") + '" aria-pressed="' + on + '" ' + attr + '>' + esc(t) + '</button>'; };
-    h += '<div class="ml-sec"><div class="ml-t">מה עושים עם התשלום</div><div class="ml-btns three mh-3">' + ["hold", "dep", "no"].map(function(k){ return chip(K === k, 'data-mh="kind" data-v="' + k + '"', KD[k][0]); }).join("") + '</div><div class="ml-s">' + KD[K][1] + '</div>' +
+    h += '<div class="ml-sec"><div class="ml-t">מה עושים עם התשלום</div><div class="ml-btns three mh-3">' + ["no", "hold", "dep"].map(function(k){ return chip(K === k, 'data-mh="kind" data-v="' + k + '"', KD[k][0]); }).join("") + '</div><div class="ml-s">' + KD[K][1] + '</div>' +
       '<div class="mh-fl">על מה</div><div class="ml-btns">' + chip(!P.key && !P.all, 'data-mh="scope" data-v=""', "חלק מהסכום") + chip(!!P.all, 'data-mh="scope" data-v="*"', "כל התשלום") + (L.length > 1 ? L.map(function(l){ return chip(P.key === l.k, 'data-mh="scope" data-v="' + esc(l.k) + '"', l.t); }).join("") : "") + '</div>' +
       '<div class="ml-g3 mh-g2"><label>סכום בש״ח<input id="mhAmt" data-mh-pd="amt" inputmode="decimal" value="' + esc(P.amt) + '" autocomplete="off"></label><label>סיבה<input id="mhWhy" data-mh-pd="why" maxlength="300" value="' + esc(P.why) + '" autocomplete="off"></label>' + (K === "hold" ? '<label>תזכורת בתאריך (לא חובה)<input type="date" id="mhUn" data-mh-pd="until" value="' + esc(P.until) + '"></label>' : '') + '</div>' +
+      (K === "no" ? '<div class="mh-fl">מי ביקש (לא חובה)</div><div class="ml-btns">' + WHO.map(function(t){ return chip(P.who === t, 'data-mh="by" data-v="' + t + '"', t); }).join("") + '</div>' : '') +
       '<div class="ml-s">אפשר לרשום כאן עד ' + money(room) + '</div>' + (inL || K === "dep" ? '<label class="mh-ck"><input type="checkbox" data-mh-pd="sm"' + (P.sm ? " checked" : "") + '>להראות את הסיבה למשגיח</label>' : '') +
       (P.err ? '<div class="ml-warn sm" role="alert">' + esc(P.err) + '</div>' : '') + '<div class="ml-btns"><button type="button" class="ml-b green" data-mh="doact">' + KD[K][3] + '</button></div></div>';
     var rq = reqs(row, "").filter(function(x){ return staffHoldAmt(row, x) > 0; }), A = staffHolds(row).filter(function(x){ return isAct(x) && (x.status === "open" || x.status === "void"); }), mv = hsum(row, function(x){ return x.status === "split" || x.status === "moved"; });
     h += '<div class="ml-sec"><div class="ml-t">כמה יוצא בפועל</div><div class="ml-rh"><span>הסכום בכרטסת</span><b>' + money(staffFullTotal(row)) + '</b></div>' +
       rq.map(function(x){ return '<div class="ml-rh mh-ln"><span><b>מעוכב לבקשת המשגיח</b><small>' + esc([x.role, x.why].filter(Boolean).join(" · ")) + '</small></span><span><b>' + money(staffHoldAmt(row, x)) + '</b> <button type="button" class="ml-lnk" data-mh="free" data-mh-k="' + esc(CUR + "|" + row.id + "|" + x.id) + '">שחרור</button></span></div>'; }).join("") +
-      A.map(function(x){ var k = x.status === "void" ? "no" : x.dep ? "dep" : "hold"; return '<div class="ml-rh mh-ln"><span><b class="mh-k-' + k + '">' + KD[k][2] + '</b><small>' + esc([x.key ? x.role : "", x.why || "לא נכתבה סיבה", new Date(x.at).toLocaleDateString("he-IL"), x.sm ? "" : "הסיבה מוסתרת מהמשגיח"].filter(Boolean).join(" · ")) + '</small></span><span><b>' + money(staffHoldAmt(row, x)) + '</b> ' + (k !== "no" ? '<button type="button" class="ml-lnk" data-mh="free" data-mh-k="' + esc(CUR + "|" + row.id + "|" + x.id) + '">שחרור</button> ' : '') + '<button type="button" class="ml-lnk" data-mh="unact" data-v="' + esc(x.id) + '">ביטול</button></span></div>'; }).join("") +
+      A.map(function(x){ var k = x.status === "void" ? "no" : x.dep ? "dep" : "hold"; return '<div class="ml-rh mh-ln"><span><b class="mh-k-' + k + '">' + KD[k][2] + '</b><small>' + esc([x.key ? x.role : "", x.who ? "ביקש: " + x.who : "", x.why || "לא נכתבה סיבה", new Date(x.at).toLocaleDateString("he-IL"), x.sm ? "" : "הסיבה מוסתרת מהמשגיח"].filter(Boolean).join(" · ")) + '</small></span><span><b>' + money(staffHoldAmt(row, x)) + '</b> ' + (k !== "no" ? '<button type="button" class="ml-lnk" data-mh="free" data-mh-k="' + esc(CUR + "|" + row.id + "|" + x.id) + '">שחרור</button> ' : '') + '<button type="button" class="ml-lnk" data-mh="unact" data-v="' + esc(x.id) + '">ביטול</button></span></div>'; }).join("") +
       (mv > 0 ? '<div class="ml-rh mh-ln"><span>עבר לשורה אחרת</span><b>' + money(mv) + '</b></div>' : '') +
       '<div class="ml-rh mh-big mh-ln"><b>' + (isStaffFrozen(row) ? "שולם" : "להעברה עכשיו") + '</b><b class="mh-ok">' + money(staffPayable(row)) + '</b></div>' + (row.sentAt && !isStaffFrozen(row) ? '<div class="ml-warn sm">התשלום כבר נשלח למנהל החשבונות. שינוי כאן מעדכן את הסכום אצלו, וכדאי להודיע לו.</div>' : '') + '</div>';
     return h;
   }
-  window.mhRowBtn = function(row){ if (!isAdmin() || !row || !String(row.name || "").trim()) return ""; var n = unread(row.name); return '<button type="button" class="btn ghost' + (n ? " mh-new" : "") + '" data-mh="row" data-mh-row data-mh-nm="' + esc(row.name) + '" data-id="' + row.id + '">עיכוב, ערבון ושיחה</button>'; };
+  function cutTxt(x){ return [x.on, x.by ? "ביקש: " + x.by : "", x.why || "לא נכתבה סיבה", x.at ? new Date(x.at).toLocaleDateString("he-IL") : ""].filter(Boolean).join(" · "); }
+  /* בתוך הכרטסת: ההורדות שנרשמו, וכפתור לרישום הורדה */
+  window.mhCutsHtml = function(row){
+    if (!isAdmin() || !String(row.name || "").trim()) return "";
+    var L = staffCuts(row), add = '<button type="button" class="sc-link-btn" data-mh="row" data-kind="no" data-id="' + row.id + '">+ רישום הורדה</button>';
+    return '<div class="sc-section"><div class="sc-section-title"><span>הורדות מהתשלום</span>' + (L.length ? '<b class="mh-k-no">−' + money(staffVoid(row)) + '</b>' : add) + '</div>' +
+      L.map(function(x){ return '<div class="ml-rh mh-ln"><span>' + esc(cutTxt(x)) + '</span><b>−' + money(x.amount) + '</b></div>'; }).join("") + (L.length ? '<div style="margin-top:8px">' + add + '</div>' : '') + '</div>';
+  };
+  /* רשימה מרוכזת בטאב הצוות: כל ההורדות, מכל הפעימות */
+  function cutsHtml(){
+    var G = [], sum = 0;
+    (data.installments || []).forEach(function(a, i){ (a || []).forEach(function(r){ if (r) staffCuts(r).forEach(function(x){ G.push({ i: i, r: r, x: x }); sum += x.amount; }); }); });
+    if (!G.length) return "";
+    G.sort(function(a, b){ return b.i - a.i || b.x.at - a.x.at; });
+    return '<div class="mh-card mh-cuts"><div class="ml-rh"><b class="mh-t">הורדות מהתשלומים</b><b class="mh-sum">' + money(sum) + '</b></div>' + G.map(function(g){
+      return '<div class="ml-rh mh-ln"><span><b>' + esc(g.r.name) + '</b><small>פעימה ' + (g.i + 1) + ' · ' + esc(cutTxt(g.x)) + '</small></span><span><b>' + money(g.x.amount) + '</b><button type="button" class="ml-lnk" data-mh="row" data-kind="no" data-i="' + g.i + '" data-id="' + g.r.id + '">פתיחה</button></span></div>';
+    }).join("") + '<div class="ml-fine"><span>הסכום המקורי נשאר בכרטסת, וההורדה רשומה בנפרד. למנהל החשבונות מגיע רק הסכום אחרי ההורדה. לביטול: "פתיחה" ואז "ביטול".</span></div></div>';
+  }
+  window.mhRowBtn = function(row){ if (!isAdmin() || !row || !String(row.name || "").trim()) return ""; var n = unread(row.name); return '<button type="button" class="btn ghost' + (n ? " mh-new" : "") + '" data-mh="row" data-mh-row data-mh-nm="' + esc(row.name) + '" data-id="' + row.id + '">הורדה, עיכוב וערבון</button>'; };
   function pdIn(e){ var el = e.target, k = el.getAttribute && el.getAttribute("data-mh-pd"); if (!k) return; PD[k] = el.type === "checkbox" ? el.checked : el.value; if (k === "amt" && e.type === "input") { PD.all = false; PD.err = ""; } }
   document.addEventListener("input", pdIn); document.addEventListener("change", pdIn);
   function splitKey(k){ var p = String(k).split("|"); return [Number(p[0]), Number(p[1]), p.slice(2).join("|")]; }
@@ -460,7 +481,7 @@
     if (a === "close") { close(); return; }
     if (a === "probe") { probe().then(render); return; }
     if (a === "start") { start(CUR, b.getAttribute("data-mode"), b.getAttribute("data-how")); return; }
-    if (a === "row") { var ri = b.getAttribute("data-i"), rid = b.getAttribute("data-id"); if (ri === null) { ri = (data.installments || []).findIndex(function(x){ return (x || []).some(function(r){ return r && String(r.id) === rid; }); }); } if (Number(ri) >= 0) openRow(Number(ri), rid); return; }
+    if (a === "row") { var ri = b.getAttribute("data-i"), rid = b.getAttribute("data-id"); if (ri === null) { ri = (data.installments || []).findIndex(function(x){ return (x || []).some(function(r){ return r && String(r.id) === rid; }); }); } if (Number(ri) >= 0) openRow(Number(ri), rid, b.getAttribute("data-kind")); return; }
     if (a === "back") { VIEW = ""; render(); return; }
     if (VIEW.indexOf("w:") === 0) {
       var wr = rowBy(VIEW.slice(2)); if (!wr) return;
@@ -469,12 +490,13 @@
         if (PD.key || PD.all) PD.amt = String(roomOf(wr, PD.kind, PD.key)); else if (a === "scope") PD.amt = "";
         PD.err = ""; render(); return;
       }
+      if (a === "by") { PD.who = PD.who === b.getAttribute("data-v") ? "" : b.getAttribute("data-v"); render(); return; }
       if (a === "say") { sendMsg(wr); return; }
       if (a === "tell") { var tx = hello() + "\nהשבתי לך בקישור של התורנים:\n🔗 " + urlOf(); try { openOutLink(wa(tx)); } catch (e) { window.open(wa(tx), "_blank"); } return; }
       if (a === "doact" || a === "unact") {
-        var er = a === "doact" ? addAct(wr, { kind: PD.kind, key: PD.key, amt: parseFloat(String(PD.amt).replace(/,/g, "")), why: PD.why, sm: PD.sm, until: PD.until }) : undoAct(wr, b.getAttribute("data-v"));
+        var er = a === "doact" ? addAct(wr, { kind: PD.kind, key: PD.key, amt: parseFloat(String(PD.amt).replace(/,/g, "")), why: PD.why, sm: PD.sm, until: PD.until, who: PD.who }) : undoAct(wr, b.getAttribute("data-v"));
         if (er) { if (a === "doact") { PD.err = er; render(); } else toast(er, 5000); return; }
-        if (a === "doact") { PD.amt = ""; PD.why = ""; PD.key = ""; PD.all = false; PD.until = ""; } PD.err = "";
+        if (a === "doact") { PD.amt = ""; PD.why = ""; PD.key = ""; PD.all = false; PD.until = ""; PD.who = ""; } PD.err = "";
         after(); render(); toast(a === "doact" ? "נרשם. להעברה עכשיו: " + money(staffPayable(wr)) : "בוטל"); return;
       }
     }
@@ -544,7 +566,7 @@
     h += '<div class="ml-sec"><div class="ml-rh"><div class="ml-t">התורנים</div>' + (c.held ? '<button type="button" class="ml-lnk" data-mh="held">לרשימת המעוכבים ›</button>' : "") + '</div>' + W.map(function(w){
       var row = rowOf(CUR, w);
       var un = unread(w.name), dz = row ? staffDep(row) : 0, vz = row ? staffVoid(row) : 0;
-      return '<div class="ml-w"><div class="ml-rh"><b>' + esc(w.name) + '</b><button type="button" class="ml-b sm' + (un ? " gold" : "") + '" data-mh="row" data-i="' + CUR + '" data-id="' + w.id + '">' + (un ? "הודעה חדשה" : "תגובה וטיפול") + '</button></div>' + (dz || vz ? '<div class="ml-s">' + [dz ? "ערבון " + money(dz) : "", vz ? "לא ישולם " + money(vz) : ""].filter(Boolean).join(" · ") + '</div>' : "") + w.roles.map(function(x){
+      return '<div class="ml-w"><div class="ml-rh"><b>' + esc(w.name) + '</b><button type="button" class="ml-b sm' + (un ? " gold" : "") + '" data-mh="row" data-i="' + CUR + '" data-id="' + w.id + '">' + (un ? "הודעה חדשה" : "תגובה וטיפול") + '</button></div>' + (dz || vz ? '<div class="ml-s">' + [dz ? "ערבון " + money(dz) : "", vz ? "הורדה " + money(vz) : ""].filter(Boolean).join(" · ") + '</div>' : "") + w.roles.map(function(x){
         var m = (LINK.dec || {})["w" + w.id + "_" + x.k] || {}, hd = row && staffHolds(row).find(function(y){ return y.key === x.k; }), t = "טרם נבדק", cl = "";
         if (m.d === "ok") { t = "בוצע"; cl = "ok"; }
         else if (m.d) { t = hd && hd.status !== "open" ? (hd.status === "moved" ? "עבר לפעימה הבאה" : hd.status === "done" ? "טופל" : "שוחרר") : "לעכב " + money(hd ? staffHoldAmt(row, hd) : (m.d === "all" ? x.a : m.amt)); cl = hd && hd.status !== "open" ? "ok" : "q"; }
@@ -565,6 +587,7 @@
   window.mhChips = function(r){
     var o = [], M = r.mash || {}, held = staffHeldPlain(r), rq = Math.min(held, reqs(r, "").reduce(function(s, h){ return s + staffHoldAmt(r, h); }, 0));
     if (rq > 0) o.push(["warn", "המשגיח: לעכב " + money(rq)]);
+    if (staffVoid(r) > 0) o.push(["warn", "הורדה " + money(staffVoid(r))]);
     if (held - rq > 0.005) o.push(["warn", "מעוכב " + money(held - rq)]);
     if (!(held > 0) && Object.keys(M).some(function(k){ return M[k].d === "ok"; })) o.push(["ok", "המשגיח: בוצע"]);
     if (Object.keys(M).some(function(k){ return M[k].late; })) o.push(["bad", "המשגיח ביקש לעכב אחרי התשלום"]);
@@ -596,7 +619,7 @@
     '.mh-h{background:#fff;border:2px solid transparent;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}.mh-h.due{border-color:#b98f3c}.mh-h.ok{border-color:#155e4a}.mh-h small{display:block;font-size:12.5px;color:#526078}.mh-am{text-align:left}.mh-s{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;line-height:1.5}.mh-s .bad{color:#a8341d}.mh-ok{color:#14643a}' +
     '.mh-date{position:relative}.mh-date input{border:0;background:transparent;font:inherit;font-size:13.5px;min-height:40px;width:auto;padding:0}.mh-ck{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13.5px;cursor:pointer}.mh-ck input{width:20px;height:20px;accent-color:#101c30}' +
     '#mhBox textarea{font:inherit;font-size:16px;border:1.5px solid rgba(16,28,48,.15);border-radius:12px;padding:9px 11px;background:#fff;color:#101c30;width:100%;resize:vertical}.mh-fl{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:#526078}.mh-big{font-size:19px}.mh-ln{border-top:1px solid #dbe3ea;padding-top:9px}.mh-ln small{display:block;color:#526078;font-size:13px}.mh-ln>span:first-child{flex:1;min-width:0}.mh-ln .ml-lnk{color:#0d4f5c;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-inline-start:12px}' +
-    '.mh-chat{display:flex;flex-direction:column;gap:7px}.mh-chat>div{max-width:88%;border-radius:12px;padding:8px 12px;align-self:flex-end;background:#edf1f5;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.mh-chat>div.me{align-self:flex-start;background:#e0f0ea}.mh-chat small{display:block;font-size:12.5px;color:#526078}.mh-k-hold{color:#785200}.mh-k-dep{color:#0d4f5c}.mh-k-no{color:#a8341d}.mh-dep{border-color:#c5dde3}.mh-dep .mh-sum{color:#0d4f5c}.mh-new{border-color:#b98f3c!important;background:#f8edd2!important}#mhBox .ml-btns.three.mh-3{grid-template-columns:repeat(3,minmax(0,1fr))}#mhBox .mh-3 .ml-b{padding:0 6px}' +
+    '.mh-chat{display:flex;flex-direction:column;gap:7px}.mh-chat>div{max-width:88%;border-radius:12px;padding:8px 12px;align-self:flex-end;background:#edf1f5;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.mh-chat>div.me{align-self:flex-start;background:#e0f0ea}.mh-chat small{display:block;font-size:12.5px;color:#526078}.mh-k-hold{color:#785200}.mh-k-dep{color:#0d4f5c}.mh-k-no{color:#a8341d}.mh-dep{border-color:#c5dde3}.mh-dep .mh-sum{color:#0d4f5c}.mh-cuts{border-color:#f0d3ca}.mh-cuts .mh-sum{color:#a8341d}.mh-new{border-color:#b98f3c!important;background:#f8edd2!important}#mhBox .ml-btns.three.mh-3{grid-template-columns:repeat(3,minmax(0,1fr))}#mhBox .mh-3 .ml-b{padding:0 6px}' +
     '@media (max-width:560px){#mhModal{padding:0}#mhBox{border-radius:0;min-height:100%;padding:12px 10px}.mh-g2{grid-template-columns:1fr!important}}';
   document.head.appendChild(st);
   var tries = 0;

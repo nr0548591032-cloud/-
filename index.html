@@ -1425,9 +1425,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261176">
-<link rel="stylesheet" href="shell.css?v=20261176">
-<link rel="stylesheet" href="lux.css?v=20261176">
+<link rel="stylesheet" href="theme.css?v=20261177">
+<link rel="stylesheet" href="shell.css?v=20261177">
+<link rel="stylesheet" href="lux.css?v=20261177">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3858,7 +3858,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261176; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261177; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -11987,6 +11987,8 @@ function staffHeldOut(row){ return staffHolds(row).length ? staffHoldSum(row, ["
 /* מתוך המעוכב: כמה ערבון, כמה עיכוב רגיל (רק זה מוצג למנהל ובקבצים), וכמה הוחלט לא לשלם */
 function staffDep(row){ return Math.min(staffHeld(row), staffHolds(row).filter(h => h.dep && h.status === "open").reduce((s, h) => s + staffHoldAmt(row, h), 0)); }
 function staffHeldPlain(row){ return Math.max(0, staffHeld(row) - staffDep(row)); }
+/* הורדות מהתשלום (status void): סכום, תאריך, מי ביקש וסיבה. הכרטסת ממשיכה להראות את הסכום המקורי */
+function staffCuts(row){ return staffHolds(row).filter(h => h.status === "void").map(h => ({ id: h.id, amount: staffHoldAmt(row, h), at: h.at || 0, why: String(h.why || "").trim(), by: String(h.who || "").trim(), on: h.key ? String(h.role || "").trim() : "" })).filter(x => x.amount > 0); }
 function staffVoid(row){ return staffHolds(row).length ? staffHoldSum(row, ["void"]) : 0; }
 /* שורה ששולמה מחזירה את הסכום שננעל ברגע התשלום */
 function computeStaffTotal(row){
@@ -12101,7 +12103,7 @@ function staffHeadPillsHtml(row){
   const heldNow = staffHeldPlain(row), depNow = staffDep(row), voidNow = staffVoid(row);
   if(heldNow > 0) html += `<span class="sc-flag" title="החלק המעוכב לא נכלל בהעברה עד שתשחרר">${svgIcon('lock',12)} מעוכב ${fmtMoney(heldNow)}</span>`;
   if(depNow > 0) html += `<span class="sc-flag" title="ערבון ששמור אצלך ולא יוצא לתשלום עד שתשחרר">${svgIcon('lock',12)} ערבון ${fmtMoney(depNow)}</span>`;
-  if(voidNow > 0) html += `<span class="sc-flag" title="הוחלט לא לשלם את הסכום הזה">לא ישולם ${fmtMoney(voidNow)}</span>`;
+  if(voidNow > 0) html += `<span class="sc-flag" title="הורדה מהתשלום">הורדה ${fmtMoney(voidNow)}</span>`;
   if(staffFrozenMismatch(row)) html += `<span class="sc-flag" title="הסכום ששולם שונה מהחישוב הנוכחי">${svgIcon('alert',12)} שונה מהחישוב</span>`;
   if(!isStaffFrozen(row) && staffShortRoles(row, staffRowInstallmentIndex(row.id)).length) html += `<span class="sc-flag" title="יש תפקיד שמחושב לפחות חודשים מהפעימה">${svgIcon('alert',12)} חסרים חודשים</span>`;
   return html;
@@ -12160,7 +12162,7 @@ function staffGrandInner(row){
       <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${mismatch ? `<button type="button" class="sc-link-btn" onclick="refreshFrozenStaffTotal(${row.id})">עדכון לסכום החדש</button>` : ""}<b>${fmtMoney(row.paidTotal)}</b></span>`;
   }
   const held = staffHeld(row), dep = staffDep(row), pl = staffHeldPlain(row), vd = staffVoid(row), out = Math.max(0, staffHeldOut(row) - vd);
-  if(held || out || vd) return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)<span class="sc-frozen-note" style="display:block">${[pl > 0 ? "מעוכב: " + fmtMoney(pl) : "", dep > 0 ? "ערבון: " + fmtMoney(dep) : "", held ? "להעברה עכשיו: " + fmtMoney(staffPayable(row)) : "", vd ? "לא ישולם: " + fmtMoney(vd) : "", out ? "עבר לשורה אחרת: " + fmtMoney(out) : ""].filter(Boolean).join(" · ")}</span></span><b>${fmtMoney(computeStaffTotal(row))}</b>`;
+  if(held || out || vd) return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)<span class="sc-frozen-note" style="display:block">${[pl > 0 ? "מעוכב: " + fmtMoney(pl) : "", dep > 0 ? "ערבון: " + fmtMoney(dep) : "", held ? "להעברה עכשיו: " + fmtMoney(staffPayable(row)) : "", vd ? "הורדה: " + fmtMoney(vd) : "", out ? "עבר לשורה אחרת: " + fmtMoney(out) : ""].filter(Boolean).join(" · ")}</span></span><b>${fmtMoney(computeStaffTotal(row))}</b>`;
   return `<span>סה"כ לתשלום (כל התפקידים והתשלומים)</span><b>${fmtMoney(live)}</b>`;
 }
 function staffStartSelectHtml(r, instIdx, attrs){
@@ -12234,6 +12236,7 @@ function buildStaffRowElement(row){
         <div class="sc-section-title"><span>פרטי בנק</span></div>
         <div class="sc-bank">${staffBankInner(row)}</div>
       </div>
+      ${typeof window.mhCutsHtml === "function" ? window.mhCutsHtml(row) : ""}
       <div class="sc-grand">${staffGrandInner(row)}</div>
       <div class="sc-actions">
         ${typeof window.mhRowBtn === "function" ? window.mhRowBtn(row) : ""}
@@ -14889,7 +14892,7 @@ function payDetail(row, instIdx){
   }));
   const one = (row.onePayments || []).filter(p => p && (parseFloat(p.amount) || 0) !== 0)
     .map(p => ({ desc: String(p.desc || "").trim() || "תשלום חד-פעמי", date: p.date || "", amount: parseFloat(p.amount) || 0 }));
-  return { lines, one, total: computeStaffTotal(row), frozen: isStaffFrozen(row), mismatch: staffFrozenMismatch(row) };
+  return { lines, one, cuts: staffCuts(row), total: computeStaffTotal(row), frozen: isStaffFrozen(row), mismatch: staffFrozenMismatch(row) };
 }
 function payMonthsLabel(row, instIdx){
   const L = payDetail(row, instIdx).lines;
@@ -15249,6 +15252,7 @@ function pfxPrint(){
       d.lines.forEach(l => rows.push(`<tr><td>${E(l.role)}${l.start ? ` <small>(${E(l.start)})</small>` : ""}${o.raises ? l.raises.map(x => `<div class="rs">העלאה מ${E(x.from)}: ${fmtMoney(x.monthly)}</div>`).join("") : ""}</td>${o.rates ? `<td>${fmtMoney(l.monthly)}</td><td>${l.monthsEmpty ? "1" : l.monthCount}</td>` : ""}<td class="n">${fmtMoney(l.base)}</td></tr>`));
       if(o.one) d.one.forEach(p => rows.push(`<tr><td>חד-פעמי: ${E(p.desc)}${p.date ? ` (${E(payDateLabel(p.date))})` : ""}</td>${o.rates ? "<td>—</td><td>—</td>" : ""}<td class="n">${fmtMoney(p.amount)}</td></tr>`));
       if(o.ded) d.lines.filter(l => l.deduct > 0.005).forEach(l => rows.push(`<tr><td>ניכוי: ${l.missing} ימים חסרים (${E(l.role)})</td>${o.rates ? "<td>—</td><td>—</td>" : ""}<td class="n dn">−${fmtMoney(l.deduct)}</td></tr>`));
+      d.cuts.forEach(x => rows.push(`<tr><td>הורדה${x.on ? ": " + E(x.on) : ""}${x.at ? ` (${E(payDateLabel(x.at))})` : ""}</td>${o.rates ? "<td>—</td><td>—</td>" : ""}<td class="n dn">−${fmtMoney(x.amount)}</td></tr>`));
       const extra = [];
       if(d.mismatch) extra.push("הסכום ננעל ברגע התשלום");
       if(cmp) extra.push(ch.prev ? `שינוי מפעימה ${pfxInst} (${fmtMoney(ch.prevTotal)}): ${payDiffText(ch.diff)}${ch.notes.length ? " – " + ch.notes.join(" · ") : ""}` : `לא היה בפעימה ${pfxInst}`);
@@ -15313,6 +15317,7 @@ async function pfxXlsx(){
         d.lines.forEach(l => out.push(["תפקיד", l.role + (l.start ? " (" + l.start + ")" : "") + (o.raises && l.raises.length ? " – העלאה " + l.raises.map(x => "מ" + x.from + ": " + fmtMoney(x.monthly)).join(", ") : "")].concat(o.rates ? [r2(l.monthly), l.monthsEmpty ? 1 : l.monthCount] : []).concat([r2(l.base)])));
         if(o.one) d.one.forEach(p => out.push(["חד-פעמי", p.desc + (p.date ? " " + payDateLabel(p.date) : "")].concat(o.rates ? ["", ""] : []).concat([r2(p.amount)])));
         if(o.ded) d.lines.filter(l => l.deduct > 0.005).forEach(l => out.push(["ניכוי", l.missing + " ימים חסרים – " + l.role].concat(o.rates ? ["", ""] : []).concat([-r2(l.deduct)])));
+        d.cuts.forEach(x => out.push(["הורדה", (x.on ? x.on + " " : "") + (x.at ? payDateLabel(x.at) : "")].concat(o.rates ? ["", ""] : []).concat([-r2(x.amount)])));
         if(!out.length) out.push(["", ""].concat(o.rates ? ["", ""] : []).concat([""]));
         out.forEach((x, i) => a2.push([i === 0 ? r.name : ""].concat(x).concat([i === 0 ? r2(d.total) : ""])));
       });
@@ -15441,6 +15446,12 @@ function printStaffEmployeeReport(){
       <tbody>${onePaymentsRows}</tbody>
     </table>
 ` : `<div class="empty">אין תשלומים חד פעמיים.</div>`}
+    ${staffCuts(row).length ? `
+    <h2>הורדות</h2>
+    <table>
+      <thead><tr><th>תיאור</th>${showDates ? "<th>תאריך</th>" : ""}<th>סכום</th></tr></thead>
+      <tbody>${staffCuts(row).map(x => `<tr><td class="desc">הורדה${x.on ? ": " + escHtml(x.on) : ""}</td>${showDates ? `<td>${x.at ? escHtml(payDateLabel(x.at)) : "—"}</td>` : ""}<td class="n">−${fmtMoney(x.amount)}</td></tr>`).join("")}</tbody>
+    </table>` : ""}
 
     ${showBank && bankRow ? `
     <h2>פרטי בנק</h2>
@@ -30954,22 +30965,22 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261176"></script>
-<script src="shell.js?v=20261176"></script>
-<script src="ai.js?v=20261176"></script>
-<script src="users.js?v=20261176"></script>
-<script src="history.js?v=20261176"></script>
-<script src="voice.js?v=20261176"></script>
-<script src="prolinks.js?v=20261176"></script>
-<script src="mgrlinks.js?v=20261176"></script>
-<script src="mashlinks.js?v=20261176"></script>
-<script src="projects.js?v=20261176"></script>
-<script src="waiting.js?v=20261176"></script>
-<script src="luxart.js?v=20261176"></script>
-<script src="lux.js?v=20261176"></script>
-<script src="luxrules.js?v=20261176"></script>
-<script src="luxflow.js?v=20261176"></script>
-<script src="luxcare.js?v=20261176"></script>
+<script src="theme.js?v=20261177"></script>
+<script src="shell.js?v=20261177"></script>
+<script src="ai.js?v=20261177"></script>
+<script src="users.js?v=20261177"></script>
+<script src="history.js?v=20261177"></script>
+<script src="voice.js?v=20261177"></script>
+<script src="prolinks.js?v=20261177"></script>
+<script src="mgrlinks.js?v=20261177"></script>
+<script src="mashlinks.js?v=20261177"></script>
+<script src="projects.js?v=20261177"></script>
+<script src="waiting.js?v=20261177"></script>
+<script src="luxart.js?v=20261177"></script>
+<script src="lux.js?v=20261177"></script>
+<script src="luxrules.js?v=20261177"></script>
+<script src="luxflow.js?v=20261177"></script>
+<script src="luxcare.js?v=20261177"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

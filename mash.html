@@ -194,7 +194,7 @@ textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid rgba(1
       '<textarea id="c_' + esc(id) + '" data-a="chat" data-k="' + esc(id) + '" rows="1" maxlength="1000" aria-label="הודעה ל' + esc(who()) + ' על ' + esc(w.name) + '" placeholder="הודעה ל' + esc(who()) + '">' + esc(CH[id] || "") + '</textarea><button type="button" class="b" data-a="c-send" data-k="' + esc(id) + '">שליחת הודעה</button></div>';
   }
   function actsHtml(w){
-    var A = ((D.adm || {}).acts || []).filter(function(a){ return a.w === w.id; }), T = { open: "מעוכב", dep: "ערבון ששמור אצל " + who(), void: "לא ישולם", free: "שוחרר לתשלום" };
+    var A = ((D.adm || {}).acts || []).filter(function(a){ return a.w === w.id; }), T = { open: "מעוכב", dep: "ערבון ששמור אצל " + who(), void: "הורדה מהתשלום", free: "שוחרר לתשלום" };
     return A.length ? '<div class="ct"><div class="lh">מה ' + esc(who()) + ' החליט</div>' + A.map(function(a){ return '<div class="ln"><div><b>' + esc(T[a.st] || "") + '</b><small>' + esc([a.t, a.why, a.until ? "עד " + dT(a.until) : ""].filter(Boolean).join(" · ")) + '</small></div><div class="a">' + money(a.a) + '</div></div>'; }).join("") + '</div>' : "";
   }
   function depsHtml(){
