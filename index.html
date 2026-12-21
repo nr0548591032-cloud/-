@@ -1427,9 +1427,9 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261178">
-<link rel="stylesheet" href="shell.css?v=20261178">
-<link rel="stylesheet" href="lux.css?v=20261178">
+<link rel="stylesheet" href="theme.css?v=20261179">
+<link rel="stylesheet" href="shell.css?v=20261179">
+<link rel="stylesheet" href="lux.css?v=20261179">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3041,6 +3041,7 @@ button.ct-tl:hover{background:#ffffff}
       <div class="sc-cat-chip same" style="display:flex;margin-top:14px;border-radius:12px;padding:10px 12px;font-weight:400;font-size:12.5px">שינוי סכום כאן חל רק על עובדים שיתווספו מעכשיו. עובדים קיימים לא משתנים. להעלאה לעובד קיים משתמשים ב"+ העלאת שכר" בכרטיס שלו.</div>
       <div class="toolbar" style="margin-top:14px">
         <button class="btn ghost" onclick="closeRoleCatalogModal()">ביטול</button>
+        <button class="btn ghost" onclick="saveRoleCatalog(); if(document.getElementById('roleCatalogModal').style.display==='none') rmOpen()">שמירה ומעבר לישיבה עם המנהל</button>
         <button class="btn" onclick="saveRoleCatalog()">שמירה</button>
       </div>
     </div>
@@ -3260,6 +3261,7 @@ button.ct-tl:hover{background:#ffffff}
         <button type="button" class="sc-link-btn" id="cfOpenBtn" style="display:none" onclick="cfOpen()">העברת ממשיכים מהפעימה הקודמת</button>
         <span style="flex:1"></span>
         <button type="button" class="sc-link-btn" onclick="openRoleCatalogModal()">תעריפון תפקידים</button>
+        <button type="button" class="sc-link-btn" onclick="rmOpen()">ישיבת תעריפון עם המנהל</button>
         <button type="button" class="sc-link-btn" onclick="openBankModal()">כל פרטי הבנק</button>
         <button type="button" class="sc-link-btn" onclick="pfxOpen()">קובץ תשלומים</button>
         <button type="button" class="sc-link-btn sn-open-btn" onclick="snOpen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h1l4 4V5L6 9H5a2 2 0 0 0-2 2Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg>מודעה + טופס פרטי בנק</button>
@@ -3860,7 +3862,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261178; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261179; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -4245,7 +4247,7 @@ function cmPatchInPlace(target, src){
 }
 /* איך כל מסמך בענן בנוי מתוך הנתונים שבזיכרון – בדיוק כמו בפונקציות השמירה */
 const CM_COMPOSITE = {
-  "staff-data": { installments: "installments", bank: "bank", installmentMeta: "installmentMeta", roleCatalog: "roleCatalog" },
+  "staff-data": { installments: "installments", bank: "bank", installmentMeta: "installmentMeta", roleCatalog: "roleCatalog", roleMeeting: "roleMeeting" },
   "keys-data": { inventory: "keysInventory", log: "keysLog", holders: "keysHolders", masters: "masterKeys", importDone: "keysImportDone", codeMastersDone: "codeMasterKeysDone" },
   "food-data": { priceList: "foodPriceList", orders: "foodOrders" }
 };
@@ -5051,7 +5053,7 @@ function saveInstallments(){
   try{ if(typeof window.mhDirty === "function") window.mhDirty(); }catch(e){}
   publishDerivedSoon();
   asQueue("installments", async () => {
-    await appStorage.set("staff-data", JSON.stringify({installments: data.installments, bank: data.bank, installmentMeta: data.installmentMeta || [], roleCatalog: data.roleCatalog || []}));
+    await appStorage.set("staff-data", JSON.stringify({installments: data.installments, bank: data.bank, installmentMeta: data.installmentMeta || [], roleCatalog: data.roleCatalog || [], roleMeeting: data.roleMeeting || {}}));
     const f = document.getElementById("staffSaved");
     if(f){ f.classList.add("show"); setTimeout(()=>f.classList.remove("show"), 1200); }
   });
@@ -5115,6 +5117,7 @@ async function loadAll(){
     if(parsed.bank) data.bank = parsed.bank;
     if(Array.isArray(parsed.installmentMeta)) data.installmentMeta = parsed.installmentMeta;
     if(Array.isArray(parsed.roleCatalog)) data.roleCatalog = parsed.roleCatalog;
+    if(parsed.roleMeeting && typeof parsed.roleMeeting === "object") data.roleMeeting = parsed.roleMeeting;
   }));
   jobs.push(load("keys-data", v => {
     const parsed = JSON.parse(v);
@@ -21825,7 +21828,7 @@ function buildFullExportObject(){
   if(acctLink.ready){ map["acctSends-data"] = "acctSends"; map["acctInbox-data"] = "acctInbox"; }
   const out = {};
   for(const sk in map) out[sk] = JSON.stringify(data[map[sk]]);
-  out["staff-data"] = JSON.stringify({ installments: data.installments, bank: data.bank, installmentMeta: data.installmentMeta || [], roleCatalog: data.roleCatalog || [] });
+  out["staff-data"] = JSON.stringify({ installments: data.installments, bank: data.bank, installmentMeta: data.installmentMeta || [], roleCatalog: data.roleCatalog || [], roleMeeting: data.roleMeeting || {} });
   out["keys-data"] = JSON.stringify({ inventory: data.keysInventory, log: data.keysLog, holders: data.keysHolders, masters: data.masterKeys, importDone: data.keysImportDone, codeMastersDone: data.codeMasterKeysDone });
   out["food-data"] = JSON.stringify({ priceList: data.foodPriceList, orders: data.foodOrders });
   if(window.SP) Object.assign(out, SP.exportObject());
@@ -30978,22 +30981,23 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261178"></script>
-<script src="shell.js?v=20261178"></script>
-<script src="ai.js?v=20261178"></script>
-<script src="users.js?v=20261178"></script>
-<script src="history.js?v=20261178"></script>
-<script src="voice.js?v=20261178"></script>
-<script src="prolinks.js?v=20261178"></script>
-<script src="mgrlinks.js?v=20261178"></script>
-<script src="mashlinks.js?v=20261178"></script>
-<script src="projects.js?v=20261178"></script>
-<script src="waiting.js?v=20261178"></script>
-<script src="luxart.js?v=20261178"></script>
-<script src="lux.js?v=20261178"></script>
-<script src="luxrules.js?v=20261178"></script>
-<script src="luxflow.js?v=20261178"></script>
-<script src="luxcare.js?v=20261178"></script>
+<script src="theme.js?v=20261179"></script>
+<script src="shell.js?v=20261179"></script>
+<script src="ai.js?v=20261179"></script>
+<script src="users.js?v=20261179"></script>
+<script src="history.js?v=20261179"></script>
+<script src="voice.js?v=20261179"></script>
+<script src="prolinks.js?v=20261179"></script>
+<script src="mgrlinks.js?v=20261179"></script>
+<script src="mashlinks.js?v=20261179"></script>
+<script src="ratemeet.js?v=20261179"></script>
+<script src="projects.js?v=20261179"></script>
+<script src="waiting.js?v=20261179"></script>
+<script src="luxart.js?v=20261179"></script>
+<script src="lux.js?v=20261179"></script>
+<script src="luxrules.js?v=20261179"></script>
+<script src="luxflow.js?v=20261179"></script>
+<script src="luxcare.js?v=20261179"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

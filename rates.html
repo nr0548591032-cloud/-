@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>תעריפון תפקידים – לעיון ואישור</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<!--
+  ישיבת תעריפון בקישור (דצמבר 2026). בלי סיסמה ובלי גישה לשום דבר אחר:
+  - קורא רק את המסמך mgrRates/{הקוד שבקישור} – עותק של התעריפון שנפתלי שלח.
+  - כותב רק את ההחלטות וההערות של המנהל לאותו מסמך.
+  - שום תעריף באפליקציה לא משתנה מכאן. הצעת סכום נשמרת כהערה בלבד.
+  - אחרי "שליחה" – הכול ננעל לצפייה בלבד (גם בחוקי האבטחה).
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaeff3;font-family:Rubik,system-ui,sans-serif;color:#101c30;font-size:15px;-webkit-text-size-adjust:100%}
+button,input,textarea{font-family:inherit}
+.wrap{max-width:680px;margin:0 auto;padding-bottom:40px}
+.top{background:#0d1829;color:#f3ead6;padding:20px 18px;border-radius:0 0 26px 26px;display:flex;flex-direction:column;gap:12px}
+.top h1{margin:0;font-family:"Frank Ruhl Libre",Rubik,serif;font-weight:500;font-size:28px;color:#ecd08d}
+.top p{margin:0;font-size:14px;line-height:1.55;color:#e4dccb}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px}
+.stats small{display:block;font-size:11.5px;color:#cfd8e4}.stats b{font-size:17px;font-weight:700}
+.saved{font-size:12px;color:#bfe7cd;min-height:16px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(16,28,48,.10),0 8px 22px rgba(16,28,48,.08);margin:14px 14px 0;padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
+.card.d-ok{border-color:#155e4a}.card.d-q{border-color:#b98f3c}.card.d-no{border-color:#a8341d}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ch h2{margin:0;font-family:"Frank Ruhl Libre",Rubik,serif;font-weight:500;font-size:21px}
+.mut{color:#526078;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.two div{background:#f4f7fa;border-radius:12px;padding:8px 11px}
+.two small{display:block;font-size:12px;color:#526078}.two b{font-size:18px;font-weight:700}
+.two .nw{background:#0d1829;color:#f3ead6}.two .nw small{color:#c9cfda}.two .nw b{color:#ecd08d}
+.diff{white-space:nowrap;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;background:#edf1f5;color:#526078;unicode-bidi:isolate}
+.note{background:#f8edd2;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;color:#5f4100;white-space:pre-wrap}
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dec button{min-height:48px;border-radius:13px;font-size:14px;font-weight:700;background:#fff;border:2px solid #c3ced8;cursor:pointer}
+.dec .ok{color:#155e4a}.dec .q{color:#785200}.dec .no{color:#a8341d}
+.dec .ok.on{background:#155e4a;border-color:#155e4a;color:#fff}.dec .q.on{background:#785200;border-color:#785200;color:#fff}.dec .no.on{background:#a8341d;border-color:#a8341d;color:#fff}
+.dec button[disabled]{cursor:default}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#526078}
+textarea{width:100%;min-height:58px;border-radius:12px;border:1.5px solid rgba(16,28,48,.15);padding:9px 11px;font-size:15px;background:#fff;resize:vertical;color:#101c30}
+.sug{display:flex;align-items:center;border:1.5px solid rgba(16,28,48,.15);border-radius:12px;padding:0 10px;height:46px;background:#fff}
+.sug input{border:0;outline:0;width:100%;font-size:16px;padding:0 6px;background:transparent;color:#101c30}
+textarea:focus,.sug:focus-within{outline:2px solid #d9b566;outline-offset:1px}
+.send{background:#0d1829;color:#fff}
+.send label.f{color:#cfd8e4}
+.send input.nm{height:48px;border-radius:12px;border:0;padding:0 12px;font-size:16px}
+.big{min-height:54px;border:0;border-radius:15px;font-size:16.5px;font-weight:800;cursor:pointer;width:100%;background:#d9b566;color:#101c30}
+.big[disabled]{opacity:.55;cursor:default}
+.lock{background:#e0f0ea;border-color:#155e4a}
+.center{text-align:center;padding:60px 24px;color:#526078;line-height:1.6}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101c30;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;display:none}
+.toast.bad{background:#a8341d}
+</style>
+</head>
+<body>
+<div id="app"><div class="center">טוען…</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  "use strict";
+  firebase.initializeApp({ apiKey: "AIzaSyAK0JwkVu7BhPhTTv8RpboK5NnGKbe_Nf4", authDomain: "naftali-menael.firebaseapp.com", projectId: "naftali-menael" });
+  var db = firebase.firestore();
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+  var money = function(n){ n = Math.round(Number(n) || 0); return (n < 0 ? "−" : "") + "₪" + Math.abs(n).toLocaleString("he-IL"); };
+  var signed = function(n){ return (n > 0 ? "+" : n < 0 ? "−" : "") + money(Math.abs(n)); };
+  var token = (location.hash || "").replace(/^#/, "").trim().split("&")[0];
+  var app = document.getElementById("app");
+  var ST = { ok: "מאושר", discuss: "לדיון", same: "ללא שינוי" };
+  var D = null, DEC = {}, ref = null, LOCKED = false, WHY = "", saveT = {}, genT = null;
+
+  function toast(t, bad){ var e = document.getElementById("toast"); e.textContent = t; e.className = "toast" + (bad ? " bad" : ""); e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function(){ e.style.display = "none"; }, bad ? 5000 : 2200); }
+  function R(){ return (D && Array.isArray(D.roles)) ? D.roles : []; }
+  function decOf(r){ return DEC[r.k] || {}; }
+  function savedMark(){ var e = document.getElementById("saved"); if (e) e.textContent = "✓ נשמר · אפשר לסגור ולהמשיך אחר כך"; }
+  function put(r, patch){
+    if (LOCKED) return Promise.resolve();
+    var cur = Object.assign({ d: "", note: "", sug: null }, DEC[r.k] || {}, patch);
+    cur.note = String(cur.note || "").slice(0, 1500);
+    cur.sug = (cur.sug === null || cur.sug === "" || isNaN(Number(cur.sug))) ? null : Math.round(Number(cur.sug));
+    cur.at = Date.now();
+    DEC[r.k] = cur;
+    var upd = { seenAt: Date.now() }; upd["dec." + r.k] = cur;
+    return ref.update(upd).then(savedMark).catch(function(e){ console.error(e); toast("השמירה לא הצליחה – בדוק אינטרנט ונסה שוב", true); });
+  }
+  function totals(){
+    var cur = 0, nw = 0, emp = 0;
+    R().forEach(function(r){ var n = Number(r.count) || 0; emp += n; cur += (Number(r.cur) || 0) * n; nw += (r.p == null ? Number(r.cur) || 0 : Number(r.p)) * n; });
+    return { cur: cur, nw: nw, emp: emp };
+  }
+  function cardHtml(r){
+    var d = decOf(r), on = function(x){ return d.d === x ? " on" : ""; }, dis = LOCKED ? " disabled" : "";
+    var has = r.p != null && Number(r.p) !== Number(r.cur), df = has ? Number(r.p) - Number(r.cur) : 0;
+    return '<article class="card' + (d.d ? " d-" + d.d : "") + '">' +
+      '<div class="ch"><div><h2>' + esc(r.name) + '</h2><div class="mut">' + (Number(r.count) ? r.count + (Number(r.count) === 1 ? " עובד" : " עובדים") + " בתפקיד" : "אין כרגע עובדים בתפקיד") + '</div></div>' +
+      '<span class="diff" dir="ltr">' + (has ? signed(df) : "ללא שינוי") + '</span></div>' +
+      '<div class="two"><div><small>תעריף היום</small><b>' + money(r.cur) + '</b></div><div class="nw"><small>מוצע</small><b>' + (has ? money(r.p) : "—") + '</b></div></div>' +
+      (r.n ? '<div class="note"><b>הערת ' + esc(D.from || "נפתלי") + ':</b> ' + esc(r.n) + '</div>' : '') +
+      '<div class="dec" role="group" aria-label="החלטה"><button type="button" class="ok' + on("ok") + '" data-a="d" data-v="ok" data-k="' + esc(r.k) + '"' + dis + '>מאשר</button><button type="button" class="q' + on("q") + '" data-a="d" data-v="q" data-k="' + esc(r.k) + '"' + dis + '>לדיון</button><button type="button" class="no' + on("no") + '" data-a="d" data-v="no" data-k="' + esc(r.k) + '"' + dis + '>לא מאשר</button></div>' +
+      (LOCKED ? (d.note || d.sug != null ? '<div class="mut">' + (d.sug != null ? "הצעת סכום: " + money(d.sug) + ". " : "") + esc(d.note || "") + '</div>' : '')
+        : '<label class="f">הערה<textarea data-f="note" data-k="' + esc(r.k) + '" placeholder="לא חובה">' + esc(d.note || "") + '</textarea></label>' +
+          '<label class="f">הצעת סכום אחר (לא חובה)<span class="sug"><span>₪</span><input type="text" inputmode="numeric" data-f="sug" data-k="' + esc(r.k) + '" value="' + (d.sug != null ? esc(d.sug) : "") + '"></span></label>') +
+      '</article>';
+  }
+  function render(){
+    if (!D) return;
+    var T = totals(), done = R().filter(function(r){ return decOf(r).d; }).length;
+    var h = '<div class="wrap"><div class="top"><h1>תעריפון תפקידים</h1>' +
+      '<p>' + esc(D.from || "נפתלי") + ' שלח את התעריפון עם ההצעות לעדכון. לכל תפקיד אפשר לסמן מאשר, לדיון או לא מאשר ולכתוב הערה. כל סימון נשמר מיד. שום תעריף לא משתנה מכאן – ההחלטות עוברות אליו.</p>' +
+      '<div class="stats"><div><small>היום בחודש</small><b>' + money(T.cur) + '</b></div><div><small>לפי ההצעות</small><b>' + money(T.nw) + '</b></div><div><small>הפרש בחודש</small><b dir="ltr" style="unicode-bidi:isolate">' + signed(T.nw - T.cur) + '</b></div></div>' +
+      '<div class="saved" id="saved">' + done + ' מתוך ' + R().length + ' סומנו</div></div>';
+    if (LOCKED) h += '<div class="card lock"><b>' + (WHY === "submitted" ? "ההערות נשלחו" + (D.approver ? " · " + esc(D.approver) : "") : WHY === "cancelled" ? "הקישור נסגר" : "הקישור פג תוקף") + '</b><div class="mut">הדף פתוח לצפייה בלבד.</div></div>';
+    if (D.myGeneral) h += '<div class="card"><div class="note"><b>הערות כלליות של ' + esc(D.from || "נפתלי") + ':</b> ' + esc(D.myGeneral) + '</div></div>';
+    h += R().map(cardHtml).join("");
+    h += '<div class="card"><label class="f">הערה כללית (לא חובה)<textarea data-f="gen"' + (LOCKED ? " disabled" : "") + '>' + esc(D.general || "") + '</textarea></label></div>';
+    if (!LOCKED) h += '<div class="card send"><label class="f">השם שלך<input class="nm" type="text" id="nm" autocomplete="name"></label><button type="button" class="big" data-a="send">שליחת ההערות</button><div style="font-size:12.5px;color:#cfd8e4">אחרי השליחה הדף ננעל לצפייה בלבד.</div></div>';
+    h += '</div>';
+    var y = window.scrollY; app.innerHTML = h; window.scrollTo(0, y);
+  }
+  function find(k){ return R().filter(function(r){ return r.k === k; })[0]; }
+  app.addEventListener("click", function(e){
+    var b = e.target.closest("[data-a]"); if (!b || LOCKED) return;
+    var a = b.getAttribute("data-a");
+    if (a === "d") { var r = find(b.getAttribute("data-k")); if (!r) return; var v = b.getAttribute("data-v"); put(r, { d: decOf(r).d === v ? "" : v }); render(); }
+    if (a === "send") send(b);
+  });
+  app.addEventListener("input", function(e){
+    var t = e.target, f = t.getAttribute("data-f"); if (!f || LOCKED) return;
+    if (f === "gen") { D.general = t.value.slice(0, 3000); clearTimeout(genT); genT = setTimeout(function(){ ref.update({ general: D.general, seenAt: Date.now() }).then(savedMark).catch(function(){ toast("השמירה לא הצליחה", true); }); }, 700); return; }
+    var r = find(t.getAttribute("data-k")); if (!r) return;
+    var k = r.k + f, val = t.value;
+    clearTimeout(saveT[k]); saveT[k] = setTimeout(function(){ var p = {}; p[f === "sug" ? "sug" : "note"] = f === "sug" ? String(val).replace(/[^\d.]/g, "") : val; put(r, p); }, 700);
+  });
+  function send(btn){
+    var nm = (document.getElementById("nm").value || "").trim();
+    if (!nm) { toast("נא לכתוב שם לפני השליחה", true); document.getElementById("nm").focus(); return; }
+    btn.disabled = true;
+    var upd = { status: "submitted", submittedAt: Date.now(), approver: nm.slice(0, 80), seenAt: Date.now(), dec: DEC, general: String(D.general || "").slice(0, 3000) };
+    ref.update(upd).then(function(){ D.status = "submitted"; D.submittedAt = upd.submittedAt; D.approver = upd.approver; LOCKED = true; WHY = "submitted"; render(); window.scrollTo(0, 0); toast("נשלח. תודה!"); })
+      .catch(function(e){ console.error(e); btn.disabled = false; toast("השליחה לא הצליחה – בדוק אינטרנט ונסה שוב", true); });
+  }
+  if (!token) { app.innerHTML = '<div class="center">הקישור לא שלם. בקש מנפתלי לשלוח אותו שוב.</div>'; return; }
+  ref = db.collection("mgrRates").doc(token);
+  var first = true;
+  ref.onSnapshot(function(s){
+    if (!s.exists || (s.data() || {}).kind !== "rates") { app.innerHTML = '<div class="center">הקישור לא נמצא. בקש מנפתלי לשלוח אותו שוב.</div>'; return; }
+    D = s.data();
+    if (first) { DEC = Object.assign({}, D.dec || {}); first = false; if (D.status === "open" && Date.now() < D.expiresAt) { var u = { seenAt: Date.now() }; if (!D.firstSeenAt) u.firstSeenAt = Date.now(); ref.update(u).catch(function(){}); } }
+    LOCKED = D.status !== "open" || Date.now() > (D.expiresAt || 0);
+    WHY = D.status === "submitted" ? "submitted" : D.status === "cancelled" ? "cancelled" : LOCKED ? "expired" : "";
+    if (LOCKED) DEC = Object.assign({}, D.dec || {});
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && app.contains(ae) && !LOCKED) return;
+    render();
+  }, function(e){ console.error(e); app.innerHTML = '<div class="center">אי אפשר לפתוח את הקישור כרגע. בדוק אינטרנט ונסה שוב.</div>'; });
+})();
+</script>
+</body>
+</html>
