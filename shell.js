@@ -150,7 +150,7 @@
     { id:"lic", t:"licensing", ico:"shield", l:"אישור חדש", ok:function(){ return has("addLic"); }, run:function(){ go("licensing"); later(function(){ call("addLic"); }); } },
     { id:"pay", t:"accountant", ico:"wallet", l:"תשלום חדש", ok:function(){ return has("acxOpenEdit") && isAdmin(); }, run:function(){ go("accountant"); later(function(){ call("acxOpenEdit", ""); }); } },
     { id:"loan", t:"keys", ico:"key", l:"מסירת מפתח", ok:function(){ return has("openLoanModal"); }, run:function(){ go("keys"); later(function(){ call("openLoanModal"); }); } },
-    { id:"file", t:"files", ico:"file", l:"העלאת חשבונית", ok:function(){ try { return !!tabQuickLinks.files[0]; } catch (e) { return false; } }, run:function(){ go("files"); later(function(){ tabQuickLinks.files[0].action(); }); } },  // eslint-disable-line no-undef
+    { id:"file", t:"files", ico:"file", l:"חשבונית הגיעה", ok:function(){ if (isAdmin() && window.lnInvoice) return true; try { return !!tabQuickLinks.files[0]; } catch (e) { return false; } }, run:function(){ if (isAdmin() && window.lnInvoice) { window.lnInvoice(); return; } go("files"); later(function(){ tabQuickLinks.files[0].action(); }); } },  // eslint-disable-line no-undef
     { id:"promsg", t:"tasks", ico:"wa", l:"הודעה לאיש מקצוע", ok:function(){ return has("openWorkSlipModal"); }, run:function(){ go("tasks"); later(function(){ call("openWorkSlipModal"); }, 150); } },
     { id:"staff", t:"staff", ico:"users", l:"עובד חדש", ok:function(){ return has("addStaffRow") && can("staff") && isAdmin(); }, run:function(){ go("staff"); later(function(){ call("addStaffRow"); }, 150); } },
     { id:"contact", t:"contacts", ico:"phone", l:"איש קשר חדש", ok:function(){ return has("addContact"); }, run:function(){ go("contacts"); later(function(){ call("addContact"); }); } },
@@ -424,23 +424,25 @@ try { alertsCache.D = dbCollect(); alertsCache.list = dbAlerts(alertsCache.D) ||
     if (t === "dashboard") { var old0 = sec.querySelector(":scope > .sh-wait"); if (old0) old0.remove(); return; }
     var el = sec.querySelector(":scope > .sh-wait");
     if (!el) { el = document.createElement("div"); el.className = "sh-wait"; sec.insertBefore(el, sec.firstChild); }
-    var adm = isAdmin(), list = adm ? alertsFor(t) : [], shown = list.slice(0, 3), sub = adm ? subOf(t) : "";
+    var adm = isAdmin(), list = adm ? alertsFor(t) : [], shown = list.slice(0, 2), sub = adm ? subOf(t) : "";
+    /* קו אחד לכל הטאבים: משפט מצב גדול, והבניין בכותרת (line.js). בלי line.js – הכותרת הקודמת */
+    var say = adm && window.lnSay ? window.lnSay(t, alertsCache.D) : "", bld = window.lnArt ? window.lnArt() : "";
     var pri = adm && PRI[t] ? ACTIONS.filter(function(a){ return a.id === PRI[t] && can(a.t) && a.ok(); })[0] : null;
     var rules = adm && window.lxRulesCount ? window.lxRulesCount(t) : null;
-    var sig = t + "|" + adm + "|" + sub + "|" + (pri ? pri.id : "") + "|" + rules + "|" + document.body.classList.contains("sh-unfold-" + t) + "|" + list.map(function(a){ return a.title + a.sub + a.n; }).join("|");
+    var sig = t + "|" + adm + "|" + sub + "|" + say + "|" + (bld ? 1 : 0) + "|" + (pri ? pri.id : "") + "|" + rules + "|" + document.body.classList.contains("sh-unfold-" + t) + "|" + list.map(function(a){ return a.title + a.sub + a.n; }).join("|");
     if (el.getAttribute("data-sig") === sig) return;
     el.setAttribute("data-sig", sig);
     el.classList.toggle("sh-calm", !list.length);
-    el.innerHTML = '<header class="lx-hd"><div class="lx-hm"><h1>' + esc(label(t)) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') +
+    el.innerHTML = '<header class="lx-hd' + (bld ? ' ln-hd lx-scene eve' : '') + '"><div class="lx-hm">' + (say ? '<small class="ln-tt">' + esc(label(t)) + '</small><h1>' + say + '</h1>' : '<h1>' + esc(label(t)) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '')) +
         (adm ? '<div class="lx-hb">' + (pri ? '<button type="button" class="lx-btn p" data-lx-pri="' + pri.id + '">' + ic("plus", 17) + esc(pri.l) + '</button>' : '') +
-          '<button type="button" class="lx-btn" data-sh-more="' + t + '">' + ic("grid", 16) + '<span><i class="lx-d">כל </i>הפעולות</span></button>' +
+          '<button type="button" class="lx-btn" data-sh-more="' + t + '">' + ic("grid", 16) + '<span>עוד פעולות</span></button>' +
           (rules !== null ? '<button type="button" class="lx-btn" data-lx-rules="' + t + '">' + ic("bolt", 16) + '<span>כללים<i class="lx-d"> קבועים</i>' + (rules ? ' · ' + rules : '') + '</span>' + '</button>' : '') +
           (FOLD[t] ? '<button type="button" class="lx-btn sh-fold" data-sh-fold="' + t + '" aria-pressed="' + (document.body.classList.contains("sh-unfold-" + t)) + '">' + ic("filter", 15) + '<span>סינון</span></button>' : '') + '</div>' : '') +
-        '</div><svg class="lx-art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ((window.LX_ART || {})[t] || "") + '</svg></header>' +
+        '</div>' + (bld || '<svg class="lx-art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ((window.LX_ART || {})[t] || "") + '</svg>') + '</header>' +
       (shown.length ? '<div class="lx-wl">' + shown.map(function(a, i){
         return '<div class="sh-wr l' + a.lvl + '"><span><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' +
           (typeof a.act === "function" ? '<button type="button" class="lx-btn" data-sh-wa="' + i + '">' + esc(HOME_BTN[t] || "פתח") + '</button>' : '') + '</div>';
-      }).join("") + (list.length > 3 ? '<button type="button" class="sh-wall" data-sh-wall="' + t + '">ועוד ' + (list.length - 3) + '</button>' : '') + '</div>' : '');
+      }).join("") + (list.length > 2 ? '<button type="button" class="sh-wall" data-sh-wall="' + t + '">ועוד ' + (list.length - 2) + '</button>' : '') + '</div>' : '');
     el._list = list;
   }
   document.addEventListener("click", function(e){
@@ -456,6 +458,7 @@ try { alertsCache.D = dbCollect(); alertsCache.list = dbAlerts(alertsCache.D) ||
   }
   function openMore(t){
     var ctx = contextLinks(t), acts = availableActions().filter(function(a){ return a.t === t; });
+    if (window.lnTools) { var have = ctx.map(function(x){ return norm(x.l); }); ctx = ctx.concat(window.lnTools(t).filter(function(x){ return have.indexOf(norm(x.l)) === -1; })); }   // כפתורי הסרגל של הטאב
     var html = head("כל הפעולות ב" + label(t), "שום פונקציה לא הוסרה – הכל כאן ובכפתור +");
     if (isAdmin() && typeof window.openHistory === "function") html += '<button class="sh-res" type="button" data-h="1">' + icoBox("clock", t, 17) + '<span><b>היסטוריה ושחזור</b><small>מה השתנה כאן לאחרונה – ולהחזיר פריט שנמחק</small></span></button>';
     if (ctx.length) html += '<div class="sh-sgrp">' + ctx.map(function(x, i){ return '<button class="sh-res" type="button" data-c="' + i + '">' + icoBox(TAB_IC[t] || "file", t, 17) + '<span><b>' + esc(x.l) + '</b></span></button>'; }).join("") + '</div>';

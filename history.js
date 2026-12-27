@@ -23,7 +23,7 @@
 
   /* איזה מסמך שייך לאיזה טאב */
   var KEY_TAB = {
-    "tasks-data": "tasks", "myTasks-data": "tasks",
+    "tasks-data": "tasks", "myTasks-data": "tasks", "officeStock-data": "files",
     "procurement-data": "procurement", "supply-data": "procurement", "supplyOrders-data": "procurement", "supplyKitchen-data": "procurement", "supplyBasket-data": "procurement", "supplyCart-data": "procurement", "food-data": "procurement",
     "licensing-data": "licensing", "ttd-data": "licensing",
     "staff-data": "staff",
@@ -33,7 +33,7 @@
   };
   /* שם הפריט ביחיד, לפי מסמך ורשימה */
   var NOUN = {
-    "tasks-data": "משימה", "myTasks-data": "משימה אישית", "procurement-data": "פריט רכש", "licensing-data": "בדיקת רישוי",
+    "tasks-data": "משימה", "myTasks-data": "משימה אישית", "officeStock-data": "פריט במלאי ציוד", "procurement-data": "פריט רכש", "licensing-data": "בדיקת רישוי",
     "contacts-data": "איש קשר", "vendorPayments-data": "תשלום לספק", "recurring-data": "הוצאה קבועה", "files-data": "מסמך",
     "projects-data": "פרויקט", "equipment-data": "פריט ציוד", "serviceContracts-data": "חוזה שירות", "acctSends-data": "משלוח למנהל החשבונות",
     "staff-data.bank": "פרטי בנק", "staff-data.roleCatalog": "תפקיד", "staff-data.installmentMeta": "הגדרת תקופה",

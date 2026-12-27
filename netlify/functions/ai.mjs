@@ -140,7 +140,8 @@ const TOOLS = {
         subject: { type: "string", description: "One short Hebrew line: what the work / purchase was about" },
         line_items: {
           type: "array",
-          items: { type: "object", properties: { text: { type: "string" }, amount: { type: ["number", "null"] } }, required: ["text"] }
+          description: "Every product / work row of an invoice or receipt, in order. Skip titles, subtotals and VAT rows",
+          items: { type: "object", properties: { text: { type: "string", description: "Row text exactly as printed" }, short_name: { type: "string", description: "Short everyday Hebrew name (1-4 words) a building manager would use, without catalogue numbers, e.g. TN-2420 BLACK → טונר שחור. Use the exact same name from the known list in the hint if it is clearly the same product" }, quantity: { type: ["number", "null"], description: "Quantity as printed, null if not printed" }, unit_price: { type: ["number", "null"] }, amount: { type: ["number", "null"], description: "Row total" } }, required: ["text"] }
         },
         defects: { type: "array", items: { type: "string" }, description: "For a defects report: each defect as a short Hebrew line" },
         uncertain_fields: { type: "array", items: { type: "string" }, description: "Names of fields above that were hard to read and need the user's check" }
@@ -347,7 +348,7 @@ export default async (req) => {
   const blocks = toBlocks(body.parts);
   if (!blocks.length) return json({ ok: false, error: "לא נשלח תוכן לקריאה" }, 400);
 
-  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : task === "menucost" ? 1000 : task === "ask" ? 2500 : (task === "delivery" || task === "invoice") ? 6000 : 500) : "";
+  const hint = body.hint ? "\n\nמידע נוסף מהמשתמש: " + String(body.hint).slice(0, task === "voice" ? 4000 : task === "menucost" ? 1000 : task === "ask" ? 2500 : (task === "delivery" || task === "invoice") ? 6000 : task === "document" ? 1200 : 500) : "";
   const payload = {
     model: env("AI_MODEL", "claude-sonnet-5-5"),
     max_tokens: task === "pricelist" ? 16000 : task === "match" ? 12000 : task === "menucost" ? 3000 : task === "ask" ? 1500 : task === "voice" ? 1500 : task === "quotes" ? 3500 : (task === "delivery" || task === "invoice") ? 6000 : 4000,

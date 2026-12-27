@@ -165,12 +165,15 @@
     var hint = tab === "licensing" ? "המשתמש נמצא בטאב רישוי ובטיחות – סביר שזה אישור בודק או דוח ליקויים"
       : tab === "procurement" ? "המשתמש נמצא בטאב רכש ואספקה – סביר שזה מחירון או חשבונית של ספק"
       : tab === "projects" ? "המשתמש נמצא בטאב פרויקטים – סביר שזו הצעת מחיר של ספק או בעל מקצוע לעבודה בבניין" : "";
+    if (window.lnHint) hint = (hint + " " + window.lnHint()).trim();   // שמות המוצרים שלו
     var res = await window.aiRead({ task: "document", file: file, hint: hint, onStep: setStep });
     if (!sh || !document.body.contains(sh)) return;          // המשתמש סגר בינתיים
+    if ((!res || !res.ok) && tab === "files" && window.lnReview) { close(); window.lnReview({ d: null, file: file, tab: tab, err: (res && res.error) || "" }); return; }
     if (!res || !res.ok) { sh.innerHTML = '<div class="sh-head"><h3>הקריאה לא הצליחה</h3>' + X + '</div><div class="sh-note"><p>' + esc((res && res.error) || "שגיאה") + '</p></div>'; return; }
     review(sh, res.data || {}, file, tab);
   };
 
+  window.shAIReview = function(d, file, tab){ var s = sheet("<div></div>"); if (s) { s._other = true; review(s, d, file, tab); } };
   function review(sh, d, file, tab){
     var unc = (d.uncertain_fields || []).map(String);
     var f = function(lab, key, val){
@@ -181,6 +184,8 @@
     };
     var money = function(n){ return n == null || n === "" ? "" : "₪" + Number(n).toLocaleString("he-IL", { maximumFractionDigits: 2 }); };
     var t = d.doc_type || "other";
+    /* חשבונית או קבלה: המסך האחד (line.js) – תשלום, קובץ ומלאי יחד */
+    if (!sh._other && window.lnReview && (t === "invoice" || t === "receipt" || t === "invoice_receipt")) { close(); window.lnReview({ d: d, file: file, tab: tab, other: function(){ var s2 = sheet("<div></div>"); if (s2) { s2._other = true; review(s2, d, file, tab); } } }); return; }
     var html = '<div class="sh-head"><div><h3>הסוכן קרא את המסמך</h3><div style="font-size:12.5px;color:#526078">שום דבר לא נשמר עד שתלחץ על כפתור למטה</div></div>' + X + '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="sh-ico" style="background:#fde8f2;color:#8a3c2a;width:38px;height:38px">✦</span><div><b>' + esc(d.doc_type_he || "מסמך") + '</b><div style="font-size:12px;color:#526078">' + esc(file.name || "") + '</div></div></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">' +
