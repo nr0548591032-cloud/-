@@ -441,7 +441,7 @@ try { alertsCache.D = dbCollect(); alertsCache.list = dbAlerts(alertsCache.D) ||
         '</div>' + (bld || '<svg class="lx-art" aria-hidden="true" viewBox="0 0 300 132" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ((window.LX_ART || {})[t] || "") + '</svg>') + '</header>' +
       (shown.length ? '<div class="lx-wl">' + shown.map(function(a, i){
         return '<div class="sh-wr l' + a.lvl + '"><span><b>' + esc(a.title) + '</b>' + (a.sub ? '<small>' + esc(a.sub) + '</small>' : '') + '</span>' +
-          (typeof a.act === "function" ? '<button type="button" class="lx-btn" data-sh-wa="' + i + '">' + esc(HOME_BTN[t] || "פתח") + '</button>' : '') + '</div>';
+          (typeof a.act === "function" ? '<button type="button" class="lx-btn" data-sh-wa="' + i + '">' + esc(a.btn || HOME_BTN[t] || "פתח") + '</button>' : '') + '</div>';
       }).join("") + (list.length > 2 ? '<button type="button" class="sh-wall" data-sh-wall="' + t + '">ועוד ' + (list.length - 2) + '</button>' : '') + '</div>' : '');
     el._list = list;
   }
@@ -532,7 +532,7 @@ try { alertsCache.D = dbCollect(); alertsCache.list = dbAlerts(alertsCache.D) ||
         (top3.length ? top3.map(function(a, i){
           return '<div class="shh-al"><span class="shh-ai" style="background:' + (LVLC[a.lvl] || "#526078") + '">' + ic(TAB_IC[a.tab] || "file", 19) + '</span>' +
             '<span class="shh-at"><b>' + esc(a.title) + '</b><small>' + esc([label(a.tab), a.sub].filter(Boolean).join(" · ")) + '</small></span>' +
-            (typeof a.act === "function" ? '<button type="button" data-shh-a="' + i + '" style="background:' + (LVLBG[a.lvl] || "#eee") + ';color:' + (LVLC[a.lvl] || "#333") + '">' + esc(HOME_BTN[a.tab] || "פתח") + '</button>' : '') + '</div>';
+            (typeof a.act === "function" ? '<button type="button" data-shh-a="' + i + '" style="background:' + (LVLBG[a.lvl] || "#eee") + ';color:' + (LVLC[a.lvl] || "#333") + '">' + esc(a.btn || HOME_BTN[a.tab] || "פתח") + '</button>' : '') + '</div>';
         }).join("") : '<div class="shh-ok">' + ic("check", 20) + '<span>אין אישורים שפגו, משימות באיחור או תשלומים תקועים</span></div>') +
         (alerts.length > 3 ? '<button type="button" class="shh-all" data-shh="bell">ועוד ' + (alerts.length - 3) + ' – הצג הכל</button>' : '') +
       '</section>' + wt +

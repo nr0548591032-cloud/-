@@ -1427,10 +1427,10 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261181">
-<link rel="stylesheet" href="shell.css?v=20261181">
-<link rel="stylesheet" href="lux.css?v=20261181">
-<link rel="stylesheet" href="line.css?v=20261181">
+<link rel="stylesheet" href="theme.css?v=20261182">
+<link rel="stylesheet" href="shell.css?v=20261182">
+<link rel="stylesheet" href="lux.css?v=20261182">
+<link rel="stylesheet" href="line.css?v=20261182">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -1934,6 +1934,24 @@ button.acx-ck{ border:none; font-family:inherit; cursor:pointer; }
 .acx-copy{ width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:var(--card); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; color:var(--ink-soft); }
 .acx-paidbox{ display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:#e0f0ea; color:#155e4a; font-size:13px; font-weight:600; }
 .acx-prev{ background:var(--card); border-radius:16px; padding:12px 14px; display:flex; justify-content:space-between; gap:8px; font-size:13.5px; box-shadow:0 1px 2px rgba(16,28,48,.08); border:none; font-family:inherit; color:var(--ink); cursor:pointer; text-align:right; width:100%; min-height:48px; align-items:center; }
+/* שיחה עם מנהל החשבונות על תשלום */
+.acx-chat{ display:flex; flex-direction:column; gap:7px; }
+.acx-chat > div{ max-width:88%; border-radius:12px; padding:8px 12px; align-self:flex-end; background:#edf1f5; color:var(--ink); font-size:14px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.acx-chat > div.me{ align-self:flex-start; background:#e0f0ea; }
+.acx-chat > div.new{ box-shadow:inset 0 0 0 2px #b98f3c; }
+.acx-chat small{ display:block; font-size:12.5px; color:#526078; }
+.acx-say{ display:flex; flex-direction:column; gap:8px; }
+.acx-say label{ display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:var(--ink-soft); }
+.acx-say textarea{ width:100%; box-sizing:border-box; min-height:46px; font-family:inherit; font-size:16px; line-height:1.45; padding:9px 12px; border-radius:12px; border:1px solid var(--line); background:#fff; color:var(--ink); resize:vertical; }
+.acx-say .acx-btn{ align-self:flex-start; }
+.acx-tell{ display:flex; flex-direction:column; gap:8px; background:#f8edd2; color:#5f4409; border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.5; }
+.acx-msgs{ background:#f8edd2; color:#5f4409; border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.acx-msgs[hidden]{ display:none; }
+.acx-msgs > b{ font-size:15px; }
+.acx-msgs button{ display:flex; flex-direction:column; gap:1px; width:100%; min-height:46px; text-align:right; background:#fff; color:var(--ink); border:none; border-radius:12px; padding:8px 12px; font-family:inherit; font-size:14px; cursor:pointer; min-width:0; }
+.acx-msgs button span{ font-size:13px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+button.acx-note{ border:none; font-family:inherit; text-align:right; width:100%; cursor:pointer; display:block; }
+button.acx-note.new{ background:#f8edd2; color:#5f4409; }
 .acx-new{ background:#101c30; color:#fffdf7; border-radius:999px; padding:2px 9px; font-size:11.5px; font-weight:600; }
 @media (max-width:560px){
   .acx-h1{ font-size:24px; }
@@ -3863,7 +3881,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261181; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261182; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -13107,14 +13125,14 @@ function buildCategorySummaryText(categoryLabel, items){
   text += `\n\nתודה רבה! 🙏`;
   return text;
 }
-function sendToAccountant(text, channel){
+function sendToAccountant(text, channel, subject){
   const contact = getAccountantContact();
   if(channel === "whatsapp"){
     if(!contact.phone){ jobToast("לא הוזן מספר טלפון למנהל החשבונות. אפשר להזין אותו בטאב \"דוח למנהל חשבונות\".", 4500); return false; }
     openOutLink(`https://wa.me/${formatPhoneForWhatsApp(contact.phone)}?text=${encodeURIComponent(text)}`);
   }else{
     if(!contact.email){ jobToast("לא הוזנה כתובת אימייל למנהל החשבונות. אפשר להזין אותה בטאב \"דוח למנהל חשבונות\".", 4500); return false; }
-    openOutLink(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent("תשלומים לטיפול")}&body=${encodeURIComponent(text)}`);
+    openOutLink(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}&su=${encodeURIComponent(subject || "תשלומים לטיפול")}&body=${encodeURIComponent(text)}`);
   }
   return true;
 }
@@ -13171,14 +13189,19 @@ function acctNameCellHtml(r){
    דוח למנהל חשבונות v2 — כרטיסים, שליחת מקבץ עם קישור, תצוגת מנהל החשבונות
    נתונים חדשים (מסמכים נפרדים בענן, כדי שאף צד לא ידרוס את השני):
    • acctSends-data — המשלוחים שנשלחו (נכתב רק ע"י המנהל)
-   • acctInbox-data — מה שמנהל החשבונות סימן: נצפה / שולם / הערה / קבלה (נכתב רק ע"י מנהל החשבונות)
+   • acctInbox-data — מה שמנהל החשבונות סימן: נצפה / שולם / הודעות / קבלה (נכתב רק ע"י מנהל החשבונות)
    המנהל מעביר את הסימונים של מנהל החשבונות לרשומות התשלום שלו בטעינה. שום דבר לא נמחק.
    ===================================================================== */
 const ACCT_APP_URL = "https://splendid-rugelach-4f78f5.netlify.app/";
 function acxParseHash(){
   try{ const m = String(location.hash || "").match(/^#acct\/send\/([a-z0-9]+)/i); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; }
 }
+/* קישור שנפתח ישר על השיחה של תשלום אחד: #acct/msg/v123 או #acct/msg/s0-123 */
+function acxParseMsgHash(){
+  try{ const m = String(location.hash || "").match(/^#acct\/msg\/(v\d+|s\d+-\d+)$/i); return m ? m[1].toLowerCase() : ""; }catch(e){ return ""; }
+}
 const ACCT_DEEP = acxParseHash();
+const ACCT_DEEP_MSG = acxParseMsgHash();
 let acctUi = { cat: "all", period: "open", q: "", sel: new Set(), openSend: ACCT_DEEP, showAllLog: false };
 let acctLink = { ready: false, failed: false, lastRemote: 0 };
 data.acctSends = data.acctSends || [];
@@ -13207,6 +13230,7 @@ function acxAppBase(){
   try{ if(/netlify\.app$/i.test(location.hostname)) return location.origin + location.pathname; }catch(e){}
   return ACCT_APP_URL;
 }
+function acxMsgLinkFor(key){ return acxAppBase() + "#acct/msg/" + key; }
 function acxLinkFor(sendId){ return acxAppBase() + "#acct/send/" + sendId; }
 function acxFmtD(iso){ if(!iso) return ""; const d = new Date(iso); if(isNaN(d)) return ""; return d.getDate() + "." + (d.getMonth() + 1); }
 function acxFmtDT(iso){ if(!iso) return ""; const d = new Date(iso); if(isNaN(d)) return ""; return acxFmtD(iso) + " " + d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }); }
@@ -13291,7 +13315,10 @@ async function acxRefreshRemote(force){
       data.acctView = acxParseView(w);
     }
     const tab = document.getElementById("tab-accountant");
-    if(tab && tab.classList.contains("active")) withScrollPreserved(() => renderAccountantReport());
+    if(tab && tab.classList.contains("active")){
+      if(acxTyping()) cmRerenderSoon();   // באמצע כתיבת הודעה: מציירים מחדש רק אחרי שיוצאים מהשדה
+      else withScrollPreserved(() => renderAccountantReport());
+    }
   }catch(e){ console.warn("רענון משלוחים נכשל", e); }
 }
 function acxSaveSends(){ if(acctLink.ready && acxIsAdmin()) scheduleSave("acctSends", null); }
@@ -13460,7 +13487,7 @@ function acxFilterItems(all){
     if(p === "paidThis" && !(it.paid && acxSameMonth(it.row.paidAt, 0))) return false;
     if(p === "paidPrev" && !(it.paid && acxSameMonth(it.row.paidAt, -1))) return false;
     if(q){
-      const hay = [it.name, it.title, String(Math.round(it.amount)), it.job && it.job.code, it.row.notes, it.row.accountantNote].filter(Boolean).join(" ").toLowerCase();
+      const hay = [it.name, it.title, String(Math.round(it.amount)), it.job && it.job.code, it.row.notes, acxChatOf(it.key, it.row).map(m => m.t).join(" ")].filter(Boolean).join(" ").toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -13484,6 +13511,7 @@ function acxRenderAdmin(){
   const pb = document.getElementById("acxPeekBtn");
   if(pb){ pb.classList.toggle("active", peekOn); pb.setAttribute("aria-pressed", String(peekOn)); }
   acxRenderPeek(all);
+  acxRenderMsgs(all);
   // סיכום
   const segs = [
     { v: sum(pending), n: pending.length, c: "#b9c5d1", l: "לאישור שלך" },
@@ -13523,6 +13551,7 @@ function acxCardMenu(it){
   const live = !it.paid && it.stage !== "pending";
   return umMenu([
     A("edit", "פתיחת הכרטסת", "open"),
+    acxCanChat(it) ? A("chat", "הודעה למנהל החשבונות", "open") : null,
     live ? A("quick", "שליחה בודדת בוואטסאפ", "whatsapp", false, ' data-ch="whatsapp"') : null,
     live ? A("quick", "שליחה בודדת ב־Gmail", "mail", false, ' data-ch="email"') : null,
     it.k === "v" && it.paid && acxIsAdmin() ? A("unpay", "ביטול סימון שולם", "repeat") : null,
@@ -13555,7 +13584,7 @@ function acxCardHtml(it, i){
   else if(it.stage === "ready") main = `<button type="button" class="acx-btn" data-acx="sendOne" data-key="${it.key}">${acxIco("send", 15)}שליחה למנה״ח</button>`;
   else if(it.stage === "sent") main = `<button type="button" class="acx-btn dark" data-acx="paid" data-key="${it.key}">${acxIco("check", 15, 2.4)}סימון כשולם</button>`;
   else if(it.stage === "paid" && it.k === "v" && !it.rec) main = `<button type="button" class="acx-btn soft" data-acx="receipt" data-key="${it.key}">${acxIco("upload", 15)}צירוף קבלה</button>`;
-  const note = r.accountantNote ? `<div class="acx-note">הערת מנהל החשבונות: ${escHtml(r.accountantNote)}</div>` : "";
+  const note = acxChatCardHtml(it);
   const open = acxDr.open && acxDr.mode === "item" && acxDr.key === it.key;
   return `<div class="acx-card ${i % 2 ? "alt" : ""} ${it.paid ? "paid" : ""} ${sel ? "sel" : ""} ${open ? "open" : ""}" data-card="${it.key}" tabindex="0" aria-label="${escHtml(it.name)} · ${escHtml(it.title)} · פתיחת הכרטסת">
     <div class="acx-top">
@@ -13845,6 +13874,7 @@ function acxDrOpen(key, opts){
   if(!dr) return;
   dr.innerHTML = `<div class="tk-dr-head acx-dr-head" id="acxDrHead"></div>
     <div class="tk-dr-body" id="acxDrBody">
+      <section class="tk-sec" id="acxDrChat" hidden></section>
       <section class="tk-sec" id="acxDrDocs"></section>
       <section class="tk-sec" id="acxDrFixed"></section>
       <section class="tk-sec"><div class="tk-sec-h">${acxIco("pen", 16)}פרטי התשלום</div><div class="acx-dr-fields" id="acxDrFields"></div></section>
@@ -13907,6 +13937,7 @@ function acxDrPaint(it){
   head.innerHTML = `<div class="acx-dr-top"><div class="t"><div class="k">${escHtml(acxSourceLabel(it))}</div><div class="h">${escHtml(it.name)}</div><div class="acx-dr-sub">${escHtml(it.title)}</div></div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${close}<span class="acx-dr-amt">${it.hasAmount ? fmtMoney(it.amount) : "חסר סכום"}</span></div></div>
     ${acxStepsHtml(it)}`;
+  acxChatPaint(it);
   const docs = acxDrDocsHtml(it);
   $("acxDrDocs").hidden = !docs; $("acxDrDocs").innerHTML = docs;
   const fx = acxDrFixedHtml(it);
@@ -14006,10 +14037,9 @@ function acxDrLogHtml(it){
   const seenAt = it.send ? ((data.acctInbox && data.acctInbox.seen) || {})[it.send.id] : "";
   if(seenAt) ev.push([seenAt, "מנהל החשבונות צפה"]);
   if(it.row.paidAt) ev.push([it.row.paidAt, "סומן כשולם" + (it.row.paidBy ? " · " + it.row.paidBy : "")]);
-  if(!ev.length && !it.row.accountantNote) return "";
+  if(!ev.length) return "";
   ev.sort((a, b) => String(b[0]).localeCompare(String(a[0])));
   return `<div class="tk-sec-h">${acxIco("sync", 16)}יומן</div>
-    ${it.row.accountantNote ? `<div class="acx-note">הערת מנהל החשבונות: ${escHtml(it.row.accountantNote)}</div>` : ""}
     <div class="acx-evlog">${ev.map(e => `<div><span>${escHtml(e[1])}</span><span>${escHtml(fmt(e[0]))}</span></div>`).join("")}</div>`;
 }
 function acxDrFootHtml(it){
@@ -14085,10 +14115,11 @@ function acxRenderLog(){
       const m = marks[acxKeyOf(o.x)];
       if(!o.row) return `<div class="acx-line"><span>${escHtml(o.x.name)} · <span class="st-open">הרשומה נמחקה</span></span><span>${fmtMoney(o.x.amount)}</span></div>`;
       const isPaid = acctStatusOf(o.row) === "שולם";
-      const noteTxt = (m && m.note) || "";
+      const noteTxt = (m && m.note) || "", mine = (o.row.acctChat || []).slice(-1)[0];
       return `<div class="acx-line" style="flex-direction:column;gap:3px">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>${escHtml(o.x.name)} · ${isPaid ? `<span class="st-paid">שולם${o.row.paidAt ? " " + escHtml(acxFmtD(o.row.paidAt)) : ""}${o.row.paidBy === "מנהל החשבונות" ? " (סומן ע״י מנה״ח)" : ""}</span>` : `<span class="st-open">ממתין</span>`}</span><span style="font-weight:600">${fmtMoney(o.x.amount)}</span></div>
-        ${noteTxt ? `<span style="font-size:12px;color:var(--ink-soft)">הערה ממנהל החשבונות: "${escHtml(noteTxt)}"</span>` : ""}
+        ${noteTxt ? `<span style="font-size:12px;color:var(--ink-soft)">הודעה ממנהל החשבונות: "${escHtml(noteTxt)}"</span>` : ""}
+        ${noteTxt || mine ? `<button type="button" class="acx-pill" style="align-self:flex-start" data-acx="chat" data-key="${acxKeyOf(o.x)}">${mine ? "לשיחה" : "תגובה"}</button>` : ""}
       </div>`;
     }).join("");
     const allPaid = st.paid === st.total;
@@ -14508,8 +14539,13 @@ function acxViewEntry(x){
     bank: { bank: b.bank || "", branch: b.branch || "", account: b.account || "", holder: b.holder || "" },
     inv: inv ? { fileUrl: inv.fileUrl } : null, rec: rec ? { fileUrl: rec.fileUrl } : null,
     paid: acctStatusOf(row) === "שולם", paidAt: row.paidAt || "", paidBy: row.paidBy || "",
-    accountantNote: row.accountantNote || "", bankApplied: row.acctBankApplied || ""
+    accountantNote: row.accountantNote || "", chat: (row.acctChat || []).map(m => ({ id: m.id, t: m.t, at: m.at })), bankApplied: row.acctBankApplied || ""
   };
+}
+/* מאושרים שלא נשלחו בקישור. תשלום ששולם נשאר ברשימה רק אם יש עליו שיחה, כדי שלא תיעלם לו תשובה */
+function acxExtraItems(inSends){
+  return acctCollect().filter(it => !inSends.has(it.key) && (it.paid ? acxChatOf(it.key, it.row).length > 0 : it.row.approved))
+    .map(it => ({ k: it.k, id: it.row.id, i: it.instIdx, name: it.name, desc: it.title, amount: it.amount }));
 }
 /* מסמך התצוגה של מנהל החשבונות: כל מה שנשלח אליו + תשלומים מאושרים שלא נשלחו */
 function acxBuildView(){
@@ -14520,8 +14556,7 @@ function acxBuildView(){
     if(!items[key]) items[key] = acxViewEntry(x);
   }));
   const extra = [];
-  acctCollect().filter(it => it.row.approved && !it.paid && !inSends.has(it.key)).forEach(it => {
-    const x = { k: it.k, id: it.row.id, i: it.instIdx, name: it.name, desc: it.title, amount: it.amount };
+  acxExtraItems(inSends).forEach(x => {
     extra.push(x);
     items[acxKeyOf(x)] = acxViewEntry(x);
   });
@@ -14531,7 +14566,7 @@ function acxInboxItem(x){
   const key = acxKeyOf(x);
   const e = acxIsAcc() ? (((data.acctView || {}).items || {})[key] || { exists: false }) : acxViewEntry(x);
   const mark = ((data.acctInbox && data.acctInbox.marks) || {})[key] || null;
-  const row = e.exists ? { accountantNote: e.accountantNote || "" } : null;
+  const row = e.exists ? { accountantNote: e.accountantNote || "", acctChat: e.chat || [] } : null;
   const paidRow = !!e.exists && !!e.paid;
   const paidMark = !!(mark && mark.paidAt && !mark.undone);
   let bank = e.exists ? e.bank : { bank: "", branch: "", account: "", holder: "" };
@@ -14546,8 +14581,7 @@ function acxInboxItem(x){
 }
 function acxInboxCard(it, i){
   const b = it.bank;
-  const noteVal = (it.mark && it.mark.note) || (it.row && it.row.accountantNote) || "";
-  return `<div class="acx-card ${i % 2 ? "alt" : ""}">
+  return `<div class="acx-card ${i % 2 ? "alt" : ""}" data-in-card="${it.key}" style="scroll-margin-top:80px">
     <div class="acx-top"><div class="acx-main"><span class="acx-name">${escHtml(it.name)}</span><span class="acx-title">${escHtml(it.title)}</span></div>
       <div class="acx-side"><span class="acx-amt">${fmtMoney(it.amount)}</span><span class="acx-chip ${it.paid ? "paid" : "ready"}">${it.paid ? "שולם" : "לטיפול"}</span></div></div>
     ${!it.row ? `<div class="acx-m-note">הרשומה הוסרה במערכת. כדאי לבדוק עם נפתלי.</div>` : ""}
@@ -14581,12 +14615,12 @@ function acxInboxCard(it, i){
       ${it.inv ? `<button type="button" class="acx-pill" data-fv-url="${escHtml(it.inv.fileUrl)}" data-fv-title="חשבונית · ${escHtml(it.name)}" data-fv-kind="invoice">${acxIco("doc", 15)}חשבונית</button>` : (it.k === "s" ? "" : `<span class="acx-ck soft">אין חשבונית מצורפת</span>`)}
       ${it.rec ? `<button type="button" class="acx-pill" data-fv-url="${escHtml(it.rec.fileUrl)}" data-fv-title="קבלה · ${escHtml(it.name)}" data-fv-kind="receipt">${acxIco("doc", 15)}קבלה</button>` : ""}
     </div>
+    ${it.row ? acxInChatHtml(it) : ""}
     ${it.paid ? `
       <div class="acx-paidbox">${acxIco("check", 16, 2.6)}${it.mark && it.mark.paidAt && !it.mark.undone ? "סימנת ששולם · " + escHtml(acxFmtDT(it.mark.paidAt)) + " · נפתלי מקבל עדכון" : "שולם" + (it.paidAt ? " · " + escHtml(acxFmtD(it.paidAt)) : "")}</div>
       ${it.mark && it.mark.receiptUrl ? "" : `<button type="button" class="acx-btn ghost" data-acx-in="receipt" data-key="${it.key}">${acxIco("upload", 16)}צירוף קבלה / אסמכתת העברה</button>`}
       ${it.canUndo ? `<button type="button" class="acx-btn ghost" style="min-height:36px;border:none;text-decoration:underline;color:var(--ink-soft)" data-acx-in="undo" data-key="${it.key}">ביטול הסימון</button>` : ""}`
     : `
-      <label class="acx-f"><span>הערה לנפתלי (רשות)</span><input type="text" data-acx-in-note="${it.key}" value="${escHtml(noteVal)}" placeholder="למשל: יועבר ביום חמישי"></label>
       <button type="button" class="acx-btn ok" data-acx-in="paid" data-key="${it.key}" ${it.row ? "" : "disabled"}>${acxIco("check", 17, 2.6)}שולם</button>`}
   </div>`;
 }
@@ -14601,17 +14635,20 @@ function acxRenderInbox(root, opts){
   const seen = data.acctInbox.seen || {};
   const unseen = sends.filter(s => !seen[s.id]);
   let openId = acctUi.openSend && sends.some(s => s.id === acctUi.openSend) ? acctUi.openSend : (unseen[0] || sends[0] || {}).id || "";
+  if(acxIsAcc()) acctUi.openSend = openId;   // ציור מחדש לא מדלג למשלוח אחר באמצע העבודה
   const open = sends.find(s => s.id === openId) || null;
   if(open && !seen[open.id] && !preview){ data.acctInbox.seen[open.id] = new Date().toISOString(); acxSaveInbox(); }
   const inSends = new Set(); sends.forEach(s => (s.items || []).forEach(x => inSends.add(acxKeyOf(x))));
   const extraX = acxIsAcc() ? (((data.acctView || {}).extra) || []).filter(x => !inSends.has(acxKeyOf(x)))
-    : acctCollect().filter(it => it.row.approved && !it.paid && !inSends.has(it.key)).map(it => ({ k: it.k, id: it.row.id, i: it.instIdx, name: it.name, desc: it.title, amount: it.amount }));
+    : acxExtraItems(inSends);
   const extra = extraX.map(acxInboxItem);
   let html = `<div class="acx-head"><div class="acx-head-t"><span class="acx-sync">${preview ? "תצוגה מקדימה · " : ""}מחובר כ: מנהל חשבונות</span><h2 class="acx-h1">מה שנשלח אליי</h2></div>
     ${unseen.length ? `<span class="acx-new" style="font-size:12.5px;padding:4px 11px">${unseen.length} חדש</span>` : ""}</div>`;
   if(acxIsAcc() && !data.acctView && sends.length){
     html += `<div class="acx-m-note">פרטי התשלומים עוד מתעדכנים במערכת. נסה לרענן את הדף בעוד כמה דקות, ואם זה לא מסתדר - עדכן את נפתלי.</div>`;
   }
+  const news = acxInNews(sends, extraX);
+  if(news.length) html += `<section class="acx-msgs" aria-label="הודעות חדשות מנפתלי"><b>${news.length === 1 ? "הודעה חדשה מנפתלי" : "הודעות חדשות מנפתלי על " + news.length + " תשלומים"}</b>${news.slice(0, 5).map(n => `<button type="button" data-acx-in="go" data-key="${n.key}">${escHtml(n.name)}<span>${escHtml(n.t)}</span></button>`).join("")}</section>`;
   if(!sends.length && !extra.length){
     html += `<div class="acx-empty">עוד לא נשלחו אליך תשלומים דרך המערכת.</div>`;
   }
@@ -14641,8 +14678,206 @@ function acxRenderInbox(root, opts){
   if(extra.length){
     html += `<div style="display:flex;flex-direction:column;gap:8px"><span class="acx-lbl">תשלומים מאושרים נוספים (לא נשלחו בקישור)</span><div class="acx-grid">${extra.map(acxInboxCard).join("")}</div></div>`;
   }
-  html += `<p class="acx-m-note" style="text-align:center">במסך הזה אפשר לסמן "שולם", לעדכן פרטי בנק, לכתוב הערה ולצרף קבלה. לא ניתן לשנות סכומים או למחוק.</p>`;
+  html += `<p class="acx-m-note" style="text-align:center">במסך הזה אפשר לסמן "שולם", לעדכן פרטי בנק, לכתוב לנפתלי ולצרף קבלה. לא ניתן לשנות סכומים או למחוק.</p>`;
   root.innerHTML = html;
+  if(!preview) acxWatchRead(root);
+}
+/* ---------- שיחה עם מנהל החשבונות על תשלום (דצמבר 2026) ----------
+   כל צד כותב רק למסמך שלו, ולכן אין צורך בשינוי בחוקי האבטחה:
+   • נפתלי: row.acctChat = [{id,t,at}] ברשומת התשלום. מגיע למנהל החשבונות דרך acctView.  row.acctChatSeen = עד איזו הודעה שלו קראתי
+   • מנהל החשבונות: marks[key].msgs = [{id,t,at}] ב-acctInbox.  marks[key].chatSeen = עד איזו הודעה של נפתלי הוא קרא
+   הערה ישנה (marks[key].note) מוצגת כהודעה הראשונה. note ממשיך להחזיק את ההודעה האחרונה שלו, לחיפוש ולדוחות. */
+const acxDraft = {}, acxFresh = new Set();
+function acxTyping(){ const a = document.activeElement; return !!(a && a.dataset && (a.dataset.acxInMsg || a.dataset.acxMsg)); }
+function acxMarkOf(key){ return ((data.acctInbox && data.acctInbox.marks) || {})[key] || {}; }
+function acxNewMsg(t){ return { id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), t, at: new Date().toISOString() }; }
+function acxChatOf(key, row){
+  const m = acxMarkOf(key), his = Array.isArray(m.msgs) ? m.msgs : [], mine = (row && row.acctChat) || [];
+  const old = his.length ? "" : (m.note || (row && row.accountantNote) || "");
+  return (old ? [{ id: "old", t: old, at: "", w: "m" }] : [])
+    .concat(his.map(x => Object.assign({}, x, { w: "m" })), mine.map(x => Object.assign({}, x, { w: "a" })))
+    .sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+}
+function acxChatText(it){
+  const L = acxChatOf(it.key, it.row);
+  if(L.length === 1 && L[0].w === "m") return L[0].t;
+  return L.map(m => (m.w === "m" ? "מנהל החשבונות: " : "נפתלי: ") + m.t).join("\n");
+}
+function acxMsgHtml(m, meIs, tail){
+  const me = m.w === meIs, who = me ? "אני" : m.w === "a" ? "נפתלי" : "מנהל החשבונות";
+  return `<div class="${me ? "me" : ""}${acxFresh.has(m.id) ? " new" : ""}"><small>${[who, m.at ? acxFmtDT(m.at) : "", acxFresh.has(m.id) ? "חדש" : "", tail].filter(Boolean).map(escHtml).join(" · ")}</small>${escHtml(m.t)}</div>`;
+}
+/* --- הצד של נפתלי --- */
+function acxUnreadOf(key, row){ return row ? acxChatOf(key, row).filter(m => m.w === "m" && m.at && m.at > (row.acctChatSeen || "")) : []; }
+function acxUnreadItems(all){
+  if(!acxIsAdmin()) return [];
+  const keys = Object.keys((data.acctInbox && data.acctInbox.marks) || {}).filter(k => { const p = acxParseKey(k); return acxUnreadOf(k, acxFindRow(p.k, p.id, p.i)).length; });
+  if(!keys.length) return [];
+  return (all || acctCollect()).filter(it => keys.includes(it.key)).map(it => { const u = acxUnreadOf(it.key, it.row); return { it, n: u.length, t: u[u.length - 1].t, at: u[u.length - 1].at }; })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+function acxHisRead(key, m){ return (acxMarkOf(key).chatSeen || "") >= m.at; }
+/* אפשר לכתוב רק על תשלום שמנהל החשבונות באמת רואה */
+function acxCanChat(it){ return acxIsAdmin() && !!(it.row.approved || it.paid || (it.send && it.row.sentAt)); }
+function acxSaveRow(it){ if(it.k === "s") saveInstallments(); else scheduleSave("vendorPayments", "vendorPaySaved"); }
+function acxChatCardHtml(it){
+  const L = acxChatOf(it.key, it.row); if(!L.length) return "";
+  const m = L[L.length - 1], un = acxUnreadOf(it.key, it.row).length;
+  const st = m.w === "a" ? (acxHisRead(it.key, m) ? " · נקרא" : " · עוד לא נקרא") : "";
+  return `<button type="button" class="acx-note${un ? " new" : ""}" data-acx="chat" data-key="${it.key}"><b>${un ? (un === 1 ? "הודעה חדשה ממנהל החשבונות" : un + " הודעות חדשות ממנהל החשבונות") : m.w === "m" ? "מנהל החשבונות" : "ענית לו" + st}:</b> ${escHtml(m.t.length > 140 ? m.t.slice(0, 140) + "…" : m.t)}</button>`;
+}
+/* הודעה חדשה מוצגת בראש הטאב, עם שאר מה שמחכה (dbAlerts). כאן רק מרעננים אותו כשמשהו השתנה */
+let acxMsgSig = "";
+function acxRenderMsgs(all){
+  const sig = acxUnreadItems(all).map(x => x.it.key + x.at).join("|");
+  if(sig === acxMsgSig) return;
+  acxMsgSig = sig;
+  if(window.shAlertsReset) window.shAlertsReset();
+}
+function acxChatPaint(it){
+  const box = document.getElementById("acxDrChat"); if(!box) return;
+  const L = acxChatOf(it.key, it.row), can = acxCanChat(it);
+  box.hidden = !L.length && !can;
+  if(box.hidden){ box.innerHTML = ""; return; }
+  const un = acxUnreadOf(it.key, it.row);
+  if(un.length){ un.forEach(m => acxFresh.add(m.id)); it.row.acctChatSeen = un[un.length - 1].at; acxSaveRow(it); setTimeout(() => { const all = acctCollect(); acxRenderMsgs(all); acxRenderGrid(all); acxMarkOpenCard(); }, 0); }
+  const last = L[L.length - 1], tell = last && last.w === "a" && !acxHisRead(it.key, last);
+  const top = `${L.length ? `<div class="acx-chat">${L.map(m => acxMsgHtml(m, "a", m.w === "a" ? (acxHisRead(it.key, m) ? "נקרא" : "עוד לא נקרא") : "")).join("")}</div>` : `<p class="acx-m-note">עוד לא כתבתם על התשלום הזה.</p>`}
+    ${tell ? `<div class="acx-tell"><span>ההודעה מחכה לו במערכת. כדי שיידע עכשיו, שולחים לו הודעה מוכנה עם קישור שנפתח ישר על התשלום הזה.</span><div class="acx-row">
+      <button type="button" class="acx-btn dark sm" data-acx="tell" data-ch="whatsapp" data-key="${it.key}">${svgIcon("whatsapp", 15)}להודיע לו בוואטסאפ</button>
+      <button type="button" class="acx-btn ghost sm" data-acx="tell" data-ch="email" data-key="${it.key}">${svgIcon("mail", 15)}ב־Gmail</button></div></div>` : ""}`;
+  const ta = box.querySelector("textarea");
+  if(ta && ta === document.activeElement && ta.dataset.acxMsg === it.key){ document.getElementById("acxDrChatTop").innerHTML = top; return; }   // לא נוגעים בשדה באמצע כתיבה
+  box.innerHTML = `<div class="tk-sec-h">${acxIco("person", 16)}שיחה עם מנהל החשבונות</div><div id="acxDrChatTop" class="acx-say">${top}</div>
+    ${can ? `<div class="acx-say" style="margin-top:8px"><label>${last && last.w === "m" ? "התגובה שלך" : "הודעה למנהל החשבונות"}<textarea data-acx-msg="${it.key}" rows="2" maxlength="1000">${escHtml(acxDraft[it.key] || "")}</textarea></label>
+      <button type="button" class="acx-btn sm" data-acx="say" data-key="${it.key}">${acxIco("send", 15)}שליחה</button></div>` : ""}`;
+}
+function acxChatOpen(key){
+  if(!acxItem(key)){ jobToast("התשלום הזה כבר לא נמצא בדוח"); return; }
+  if(!(acxDr.open && acxDr.mode === "item" && acxDr.key === key)) acxDrOpen(key);
+  setTimeout(() => { const c = document.getElementById("acxDrChat"); if(c && acxDr.key === key) c.scrollIntoView({ block: "nearest" }); }, 300);
+}
+let acxSaying = false;
+async function acxSay(key){
+  if(acxSaying) return;
+  const it = acxItem(key), t = String(acxDraft[key] || "").trim().slice(0, 1000);
+  if(!it || !acxCanChat(it)) return;
+  if(!t){ jobToast("קודם כותבים הודעה"); const b = document.querySelector("#acxDrChat textarea"); if(b) b.focus(); return; }
+  if(!acctLink.ready){ jobToast("הקישור למנהל החשבונות לא נטען. רענן את הדף ונסה שוב", 4500); return; }
+  acxSaying = true;
+  const msg = acxNewMsg(t);
+  it.row.acctChat = (it.row.acctChat || []).concat(msg);
+  delete acxDraft[key];
+  acxSaveRow(it);
+  try{
+    /* מחכים שההודעה באמת תגיע אליו לפני שמציעים להודיע לו, כדי שהקישור לא ייפתח בלעדיה */
+    const ok = await flushSavesNow();
+    if(!ok) throw new Error("save");
+    await publishDerived("acctView-data", acxBuildView());
+    jobToast("ההודעה מופיעה אצל מנהל החשבונות");
+  }catch(e){
+    console.error("שליחת הודעה למנהל החשבונות", e);
+    /* מחזירים את הטקסט לשדה, שלא יאבד ולא יישלח פעמיים */
+    const now = acxItem(key), row = (now || it).row;
+    row.acctChat = (row.acctChat || []).filter(m => m.id !== msg.id);
+    if(!row.acctChat.length) delete row.acctChat;
+    if(!acxDraft[key]) acxDraft[key] = t;
+    acxSaveRow(now || it);
+    jobToast("ההודעה לא נשלחה. בדוק חיבור לאינטרנט ונסה שוב", 5000);
+  }finally{ acxSaying = false; }
+  withScrollPreserved(() => renderAccountantReport());
+}
+function acxTell(key, channel){
+  const it = acxItem(key); if(!it) return;
+  const m = (it.row.acctChat || []).slice(-1)[0]; if(!m) return;
+  sendToAccountant(`שלום,\nכתבתי לך על התשלום ל${it.name} (${it.title}${it.hasAmount ? ", " + fmtMoney(it.amount) : ""}):\n"${m.t}"\n\nאפשר לראות ולהשיב כאן:\n${acxMsgLinkFor(key)}\nתודה!`, channel, "הודעה על התשלום ל" + it.name);
+}
+/* --- הצד של מנהל החשבונות --- */
+function acxInUnread(key, chat){ const s = acxMarkOf(key).chatSeen || ""; return (chat || []).filter(m => m.at > s); }
+function acxInNews(sends, extraX){
+  const done = new Set(), out = [];
+  sends.forEach(s => (s.items || []).forEach(x => add(x))); extraX.forEach(x => add(x));
+  function add(x){
+    const key = acxKeyOf(x); if(done.has(key)) return; done.add(key);
+    const it = acxInboxItem(x); if(!it.row) return;
+    const u = acxInUnread(key, it.row.acctChat);
+    if(u.length) out.push({ key, name: it.name, t: u[u.length - 1].t, at: u[u.length - 1].at });
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+function acxInChatHtml(it){
+  acxInUnread(it.key, it.row.acctChat).forEach(m => acxFresh.add(m.id));
+  const L = acxChatOf(it.key, it.row);
+  return `${L.length ? `<div class="acx-chat" data-in-chat="${it.key}">${L.map(m => acxMsgHtml(m, "m", "")).join("")}</div>` : ""}
+    <div class="acx-say"><label>הודעה לנפתלי (רשות)<textarea data-acx-in-msg="${it.key}" rows="1" maxlength="1000" placeholder="למשל: יועבר ביום חמישי">${escHtml(acxDraft[it.key] || "")}</textarea></label>
+      <button type="button" class="acx-btn soft sm" data-acx-in="say" data-key="${it.key}">${acxIco("send", 15)}שליחת הודעה</button></div>`;
+}
+/* מוסיף את מה שכתוב בשדה כהודעה. לא שומר בעצמו */
+function acxInPush(key){
+  const t = String(acxDraft[key] || "").trim().slice(0, 1000); if(!t) return false;
+  const m = acxInMark(key), e = ((data.acctView || {}).items || {})[key] || {};
+  if(!Array.isArray(m.msgs)){ const old = m.note || e.accountantNote || ""; m.msgs = old ? [{ id: "old", t: old, at: "" }] : []; }
+  m.msgs.push(acxNewMsg(t)); m.note = t;
+  delete acxDraft[key];
+  return true;
+}
+/* הודעה נחשבת "נקראה" רק אחרי שהיא באמת הייתה על המסך שלו רגע */
+let acxReadIO = null;
+function acxWatchRead(root){
+  if(acxReadIO){ acxReadIO.disconnect(); acxReadIO = null; }
+  if(!acxIsAcc() || !window.IntersectionObserver) return;
+  const timers = {};
+  acxReadIO = new IntersectionObserver(es => es.forEach(e => {
+    const key = e.target.closest("[data-in-chat]").dataset.inChat;
+    clearTimeout(timers[key]);
+    if(!e.isIntersecting) return;
+    timers[key] = setTimeout(() => {
+      if(document.visibilityState !== "visible" || !e.target.isConnected) return;
+      const u = acxInUnread(key, (((data.acctView || {}).items || {})[key] || {}).chat);
+      if(!u.length) return;
+      acxInMark(key).chatSeen = u[u.length - 1].at;
+      acxSaveInbox();
+    }, 1200);
+  }), { threshold: 0.5 });
+  root.querySelectorAll("[data-in-chat]").forEach(c => { const n = c.querySelectorAll(".new"); if(n.length) acxReadIO.observe(n[n.length - 1]); });
+}
+function acxGoCard(key, root){
+  const has = s => (s.items || []).some(x => acxKeyOf(x) === key);
+  const cur = (data.acctSends || []).find(s => s.id === acctUi.openSend);
+  if(!(cur && has(cur))){
+    const s = (data.acctSends || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at))).find(has);
+    if(s) acctUi.openSend = s.id;
+  }
+  if(root) acxRenderPreview(); else renderAccountantReport();
+  setTimeout(() => {
+    const c = (root || document.getElementById("acxInbox")).querySelector(`[data-in-card="${key}"]`);
+    if(!c){ if(!root) jobToast("התשלום הזה לא נמצא ברשימה. נסה לרענן את הדף"); return; }
+    const m = c.querySelector(".acx-chat > div:last-child") || c;
+    m.scrollIntoView({ behavior: "smooth", block: "center" });
+    c.classList.add("hl"); setTimeout(() => c.classList.remove("hl"), 2600);
+  }, 200);
+}
+function acxOpenMsgLink(key){
+  switchTab("accountant");
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+  if(acxIsAcc()) acxGoCard(key); else setTimeout(() => acxChatOpen(key), 200);
+}
+/* התשובות של נפתלי מופיעות אצלו גם כשהדף כבר פתוח */
+let acxViewLive = null;
+function acxLiveView(){
+  if(!acxIsAcc() || acxViewLive) return;
+  try{
+    acxViewLive = db.collection(APP_COLLECTION).doc("acctView-data").onSnapshot(snap => {
+      if(!snap.exists) return;
+      let v; try{ v = acxParseView(snap.data().value); }catch(e){ console.warn(e); return; }
+      if(!v || cmJeq(v, data.acctView)) return;
+      const count = w => Object.keys((w && w.items) || {}).reduce((n, k) => n + acxInUnread(k, w.items[k].chat).length, 0);
+      const more = count(v) > count(data.acctView);
+      data.acctView = v;
+      cmRerenderSoon();
+      if(more) jobToast("הגיעה הודעה חדשה מנפתלי", 4500);
+    }, err => { console.warn("האזנה לתצוגה נכשלה", err); acxViewLive = null; });
+  }catch(e){ console.warn(e); }
 }
 function acxInMark(key){ data.acctInbox.marks = data.acctInbox.marks || {}; return data.acctInbox.marks[key] = data.acctInbox.marks[key] || {}; }
 function acxInboxAction(act, el){
@@ -14650,6 +14885,7 @@ function acxInboxAction(act, el){
   const inPreview = !!el.closest("#acxPreviewRoot");
   if(inPreview){
     if(act === "open"){ acctUi.openSend = el.dataset.id; acxRenderPreview(); const t = document.getElementById("acxSend-" + el.dataset.id); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if(act === "go"){ acxGoCard(key, el.closest("#acxPreviewRoot")); return; }
     if(act !== "copy"){ jobToast("זו תצוגה מקדימה בלבד · אצלו הכפתור הזה פעיל"); return; }
   }
   if(act === "open"){ acctUi.openSend = el.dataset.id; renderAccountantReport(); const t = document.getElementById("acxSend-" + el.dataset.id); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -14659,6 +14895,13 @@ function acxInboxAction(act, el){
     return;
   }
   if(!acctLink.ready){ jobToast("המשלוחים לא נטענו, רענן את הדף"); return; }
+  if(act === "go"){ acxGoCard(key); return; }
+  if(act === "say"){
+    if(!acxInPush(key)){ jobToast("קודם כותבים הודעה"); const b = document.querySelector(`#acxInbox [data-acx-in-msg="${key}"]`); if(b) b.focus(); return; }
+    acxSaveInbox(); withScrollPreserved(() => renderAccountantReport());
+    jobToast("ההודעה נשלחה לנפתלי");
+    return;
+  }
   if(act === "bankedit"){ acctUi.bankEdit = key; withScrollPreserved(() => renderAccountantReport()); const f = document.querySelector(`[data-bank-key="${key}"] [data-bank-f="bank"]`); if(f) f.focus(); return; }
   if(act === "bankcancel"){ acctUi.bankEdit = null; withScrollPreserved(() => renderAccountantReport()); return; }
   if(act === "banksave"){
@@ -14677,8 +14920,7 @@ function acxInboxAction(act, el){
   }
   if(act === "paid"){
     const m = acxInMark(key);
-    const inp = document.querySelector(`[data-acx-in-note="${key}"]`);
-    if(inp && inp.value.trim()) m.note = inp.value.trim();
+    acxInPush(key);   // הודעה שנכתבה ולא נשלחה יוצאת יחד עם הסימון
     m.paidAt = new Date().toISOString(); delete m.undone;
     acxSaveInbox();
     withScrollPreserved(() => renderAccountantReport());
@@ -14714,6 +14956,7 @@ function acxInboxAction(act, el){
 
 /* ---------- קישור ישיר מההודעה ---------- */
 function acxHandleDeepLink(id){
+  if(!id && ACCT_DEEP_MSG && canOpenTab("accountant")) return acxOpenMsgLink(ACCT_DEEP_MSG);
   id = id || ACCT_DEEP;
   if(!id || !canOpenTab("accountant")) return;
   acctUi.openSend = id;
@@ -14727,8 +14970,11 @@ function acxHandleDeepLink(id){
   setTimeout(() => { const el = document.getElementById("acxSend-" + id); if(el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
 }
 window.addEventListener("hashchange", () => {
+  if(typeof cloudReady === "undefined" || !cloudReady) return;
+  const mk = acxParseMsgHash();
+  if(mk && canOpenTab("accountant")) return acxOpenMsgLink(mk);
   const id = acxParseHash();
-  if(id && typeof cloudReady !== "undefined" && cloudReady) acxHandleDeepLink(id);
+  if(id) acxHandleDeepLink(id);
 });
 
 /* ---------- האזנה ללחיצות בטאב ---------- */
@@ -14747,12 +14993,12 @@ async function acxExportXlsx(){
   try{
     const catL = { staff: "צוות", pro: "אנשי מקצוע", vendor: "רכש וספקים", fixed: "קבועים" };
     const d = v => { if(!v) return ""; const x = new Date(v); return isNaN(x) ? "" : acxYMD(x); };
-    const head = ["שם", "תיאור", "קטגוריה", "סכום", "שלב", "מקור", "בנק", "סניף", "מספר חשבון", "בעל החשבון", "נשלח", "שולם", "סומן ע״י", "חשבונית", "קבלה", "הערת מנהל החשבונות", "הערה פנימית"];
+    const head = ["שם", "תיאור", "קטגוריה", "סכום", "שלב", "מקור", "בנק", "סניף", "מספר חשבון", "בעל החשבון", "נשלח", "שולם", "סומן ע״י", "חשבונית", "קבלה", "שיחה עם מנהל החשבונות", "הערה פנימית"];
     const rows = all.slice().sort((a, b) => (ACX_STAGE[a.stage].rank - ACX_STAGE[b.stage].rank) || String(b.date).localeCompare(String(a.date))).map(it => [
       it.name, it.title, catL[it.cat] || "", it.hasAmount ? Math.round(it.amount * 100) / 100 : "", ACX_STAGE[it.stage].label, acxSourceLabel(it),
       it.bank.bank || "", it.bank.branch || "", String(it.bank.account || ""), it.bank.holder || "",
       d(it.row.sentAt), d(it.row.paidAt), it.paid ? (it.row.paidBy || "") : "",
-      it.inv ? it.inv.fileUrl : "", it.rec ? it.rec.fileUrl : "", it.row.accountantNote || "", it.row.notes || ""
+      it.inv ? it.inv.fileUrl : "", it.rec ? it.rec.fileUrl : "", acxChatText(it), it.row.notes || ""
     ]);
     const ws = XLSX.utils.aoa_to_sheet([head].concat(rows));
     ws["!cols"] = [18, 28, 12, 10, 14, 16, 14, 8, 14, 18, 11, 11, 14, 34, 34, 26, 26].map(w => ({ wch: w }));
@@ -14813,6 +15059,9 @@ document.addEventListener("click", e => {
   if(a === "approve") return acxApprove(key);
   if(a === "paid") return acxMarkPaid(key);
   if(a === "edit") return acxDrOpen(key);
+  if(a === "chat") return acxChatOpen(key);
+  if(a === "say") return acxSay(key);
+  if(a === "tell") return acxTell(key, el.dataset.ch);
   if(a === "src") return acxOpenSource(key);
   if(a === "receipt") return acxAttachReceipt(key);
   if(a === "del") return acxDelete(key);
@@ -14849,15 +15098,10 @@ document.addEventListener("keydown", e => {
   if(overlayOpen) return;
   if(acxDr.open) acxDrClose();
 });
-document.addEventListener("change", e => {
-  const t = e.target; if(!t || !t.dataset || !t.dataset.acxInNote) return;
-  if(!acctLink.ready || !acxIsAcc()) return;
-  const m = acxInMark(t.dataset.acxInNote);
-  const v = t.value.trim();
-  if((m.note || "") === v) return;
-  m.note = v;
-  acxSaveInbox();
-  jobToast("ההערה נשמרה");
+document.addEventListener("input", e => {
+  const t = e.target; if(!t || !t.dataset) return;
+  const k = t.dataset.acxInMsg || t.dataset.acxMsg;
+  if(k) acxDraft[k] = t.value;   // הטיוטה נשמרת גם אם המסך מצויר מחדש
 });
 
 function renderAccountantReport(){
@@ -20593,6 +20837,8 @@ function dbAlerts(D){
         add(3, "wallet", `מנהל החשבונות סימן ששולם: ${r.vendor || r.name || "—"}`, fmtMoney(isV ? (parseFloat(r.amount) || 0) : computeStaffTotal(r)), null, dbGo("accountant", () => { dbMarkPaidSeen(r); dbAcctOpen(key); }), "accountant");
       }
     });
+    acxUnreadItems().forEach(x => add(2, "wallet", `מנהל החשבונות כתב לך: ${x.it.name}`, x.t.length > 90 ? x.t.slice(0, 90) + "…" : x.t, null, dbGo("accountant", () => acxChatOpen(x.it.key)), "accountant"));
+    A.forEach(a => { if(/^מנהל החשבונות כתב לך/.test(a.title)) a.btn = "לשיחה"; });
     const seenMap = (data.acctInbox && data.acctInbox.seen) || {};
     if(!window.wtDashHtml) (data.acctSends || []).forEach(s => {
       const st = acxSendStats(s);
@@ -21795,6 +22041,7 @@ function initLimitedApp(){
     ok.forEach(t => { if(R[t]){ try{ R[t](); }catch(e){ console.error("טאב " + t, e); } } });
   }
   switchTab(ok[0]);
+  if(ok.includes("accountant")) setTimeout(acxLiveView, 1500);   // תשובות של נפתלי מגיעות גם כשהדף פתוח
   if(ok.includes("accountant")){ try{ acxHandleDeepLink(); }catch(e){ console.error(e); } }
   setTimeout(() => { try{ cmLiveStart(); }catch(e){ console.warn(e); } }, 1500);   // עדכון חי ממכשירים אחרים
 }
@@ -30966,24 +31213,24 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261181"></script>
-<script src="shell.js?v=20261181"></script>
-<script src="ai.js?v=20261181"></script>
-<script src="users.js?v=20261181"></script>
-<script src="history.js?v=20261181"></script>
-<script src="voice.js?v=20261181"></script>
-<script src="prolinks.js?v=20261181"></script>
-<script src="mgrlinks.js?v=20261181"></script>
-<script src="mashlinks.js?v=20261181"></script>
-<script src="ratemeet.js?v=20261181"></script>
-<script src="projects.js?v=20261181"></script>
-<script src="waiting.js?v=20261181"></script>
-<script src="luxart.js?v=20261181"></script>
-<script src="lux.js?v=20261181"></script>
-<script src="luxrules.js?v=20261181"></script>
-<script src="luxflow.js?v=20261181"></script>
-<script src="luxcare.js?v=20261181"></script>
-<script src="line.js?v=20261181"></script>
+<script src="theme.js?v=20261182"></script>
+<script src="shell.js?v=20261182"></script>
+<script src="ai.js?v=20261182"></script>
+<script src="users.js?v=20261182"></script>
+<script src="history.js?v=20261182"></script>
+<script src="voice.js?v=20261182"></script>
+<script src="prolinks.js?v=20261182"></script>
+<script src="mgrlinks.js?v=20261182"></script>
+<script src="mashlinks.js?v=20261182"></script>
+<script src="ratemeet.js?v=20261182"></script>
+<script src="projects.js?v=20261182"></script>
+<script src="waiting.js?v=20261182"></script>
+<script src="luxart.js?v=20261182"></script>
+<script src="lux.js?v=20261182"></script>
+<script src="luxrules.js?v=20261182"></script>
+<script src="luxflow.js?v=20261182"></script>
+<script src="luxcare.js?v=20261182"></script>
+<script src="line.js?v=20261182"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
