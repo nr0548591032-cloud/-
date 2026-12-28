@@ -163,3 +163,4 @@ body:has(.ln-ov) #hsUndo{ z-index:800 !important; }
 @media (max-width:760px){ body.sh-on.sh-admin #tkFocus{ display:flex !important; flex-wrap:wrap !important; } body.sh-on.sh-admin #tkFocus .tk-tile{ flex:0 0 auto !important; width:max-content !important; max-width:none !important; overflow:visible; } body.sh-on.sh-admin #tkFocus .l{ width:auto; } }
 body.sh-admin #tkFocus > .active, body.sh-admin #tkFocus > .on, body.sh-admin #tkFocus > [aria-pressed="true"], body.sh-admin #eqBody .tk-focus > .active, body.sh-admin #eqBody .tk-focus > .on, body.sh-admin #eqBody .tk-focus > [aria-pressed="true"]{ background:#101c30 !important; }
 body.sh-admin #tkFocus > :is(.active,.on,[aria-pressed="true"]) :is(.l,.v,.h), body.sh-admin #eqBody .tk-focus > :is(.active,.on,[aria-pressed="true"]) :is(.l,.v,.h){ color:#fff !important; }
+.ln-who{ margin-bottom:8px; }

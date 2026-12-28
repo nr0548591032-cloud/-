@@ -102,9 +102,9 @@
   /* מי שכבר סיים 3 עבודות או יותר ומעולם לא נרשם לו תשלום או חשבונית – עובד של הבניין, לא מחכים ממנו לחשבונית */
   var HOUSE = {};
   function house(J){
-    var pay = {}, done = {}; HOUSE = {}; J.forEach(function(j){ if (j.pro) pay[j.pro] = 1; if (j.task) pay[T(j.task.assignee)] = 1; });
+    var pay = {}, done = {}; HOUSE = {}; J.forEach(function(j){ if (j.pro) pay[j.pro] = 1; if (j.task) pay[ctMainName(j.task.assignee)] = 1; });
     (data.tasks || []).forEach(function(t){ var w = t && T(t.assignee); if (w && tkStatus(t) === "בוצע") done[w] = (done[w] || 0) + 1; });
-    Object.keys(done).forEach(function(w){ if (done[w] >= 3 && !pay[w]) HOUSE[w] = 1; });
+    Object.keys(done).forEach(function(w){ if (done[w] >= 3 && !pay[ctMainName(w)]) HOUSE[w] = 1; });
   }
   function threads(){
     var out = [], has = {}, J = collectJobs(); house(J);

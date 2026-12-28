@@ -1427,10 +1427,10 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261183">
-<link rel="stylesheet" href="shell.css?v=20261183">
-<link rel="stylesheet" href="lux.css?v=20261183">
-<link rel="stylesheet" href="line.css?v=20261183">
+<link rel="stylesheet" href="theme.css?v=20261184">
+<link rel="stylesheet" href="shell.css?v=20261184">
+<link rel="stylesheet" href="lux.css?v=20261184">
+<link rel="stylesheet" href="line.css?v=20261184">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -2588,6 +2588,11 @@ button.ct-tl:hover{background:#ffffff}
 .ct-mcol b{color:#101c30;font-size:15px}
 .ct-mcol:has(input:checked){border-color:#b98f3c;background:#f4f7fa}
 .ct-mcol input{accent-color:#101c30;width:18px;height:18px}
+.ct-picks{display:flex;flex-direction:column;gap:8px}
+.ct-pick{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;background:#fff;border:1px solid rgba(16,28,48,.14);border-radius:14px;text-align:start;font:inherit;color:#101c30;cursor:pointer}
+.ct-pick:hover,.ct-pick:focus-visible{border-color:#b98f3c;background:#f4f7fa}
+.ct-pick .t{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.ct-pick .t b{font-size:15px}.ct-pick .t span{font-size:12.5px;color:#526078}
+.ct-pick .go{flex:0 0 auto;font-size:13px;font-weight:600;color:#785711}
 .ct-implist{display:flex;flex-direction:column;gap:6px}
 .ct-imp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer}
 .ct-imp input{width:20px;height:20px;accent-color:#101c30;flex:0 0 auto}
@@ -3881,7 +3886,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261183; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261184; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -5510,12 +5515,29 @@ async function onSyncToggle(checkboxEl, row, type){
 }
 
 /* ---------- TASKS ---------- */
+/* איש קשר אחד, כמה שמות: השם בכרטיס + שמות נוספים (שם קודם, שם שאוחד, שם שמופיע בחשבונית).
+   הסדר: שם מדויק, שם נוסף, ורק אחר כך כרטיסים בארכיון. הנתונים עצמם לא משתנים — רק ההשוואה והתצוגה */
+let ctNameIdx = { sig: null, map: new Map() };
 function findContactByName(name){
-  if(!name) return undefined;
-  /* קודם שם מדויק; אחר כך שם קודם / שם שאוחד (aliases) — כדי שקישורים ישנים לא יישברו */
-  return data.contacts.find(c => c.name === name)
-    || data.contacts.find(c => Array.isArray(c.aliases) && c.aliases.includes(name));
+  const n = vpNorm(name);
+  if(!n) return undefined;
+  const list = (data.contacts || []).filter(Boolean);
+  const sig = list.map(c => `${c.id}|${c.archived ? 1 : 0}|${c.name || ""}|${Array.isArray(c.aliases) ? c.aliases.join("~") : ""}`).join("\n");
+  if(sig !== ctNameIdx.sig){
+    const map = new Map(), put = (k, c) => { k = vpNorm(k); if(k && !map.has(k)) map.set(k, c.id); };
+    [list.filter(c => !c.archived), list.filter(c => c.archived)].forEach(L => {
+      L.forEach(c => put(c.name, c));
+      L.forEach(c => (Array.isArray(c.aliases) ? c.aliases : []).forEach(a => put(a, c)));
+    });
+    ctNameIdx = { sig, map };
+  }
+  const id = ctNameIdx.map.get(n);
+  return id === undefined ? undefined : list.find(c => c.id === id);
 }
+/* השם שמוצג: השם שבכרטיס איש הקשר. אם אין כרטיס — השם כמו שנרשם */
+function ctMainName(name){ const c = findContactByName(name); return String((c && c.name) || name || "").trim(); }
+/* מפתח להשוואה: שני שמות של אותו איש קשר מחזירים אותו מפתח */
+function ctKey(name){ return vpNorm(ctMainName(name)); }
 function ctRepairsIncludedFor(name){ try{ const c = findContactByName(name); return !!(c && c.repairsIncluded); }catch(e){ return false; } }
 function quickContactWhatsAppByName(name){
   const c = findContactByName(name);
@@ -5926,7 +5948,7 @@ function tkYearBase(){
 }
 function tkSearchHay(t){
   const eq = t.equipId ? eqItem(t.equipId) : null;
-  return [t.desc, t.category, t.assignee, t.place, t.notes, t.waitFor, t.maint, tkStatus(t), tkCode(t), t.cameraNo ? "מצלמה " + t.cameraNo : "", eq ? eq.name : ""]
+  return [t.desc, t.category, t.assignee, ctMainName(t.assignee), t.place, t.notes, t.waitFor, t.maint, tkStatus(t), tkCode(t), t.cameraNo ? "מצלמה " + t.cameraNo : "", eq ? eq.name : ""]
     .join(" ").toLowerCase();
 }
 function tkMatches(t, q){
@@ -6102,9 +6124,9 @@ function tkRenderList(){
       };
       groups = ["באיחור", "היום ומחר", "בשבוע הקרוב", "בהמשך", "ללא תאריך יעד", "בוצעו"].map(g => [g, list.filter(t => bucket(t) === g), ""]);
     }else if(pr.view === "pro"){
-      const keys = [...new Set(list.map(t => t.assignee || ""))].sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b, "he"));
+      const keys = [...new Set(list.map(t => ctMainName(t.assignee)))].sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b, "he"));
       groups = keys.map(k => {
-        const L = list.filter(t => (t.assignee || "") === k);
+        const L = list.filter(t => ctMainName(t.assignee) === k);
         const openN = L.filter(t => tkStatus(t) !== "בוצע").length;
         const extra = k ? `${openN ? `<button type="button" class="tk-btn sm ghost" data-tk-slip="${escHtml(k)}">${svgIcon("whatsapp", 14)}שליחת ${openN === 1 ? "המשימה הפתוחה" : `${openN} הפתוחות`}</button>` : ""}<button type="button" class="tk-btn sm soft" data-pro="${escHtml(k)}">${tkIcon("person", 14)}כל העבודות</button>` : "";
         return [k || "לא שובץ איש מקצוע", L, extra];
@@ -6209,7 +6231,7 @@ function tkCardHtml(t, i){
     t.projectId && window.pjName && pjName(t.projectId) ? `<span class="tk-chip info">${svgIcon("projects", 13)}${escHtml(pjName(t.projectId))}</span>` : ""
   ].filter(Boolean).join("");
   const who = t.assignee
-    ? `<span class="tk-ava" style="background:${tkAvaColor(t.assignee)}">${escHtml(tkInitials(t.assignee))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(t.assignee)}</span>`
+    ? `<span class="tk-ava" style="background:${tkAvaColor(ctMainName(t.assignee))}">${escHtml(tkInitials(ctMainName(t.assignee)))}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(ctMainName(t.assignee))}</span>`
     : `<span class="tk-ava none">?</span>לא שובץ`;
   const money = j && j.noCharge ? `<span class="tk-chip ok" title="${escHtml(jobStatus(j).text)}">${svgIcon("cash", 13)}ללא תשלום</span>` : j && j.amount > 0 ? `<span class="tk-money">${fmtMoney(j.amount)}</span><span class="tk-mini" title="${escHtml(jobStatus(j).text)}">${j.steps.map(x => `<i class="${x ? "on" : ""}"></i>`).join("")}</span>` : "";
   const prog = ck.length ? `<span class="tk-prog"><span class="tk-track"><span class="tk-fill" style="width:${Math.round(ckDone / ck.length * 100)}%"></span></span>${ckDone}/${ck.length}</span>` : "";
@@ -6295,7 +6317,7 @@ function tkFieldsHtml(t){
   return `<div class="tk-fields">
     <label class="tk-field full">תיאור המשימה<textarea data-tk-f="desc" rows="2" placeholder="מה צריך לעשות?">${escHtml(t.desc || "")}</textarea></label>
     <label class="tk-field">תחום<select data-tk-f="category">${opt(getContactSpecialties(), t.category || "", "בחירה…")}</select></label>
-    <label class="tk-field">אחראי ביצוע<select data-tk-f="assignee">${opt(getContactNames(), t.assignee || "", "לא שובץ")}</select></label>
+    <label class="tk-field">אחראי ביצוע<select data-tk-f="assignee">${opt(getContactNames(), ctMainName(t.assignee), "לא שובץ")}</select></label>
     <label class="tk-field">תאריך יעד<input type="date" data-tk-f="due" value="${escHtml(t.due || "")}"></label>
     <label class="tk-field">עדיפות<select data-tk-f="prio">${[1, 2, 3].map(p => `<option value="${p}" ${tkPrio(t) === p ? "selected" : ""}>${TK_PRIO_LABEL[p]}</option>`).join("")}</select></label>
     <label class="tk-field">מקום בבניין<input type="text" data-tk-f="place" list="tkPlacesList" value="${escHtml(t.place || "")}" placeholder="למשל: מטבח, קומה 2"></label>
@@ -6378,8 +6400,8 @@ function tkRenderDrawer(){
   const wait = st === "ממתין" ? `<label class="tk-field">למה ממתינים?<input type="text" data-tk-f="waitFor" value="${escHtml(t.waitFor || "")}" placeholder="למשל: הצעת מחיר, חלק שהוזמן"></label>` : "";
   const c = tkContact(t);
   const person = t.assignee ? `
-    <div class="tk-person"><span class="tk-ava ava" style="background:${tkAvaColor(t.assignee)}">${escHtml(tkInitials(t.assignee))}</span>
-      <div style="flex:1;min-width:0"><div class="nm">${escHtml(t.assignee)}</div><div class="ph">${escHtml((c && c.phone) || "אין טלפון באנשי קשר")}</div></div></div>
+    <div class="tk-person"><span class="tk-ava ava" style="background:${tkAvaColor(ctMainName(t.assignee))}">${escHtml(tkInitials(ctMainName(t.assignee)))}</span>
+      <div style="flex:1;min-width:0"><div class="nm">${escHtml(ctMainName(t.assignee))}</div><div class="ph">${escHtml((c && c.phone) || "אין טלפון באנשי קשר")}</div></div></div>
     <div class="tk-actions">
       <button type="button" class="tk-btn sm soft" data-tk-act="${st === "ממתין" ? "nudge" : "send"}" data-tk-id="${t.id}">${svgIcon("whatsapp", 15)}${st === "ממתין" ? "תזכורת בוואטסאפ" : "וואטסאפ"}</button>
       <button type="button" class="tk-btn sm soft" data-tk-act="mail" data-tk-id="${t.id}">${svgIcon("mail", 15)}מייל (Gmail)</button>
@@ -7080,7 +7102,7 @@ function dbNoReplyHtml(D){
       const t = x.t;
       const sub = [t.assignee, tkCode(t), t.place, x.nudged ? "תזכורת ב-" + tkShortDate(t.lastNudge) : "נשלח ב-" + tkShortDate(t.sentAt)].filter(Boolean).join(" · ");
       return `<div class="db-nr-row">
-        <button type="button" class="db-nr-main" ${dbAct(dbGo("tasks", () => tkOpen(t.id)))}><span class="ava" style="background:${tkAvaColor(t.assignee)}">${escHtml(tkInitials(t.assignee))}</span><span class="tx"><b>${escHtml(t.desc || "משימה")}</b><small>${escHtml(sub)}</small></span></button>
+        <button type="button" class="db-nr-main" ${dbAct(dbGo("tasks", () => tkOpen(t.id)))}><span class="ava" style="background:${tkAvaColor(ctMainName(t.assignee))}">${escHtml(tkInitials(ctMainName(t.assignee)))}</span><span class="tx"><b>${escHtml(t.desc || "משימה")}</b><small>${escHtml(sub)}</small></span></button>
         <span class="db-nr-days ${x.n >= N * 2 ? "hot" : ""}">${x.n} ימים</span>
         <div class="db-nr-btns">
           <button type="button" class="db-nr-btn wa" ${dbAct(() => dbNudge(t.id))}>${svgIcon("whatsapp", 14)}תזכורת</button>
@@ -7341,8 +7363,8 @@ function tkOpenSlipForTask(t){
   const sel = document.getElementById("wsAssignee");
   if(!sel) return false;
   openWorkSlipModal();
-  if(![...sel.options].some(o => o.value === t.assignee)){ closeWorkSlipModal(); return false; }
-  sel.value = t.assignee;
+  if(![...sel.options].some(o => o.value === ctMainName(t.assignee))){ closeWorkSlipModal(); return false; }
+  sel.value = ctMainName(t.assignee);
   const ys = document.getElementById("wsYear");
   if(ys) ys.value = "";
   if(!workSlipCandidates().some(r => r.id === t.id)){ closeWorkSlipModal(); return false; }
@@ -7959,7 +7981,7 @@ function eqEquipDrawerHtml(e){
           <label class="tk-field">יצרן<input type="text" data-eq-f="brand" value="${escHtml(e.brand || "")}"></label>
           <label class="tk-field">דגם<input type="text" data-eq-f="model" value="${escHtml(e.model || "")}"></label>
           <label class="tk-field">מספר סידורי<input type="text" data-eq-f="serial" value="${escHtml(e.serial || "")}" dir="ltr" style="text-align:right"></label>
-          <label class="tk-field">ספק / מתקין<select data-eq-f="supplier">${eqOpt(getContactNames(), e.supplier || "", "לא צוין")}</select></label>
+          <label class="tk-field">ספק / מתקין<select data-eq-f="supplier">${eqOpt(getContactNames(), ctMainName(e.supplier), "לא צוין")}</select></label>
           <label class="tk-field">תאריך קנייה / התקנה<input type="date" data-eq-f="installDate" value="${escHtml(e.installDate || "")}"></label>
           <label class="tk-field">אחריות עד<input type="date" data-eq-f="warrantyEnd" value="${escHtml(e.warrantyEnd || "")}"></label>
           ${base ? `<div class="tk-field full"><span>חישוב מהיר מתאריך הקנייה</span><div class="tk-actions">${[1, 2, 3, 5].map(n => `<button type="button" class="tk-pill" data-eq-wy="${n}">${n === 1 ? "שנה" : n + " שנים"}</button>`).join("")}</div></div>` : ""}
@@ -8002,7 +8024,7 @@ function eqContractDrawerHtml(c){
       <div class="tk-sec"><div class="tk-sec-h">פרטי החוזה</div>
         <div class="tk-fields">
           <label class="tk-field full">שם החוזה<input type="text" data-eq-f="name" value="${escHtml(c.name || "")}" placeholder="למשל: שירות מעליות, בדיקת מטפים"></label>
-          <label class="tk-field">ספק<select data-eq-f="supplier">${eqOpt(getContactNames(), c.supplier || "", "בחירה…")}</select></label>
+          <label class="tk-field">ספק<select data-eq-f="supplier">${eqOpt(getContactNames(), ctMainName(c.supplier), "בחירה…")}</select></label>
           <label class="tk-field">תחום<select data-eq-f="category">${eqOpt(eqCats(), c.category || "", "בחירה…")}</select></label>
           <label class="tk-field">תחילת החוזה<input type="date" data-eq-f="start" value="${escHtml(c.start || "")}"></label>
           <label class="tk-field">סיום החוזה<input type="date" data-eq-f="end" value="${escHtml(c.end || "")}"></label>
@@ -8304,10 +8326,10 @@ function fmtDateHe(iso){
 }
 function taskYearOf(row){ return String(row.schoolYear || currentSchoolYearStart()); }
 function taskMaintLabel(row){ return row.maint || "ללא סיווג"; }
-function taskAssigneeLabel(row){ return row.assignee || "ללא אחראי"; }
+function taskAssigneeLabel(row){ return ctMainName(row.assignee) || "ללא אחראי"; }
 function taskAssigneesInData(){
   const names = new Set();
-  data.tasks.forEach(r => { if(r.assignee) names.add(r.assignee); });
+  data.tasks.forEach(r => { if(r.assignee) names.add(ctMainName(r.assignee)); });
   return Array.from(names).sort((a,b)=>a.localeCompare(b,"he"));
 }
 function fillYearSelect(sel, selectedVal){
@@ -8424,7 +8446,7 @@ function getTasksReportFilters(){
 function filterTasksForReport(f){
   return data.tasks.filter(r => {
     if(f.year && taskYearOf(r) !== f.year) return false;
-    if(f.assignee && (r.assignee||"") !== f.assignee) return false;
+    if(f.assignee && ctKey(r.assignee) !== ctKey(f.assignee)) return false;
     if(f.maint === "__none"){ if(r.maint) return false; }
     else if(f.maint && (r.maint||"") !== f.maint) return false;
     if(f.status === "open"){ if(r.status === "בוצע") return false; }
@@ -8544,7 +8566,7 @@ function workSlipCandidates(){
   const who = document.getElementById("wsAssignee").value;
   const year = document.getElementById("wsYear").value;
   if(!who) return [];
-  return sortTasksForReport(data.tasks.filter(r => r.assignee === who && r.status !== "בוצע" && (!year || taskYearOf(r) === year)));
+  return sortTasksForReport(data.tasks.filter(r => ctKey(r.assignee) === ctKey(who) && r.status !== "בוצע" && (!year || taskYearOf(r) === year)));
 }
 function renderWorkSlipTasks(){
   const who = document.getElementById("wsAssignee").value;
@@ -13408,7 +13430,7 @@ function acxBankFor(k, row){
     return b ? { bank: b.bank || "", branch: b.branch || "", account: b.account || "", holder: b.holder || "", from: "staff" } : empty;
   }
   if(row.bank || row.account) return { bank: row.bank || "", branch: row.branch || "", account: row.account || "", holder: row.holder || "", from: "row" };
-  const prev = data.vendorPayments.filter(v => v && v !== row && v.vendor && v.vendor === row.vendor && v.account)
+  const prev = data.vendorPayments.filter(v => v && v !== row && v.vendor && ctKey(v.vendor) === ctKey(row.vendor) && v.account)
     .sort((a, b) => (b.id || 0) - (a.id || 0))[0];
   if(prev) return { bank: prev.bank || "", branch: prev.branch || "", account: prev.account || "", holder: prev.holder || "", from: "prev" };
   return empty;
@@ -13659,9 +13681,9 @@ function acxPeriodOf(row){
 /* חד פעמי אצל אותו ספק באותו חודש (לתצוגה בלבד, לא משנה סכומים) */
 function acxExtrasFor(it){
   if(!it || !it.fixed || it.k !== "v") return [];
-  const p = acxPeriodOf(it.row), vn = vpNorm(it.row.vendor);
+  const p = acxPeriodOf(it.row), vn = ctKey(it.row.vendor);
   if(!p || !vn) return [];
-  return (data.vendorPayments || []).filter(v => v && v !== it.row && !acxIsFixedRow(v) && vpNorm(v.vendor) === vn && acxPeriodOf(v) === p);
+  return (data.vendorPayments || []).filter(v => v && v !== it.row && !acxIsFixedRow(v) && ctKey(v.vendor) === vn && acxPeriodOf(v) === p);
 }
 function acxFixedLinesHtml(it){
   const ex = acxExtrasFor(it);
@@ -14255,9 +14277,9 @@ function acxDelete(key){
 }
 function acxLinkTask(key){
   const it = acxItem(key); if(!it || it.k !== "v") return;
-  const r = it.row, vn = vpNorm(r.vendor);
+  const r = it.row, vn = ctKey(r.vendor);
   const list = data.tasks.filter(t => t && !taskVP(t)).slice().sort((a, b) =>
-    ((vpNorm(b.assignee) === vn) - (vpNorm(a.assignee) === vn)) || ((tkStatus(a) === "בוצע") - (tkStatus(b) === "בוצע")) || (b.id - a.id));
+    ((ctKey(b.assignee) === vn) - (ctKey(a.assignee) === vn)) || ((tkStatus(a) === "בוצע") - (tkStatus(b) === "בוצע")) || (b.id - a.id));
   if(!list.length){ jobToast("אין משימות בלי תשלום שאפשר לקשר"); return; }
   lcPicker("קישור התשלום למשימה", list.slice(0, 300).map(t => ({ id: t.id, title: t.desc || "משימה", sub: [tkCode(t), t.assignee, tkStatus(t)].filter(Boolean).join(" · "), ini: tkInitials(t.assignee || t.desc || "מ"), cur: !!vn && vpNorm(t.assignee) === vn })), x => {
     const t = data.tasks.find(y => y.id === x.id);
@@ -16555,6 +16577,7 @@ function ctRenderList(){
           { label: "משימה חדשה עבורו", icon: "tasks", attrs: `data-ct="newtask" data-id="${c.id}"` },
           { label: "שמירה בטלפון (כרטיס ביקור)", icon: "phoneCall", attrs: `data-ct="vcf" data-id="${c.id}"` },
           { label: c.archived ? "החזרה מהארכיון" : "העברה לארכיון", icon: "archive", attrs: `data-ct="m-archive" data-id="${c.id}"` },
+          c.archived ? null : { label: "איחוד עם איש קשר אחר", icon: "link", attrs: `data-ct="m-merge" data-id="${c.id}"` },
           { label: "מחיקה", icon: "trash", danger: true, attrs: `data-ct="m-delete" data-id="${c.id}"` }
         ], { cls: "um-inrow" })}
       </div>
@@ -16812,6 +16835,7 @@ function ctSaveEdit(){
     jobToast(`כבר יש איש קשר בשם ״${dupName.name}״. לחיצה נוספת על שמירה תשמור בכל זאת.`, 4500);
     return;
   }
+  if(!E.id && !E.asked){ const cards = ctInvoiceCards(f.name); if(cards.length){ ctAskSame(cards); return; } }
   let c = E.id ? ctGet(E.id) : null;
   const isNew = !c;
   if(isNew){
@@ -16827,9 +16851,11 @@ function ctSaveEdit(){
   if(!isNew && oldName && vpNorm(oldName) !== vpNorm(c.name)){
     c.aliases = [...new Set((Array.isArray(c.aliases) ? c.aliases : []).concat(oldName))].filter(a => vpNorm(a) !== vpNorm(c.name));
   }
+  const joined = E.joined;
   ctCloseEdit();
   ctAfterChange();
-  if(isNew){ jobToast(`${c.name} נוסף לאנשי הקשר`); ctOpen(c.id); }
+  if(joined){ jobToast(`הפרטים נשמרו בכרטיס הקיים: ${c.name}`); ctOpen(c.id); }
+  else if(isNew){ jobToast(`${c.name} נוסף לאנשי הקשר`); ctOpen(c.id); }
   else if(ctUi.openId) ctRenderDrawer();
 }
 function ctArchiveToggle(id){
@@ -16935,6 +16961,61 @@ async function ctSaveDoc(id){
 }
 
 /* ---------- איחוד כפילויות ---------- */
+/* כרטיס שנפתח לבד בשמירת חשבונית ועוד לא הושלם (כרטיסים ישנים מזוהים לפי כך שמעולם לא נשמרו בחלון העריכה) */
+function ctFromInvoice(c){ return !!c && !ctDigits(c.phone) && !c.email && (!!c.fromInvoice || (!("bizId" in c) && c.contactType === "ספק")); }
+function ctAlike(a, b){
+  const w = s => vpNorm(s).split(" ").filter(x => x.length > 1), B = w(b);
+  return w(a).filter(x => B.includes(x)).length;
+}
+function ctPickRow(c, attrs, cta){
+  const s = (ctUi._stats && ctUi._stats.get(c.id)) || { tasks: [], jobs: [] };
+  return `<button type="button" class="ct-pick" ${attrs}><span class="ct-av ${ctKind(c)}" style="width:40px;height:40px;font-size:14px">${escHtml(ctInitials(c.name))}</span>
+    <span class="t"><b>${escHtml(c.name || "ללא שם")}</b><span>${escHtml([c.specialty, c.phone, s.jobs.length ? (s.jobs.length === 1 ? "תשלום אחד" : s.jobs.length + " תשלומים") : ""].filter(Boolean).join(" · ") || "אין פרטים")}</span></span><span class="go">${cta}</span></button>`;
+}
+function ctPickMerge(id){
+  const c = ctGet(id), host = document.getElementById("ctModal"); if(!c || !host) return;
+  ctUi.pickId = c.id;
+  host.innerHTML = `<div class="ct-modal sm" role="dialog" aria-modal="true" aria-label="איחוד עם איש קשר אחר">
+    <div class="ct-modal-h"><span class="ct-ic">${ctIco("merge", 20)}</span><div class="t"><h2 class="ct-h2 big">עם מי לאחד את ${escHtml(c.name)}?</h2><div>בוחרים את הכרטיס השני של אותו אדם. בשלב הבא בוחרים איזה שם נשאר.</div></div>
+      <button type="button" class="ct-x big" data-ct="e-close" aria-label="סגירה">${ctIco("x", 20)}</button></div>
+    <div class="ct-modal-b"><label class="ct-f">חיפוש<input type="search" id="ctPickQ" autocomplete="off" placeholder="שם, תחום או טלפון"></label><div class="ct-picks" id="ctPickList"></div></div>
+  </div>`;
+  ctUi.edit = { merge: true };
+  host.style.display = "flex";
+  document.body.classList.add("ct-lock");
+  ctPickList("");
+}
+function ctPickList(q){
+  const box = document.getElementById("ctPickList"), me = ctGet(ctUi.pickId); if(!box || !me) return;
+  const toks = vpNorm(q).split(" ").filter(Boolean);
+  const L = data.contacts.filter(c => c && c.id !== me.id && !c.archived && c.name)
+    .filter(c => { const h = vpNorm([c.name, c.specialty, c.phone, ctDigits(c.phone)].concat(c.aliases || []).join(" ")); return toks.every(t => h.includes(t)); })
+    .sort((a, b) => ctAlike(b.name, me.name) - ctAlike(a.name, me.name) || String(a.name).localeCompare(String(b.name), "he"));
+  box.innerHTML = L.map(c => ctPickRow(c, `data-ct="m-pick" data-id="${me.id}" data-id2="${c.id}"`, "בחירה")).join("") || `<div class="ct-soft">לא נמצא איש קשר כזה.</div>`;
+}
+/* איש קשר חדש: אולי זה אותו אדם שכרטיסו נפתח לאחרונה מחשבונית */
+function ctInvoiceCards(name){
+  return data.contacts.filter(c => c && !c.archived && c.name && ctFromInvoice(c) && (() => { const n = tkDaysTo(String(c.createdAt || "").slice(0, 10)); return n !== null && n >= -30; })())
+    .sort((a, b) => ctAlike(b.name, name) - ctAlike(a.name, name) || String(b.createdAt).localeCompare(String(a.createdAt)) || b.id - a.id).slice(0, 5);
+}
+function ctAskSame(cards){
+  const host = document.getElementById("ctModal"), E = ctUi.edit; if(!host || !E) return;
+  host.innerHTML = `<div class="ct-modal sm" role="dialog" aria-modal="true" aria-label="אולי כבר יש לו כרטיס">
+    <div class="ct-modal-h"><span class="ct-ic">${ctIco("people", 20)}</span><div class="t"><h2 class="ct-h2 big">אולי כבר יש לו כרטיס?</h2><div>${cards.length === 1 ? "הכרטיס הזה נפתח לבד מחשבונית, ועוד אין בו טלפון" : "הכרטיסים האלה נפתחו לבד מחשבוניות, ועוד אין בהם טלפון"}. אם זה ${escHtml(E.f.name)}, הפרטים שמילאת ייכנסו לכרטיס הקיים, עם השם שכתבת.</div></div></div>
+    <div class="ct-modal-b"><div class="ct-picks">${cards.map(c => ctPickRow(c, `data-ct="e-same" data-id="${c.id}"`, "זה הוא")).join("")}</div></div>
+    <div class="ct-modal-f"><button type="button" class="ct-btn pri" data-ct="e-notsame">לא, זה איש קשר חדש</button><button type="button" class="ct-btn" data-ct="e-back">חזרה לעריכה</button></div>
+  </div>`;
+}
+function ctSameAs(id){
+  const c = ctGet(id), E = ctUi.edit; if(!c || !E || !E.f) return;
+  const f = E.f;
+  ["bizId", "phone", "email", "address", "area", "contactType", "specialty", "priceType", "cost", "terms", "notes"].forEach(k => { if(!String(f[k] || "").trim()) f[k] = c[k] || ""; });
+  ["sos", "pinned", "fav", "avoid", "repairsIncluded"].forEach(k => { f[k] = !!(f[k] || c[k]); });
+  f.rating = Number(f.rating) || Number(c.rating) || 0;
+  E.people = ctPeople(c).map(p => Object.assign({}, p)).concat(E.people);
+  E.id = c.id; E.joined = true;
+  ctSaveEdit();
+}
 function ctOpenMerge(a, b){
   const A = ctGet(a), B = ctGet(b); if(!A || !B) return;
   const host = document.getElementById("ctModal"); if(!host) return;
@@ -16943,7 +17024,8 @@ function ctOpenMerge(a, b){
     <span class="ct-av ${ctKind(c)}" style="width:44px;height:44px;font-size:16px">${escHtml(ctInitials(c.name))}</span>
     <b>${escHtml(c.name)}</b><span>${escHtml([c.specialty, c.phone].filter(Boolean).join(" · ") || "—")}</span><span>${s.tasks.length} משימות · ${s.jobs.length} תשלומים</span></label>`; };
   const sa = st.get(A.id) || { tasks: [], jobs: [] }, sb = st.get(B.id) || { tasks: [], jobs: [] };
-  const keepA = (sa.tasks.length + sa.jobs.length) >= (sb.tasks.length + sb.jobs.length);
+  /* כרטיס שנפתח לבד מחשבונית — ברירת המחדל היא להשאיר את הכרטיס השני */
+  const keepA = ctFromInvoice(A) !== ctFromInvoice(B) ? ctFromInvoice(B) : (sa.tasks.length + sa.jobs.length) >= (sb.tasks.length + sb.jobs.length);
   host.innerHTML = `<div class="ct-modal sm" role="dialog" aria-modal="true" aria-label="איחוד אנשי קשר">
     <div class="ct-modal-h"><span class="ct-ic">${ctIco("merge", 20)}</span><div class="t"><h2 class="ct-h2 big">איחוד אנשי קשר</h2><div>בוחרים איזה כרטיס נשאר. הפרטים החסרים בו יושלמו מהשני, והשם השני נשמר כשם נוסף — כך משימות, תשלומים ובדיקות ישנות ממשיכים להיות מקושרים.</div></div>
       <button type="button" class="ct-x big" data-ct="e-close" aria-label="סגירה">${ctIco("x", 20)}</button></div>
@@ -17145,6 +17227,11 @@ function ctHandleClick(e){
       case "edit": ctOpenEdit(id); break;
       case "al-edit": ctOpenEdit(id, "phone"); break;
       case "al-docreq": ctDocRequest(id, el.dataset.i); break;
+      case "m-merge": ctPickMerge(id); break;
+      case "m-pick": ctOpenMerge(id, Number(el.dataset.id2)); break;
+      case "e-same": ctSameAs(id); break;
+      case "e-notsame": if(ctUi.edit && ctUi.edit.f){ ctUi.edit.asked = true; ctSaveEdit(); } break;
+      case "e-back": if(ctUi.edit && ctUi.edit.f) ctRenderEdit(); break;
       case "al-merge": ctOpenMerge(id, Number(el.dataset.id2)); break;
       case "notdup": { const c = ctGet(id); if(c){ c.notDup = [...new Set((c.notDup || []).concat(Number(el.dataset.id2)))]; ctSave(); renderContacts(); } break; }
       case "rate": { const c = ctGet(id); if(c){ c.rating = Number(c.rating) === Number(v) ? 0 : Number(v); ctSave(); renderContacts(); } break; }
@@ -17230,6 +17317,7 @@ function ctInitEvents(){
   document.addEventListener("click", ctHandleClick);
   document.addEventListener("submit", ctHandleSubmit);
   document.addEventListener("input", e => {
+    if(e.target && e.target.id === "ctPickQ") ctPickList(e.target.value);
     if(e.target && e.target.id === "contactsSearchInput"){ ctUi.q = e.target.value; ctRenderList(); }
   });
   document.addEventListener("change", e => {
@@ -19084,8 +19172,8 @@ function vpIsPaid(vp){
 /* תשלום פתוח לאותו ספק שעוד לא מקושר למשימה או לרכש — כדי לקשר במקום ליצור כפילות */
 function vpNorm(s){ return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }
 function vpOpenCandidates(vendor, licId){
-  const v = vpNorm(vendor); if(!v) return [];
-  return (data.vendorPayments || []).filter(x => x && !vpIsPaid(x) && vpNorm(x.vendor) === v
+  const v = ctKey(vendor); if(!v) return [];
+  return (data.vendorPayments || []).filter(x => x && !vpIsPaid(x) && ctKey(x.vendor) === v
     && (!x.licId || (licId && Number(x.licId) === Number(licId)))
     && !data.tasks.some(t => t.vendorPayId === x.id) && !data.procurement.some(p => p.vendorPayId === x.id))
     .sort((a, b) => b.id - a.id);
@@ -19127,7 +19215,8 @@ function buildJob(task, proc, vp){
   const noCharge = (!!ncSrc || contractNC) && !paid;
   const noChargeNote = ncSrc ? String(([vp, task, proc].find(x => x && x.noCharge && x.noChargeNote) || {}).noChargeNote || "") : contractNC ? "כלול בחוזה השירות" : "";
   const title = (task && task.desc) || (proc && proc.item) || (vp && vp.desc) || "ללא תיאור";
-  const pro = ((vp && vp.vendor) || (task && task.assignee) || (proc && proc.supplier) || "").trim();
+  const proRaw = ((vp && vp.vendor) || (task && task.assignee) || (proc && proc.supplier) || "").trim();
+  const pro = ctMainName(proRaw);
   const dated = docs.find(d => d.uploadedAt);
   const date = (task && (task.created || task.due)) || (dated ? dated.uploadedAt : "") || "";
   const key = task ? "t" + task.id : proc ? "p" + proc.id : "v" + vp.id;
@@ -19442,7 +19531,7 @@ function setJobsFilter(f){ jobsUi.filter = f; renderFiles(); }
 function setJobsTopic(t){ jobsUi.topic = t; renderFiles(); }
 function jobMatchesSearch(j, q){
   if(!q) return true;
-  const hay = [j.title, j.pro, j.topic, j.code, j.vp && j.vp.notes, j.task && j.task.notes,
+  const hay = [j.title, j.pro, j.vp && j.vp.vendor, j.topic, j.code, j.vp && j.vp.notes, j.task && j.task.notes,
     j.amount ? String(j.amount) : "", j.amount ? fmtMoney(j.amount) : ""].join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w.replace(/[₪,]/g, "")) || hay.includes(w));
 }
@@ -20072,9 +20161,9 @@ function confirmJobEditModal(){
 let proSheetName = "";
 function openProSheet(name){
   if(!name) return;
-  proSheetName = name;
-  const jobs = collectJobs().filter(j => j.pro === name);
-  const years = [...new Set(jobs.map(j => j.year).filter(Boolean))].sort().reverse();
+  name = proSheetName = ctMainName(name);
+  const jobs = collectJobs().filter(j => vpNorm(j.pro) === vpNorm(name));
+  const years = [...new Set(jobs.map(j => j.year).concat(proPlainTasks("").map(taskYearOf)).filter(Boolean).map(String))].sort().reverse();
   const sel = document.getElementById("proSheetYear");
   sel.innerHTML = `<option value="">כל השנים</option>` + years.map(y => `<option value="${y}">${schoolYearLabel(Number(y))}</option>`).join("");
   sel.value = "";
@@ -20090,13 +20179,21 @@ function closeProSheet(){
 }
 function proJobsFiltered(){
   const year = document.getElementById("proSheetYear").value;
-  return collectJobs().filter(j => j.pro === proSheetName && (!year || j.year === year))
+  return collectJobs().filter(j => vpNorm(j.pro) === vpNorm(proSheetName) && (!year || String(j.year) === year))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
+/* משימות שלו שעוד אין להן חשבונית או תשלום — כדי שהרשימה תהיה באמת כל העבודות */
+function proPlainTasks(year){
+  const k = ctKey(proSheetName); if(!k) return [];
+  return (data.tasks || []).filter(t => t && ctKey(t.assignee) === k && !taskVP(t) && !finDocs(t.docs).length && !t.noCharge && (!year || taskYearOf(t) === year))
+    .sort((a, b) => String(b.created || b.due || "").localeCompare(String(a.created || a.due || "")));
+}
+function proOpenTask(id){ if(!canOpenTab("tasks")) return; closeProSheet(); switchTab("tasks"); renderTasks(); tkOpen(id); }
 function renderProSheet(){
   const name = proSheetName;
-  const contact = data.contacts.find(c => c.name === name) || {};
+  const contact = findContactByName(name) || {};
   const jobs = proJobsFiltered();
+  const plain = proPlainTasks(document.getElementById("proSheetYear").value);
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0)).join("");
   document.getElementById("proSheetAvatar").textContent = initials || "?";
   document.getElementById("proSheetName").textContent = name;
@@ -20110,16 +20207,19 @@ function renderProSheet(){
   const avg = priced.length ? priced.reduce((s, j) => s + j.amount, 0) / priced.length : 0;
   document.getElementById("proSheetStats").innerHTML = `
     <div><div class="l">שולם</div><div class="v">${fmtMoney(paidSum)}</div></div>
-    <div><div class="l">עבודות</div><div class="v">${jobs.length}</div></div>
+    <div><div class="l">עבודות</div><div class="v">${jobs.length + plain.length}</div></div>
     <div><div class="l">ממוצע לעבודה</div><div class="v">${priced.length ? fmtMoney(Math.round(avg)) : "—"}</div></div>`;
-  document.getElementById("proSheetList").innerHTML = jobs.length ? jobs.map(j => {
+  document.getElementById("proSheetList").innerHTML = jobs.length || plain.length ? jobs.map(j => {
     const st = jobStatus(j);
     const docsLine = [j.hasInvoice ? "חשבונית ✓" : "חסרה חשבונית", j.hasReceipt ? "קבלה ✓" : (j.paid ? "קבלה חסרה" : "")].filter(Boolean).join(" · ");
     return `<button type="button" class="pro-item" data-job-act="open" data-job-key="${j.key}">
       <div class="pro-item-main"><div class="pro-item-title">${escHtml(j.title)}</div><div class="pro-item-sub">${[j.date ? fmtDateHe(j.date) : "", docsLine].filter(Boolean).join(" · ")}</div></div>
       <div class="pro-item-side"><div class="pro-item-amt">${j.amount > 0 ? fmtMoney(j.amount) : "—"}</div><span class="job-status ${st.tone}">${st.text}</span></div>
     </button>`;
-  }).join("") : `<div class="jobs-empty">אין עבודות בתקופה הזו.</div>`;
+  }).join("") + plain.map(t => `<button type="button" class="pro-item" onclick="proOpenTask(${Number(t.id)})">
+      <div class="pro-item-main"><div class="pro-item-title">${escHtml(t.desc || "משימה")}</div><div class="pro-item-sub">${escHtml([tkCode(t), fmtDateHe(t.created || t.due || "")].filter(x => x && x !== "—").join(" · "))}</div></div>
+      <div class="pro-item-side"><div class="pro-item-amt">—</div><span class="job-status idle">${escHtml(tkStatus(t))} · בלי תשלום</span></div>
+    </button>`).join("") : `<div class="jobs-empty">אין עבודות בתקופה הזו.</div>`;
 }
 function printProReport(){
   const jobs = proJobsFiltered();
@@ -31217,24 +31317,24 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261183"></script>
-<script src="shell.js?v=20261183"></script>
-<script src="ai.js?v=20261183"></script>
-<script src="users.js?v=20261183"></script>
-<script src="history.js?v=20261183"></script>
-<script src="voice.js?v=20261183"></script>
-<script src="prolinks.js?v=20261183"></script>
-<script src="mgrlinks.js?v=20261183"></script>
-<script src="mashlinks.js?v=20261183"></script>
-<script src="ratemeet.js?v=20261183"></script>
-<script src="projects.js?v=20261183"></script>
-<script src="waiting.js?v=20261183"></script>
-<script src="luxart.js?v=20261183"></script>
-<script src="lux.js?v=20261183"></script>
-<script src="luxrules.js?v=20261183"></script>
-<script src="luxflow.js?v=20261183"></script>
-<script src="luxcare.js?v=20261183"></script>
-<script src="line.js?v=20261183"></script>
+<script src="theme.js?v=20261184"></script>
+<script src="shell.js?v=20261184"></script>
+<script src="ai.js?v=20261184"></script>
+<script src="users.js?v=20261184"></script>
+<script src="history.js?v=20261184"></script>
+<script src="voice.js?v=20261184"></script>
+<script src="prolinks.js?v=20261184"></script>
+<script src="mgrlinks.js?v=20261184"></script>
+<script src="mashlinks.js?v=20261184"></script>
+<script src="ratemeet.js?v=20261184"></script>
+<script src="projects.js?v=20261184"></script>
+<script src="waiting.js?v=20261184"></script>
+<script src="luxart.js?v=20261184"></script>
+<script src="lux.js?v=20261184"></script>
+<script src="luxrules.js?v=20261184"></script>
+<script src="luxflow.js?v=20261184"></script>
+<script src="luxcare.js?v=20261184"></script>
+<script src="line.js?v=20261184"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.

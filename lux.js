@@ -294,7 +294,7 @@
   function queue(){
     var D = dbCollect(), al = dbAlerts(D), out = [], by = {}, inG = {};
     var lateT = (D.late || []).slice();
-    lateT.forEach(function(t){ var w = String(t.assignee || "").trim(); (by[w] = by[w] || []).push(t); });
+    lateT.forEach(function(t){ var w = ctMainName(t.assignee); (by[w] = by[w] || []).push(t); });
     Object.keys(by).forEach(function(w){
       var L = by[w], worst = Math.max.apply(null, L.map(function(t){ return -(tkDaysTo(t.due) || 0); }));
       L.forEach(function(t){ inG[t.id] = 1; });

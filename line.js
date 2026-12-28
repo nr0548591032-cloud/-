@@ -191,6 +191,17 @@
     const C = (data.contacts || []).filter(c => c && !c.archived);
     return C.find(c => ctMatchName(c, name)) || C.find(c => norm(c.name) === n) || (n.length > 2 ? C.find(c => { const m = norm(c.name); return m.length > 2 && (" " + n + " ").includes(" " + m + " ") || (" " + m + " ").includes(" " + n + " "); }) : null) || null;
   }
+  /* אותו איש קשר בכמה שמות = מפתח אחד */
+  const key = n => safe(() => ctKey(n), norm(n));
+  /* הספק שנבחר בחשבונית: מי שנבחר בשאלה "חדש או קיים", ואם לא נבחר – לפי השם */
+  const whoOf = R => (R.who && R.who !== "new" && (data.contacts || []).find(c => c && String(c.id) === String(R.who))) || contactOf(R.supplier);
+  const supOf = R => { const c = whoOf(R); return c ? c.name : R.supplier; };
+  function whoHtml(R){
+    const w = n => norm(n).split(" ").filter(x => x.length > 1), W = w(R.supplier), tid = R.target.charAt(0) === "t" ? Number(R.target.slice(1)) : 0, tk = tid && (data.tasks || []).find(t => t.id === tid), as = tk ? key(tk.assignee) : "";
+    const C = (data.contacts || []).filter(c => c && !c.archived && c.name).sort((a, b) => String(a.name).localeCompare(String(b.name), "he")), near1 = C.filter(c => (as && norm(c.name) === as) || w(c.name).some(x => W.includes(x)));
+    const op = c => `<option value="${c.id}"${String(R.who) === String(c.id) ? " selected" : ""}>${esc([c.name, c.specialty].filter(Boolean).join(" · "))}</option>`;
+    return `<label class="ln-f ln-who"><span>השם הזה עוד לא באנשי הקשר. מי זה?</span><select data-f="who"><option value="">צריך לבחור</option><option value="new"${R.who === "new" ? " selected" : ""}>ספק חדש, לפתוח לו כרטיס</option>${near1.length ? `<optgroup label="אולי אחד מאלה">${near1.map(op).join("")}</optgroup>` : ""}<optgroup label="מישהו שכבר קיים">${C.filter(c => !near1.includes(c)).map(op).join("")}</optgroup></select></label>${R.who && R.who !== "new" ? `<p class="ln-h">יירשם בכרטיס של ${esc(supOf(R))}, והשם שבחשבונית יישמר אצלו כשם נוסף.</p>` : ""}`;
+  }
   /* מה קנינו: לפי שמות שהוא נתן */
   function products(vps){
     const M = new Map();
@@ -284,7 +295,7 @@
   const SPSUP = n => safe(() => !!norm(n) && !!window.SP && SP.suppliers().some(s => norm(s) === norm(n)), false);
   function make(d, file){
     d = d || {};
-    const c = contactOf(d.supplier), prev = (data.vendorPayments || []).filter(v => v && norm(v.vendor) === norm(c ? c.name : d.supplier)).slice(-1)[0];
+    const c = contactOf(d.supplier), prev = (data.vendorPayments || []).filter(v => v && key(v.vendor) === key(c ? c.name : d.supplier)).slice(-1)[0];
     const isRec = d.doc_type === "receipt" || d.doc_type === "invoice_receipt";
     const R = { file: file || null, url: file ? URL.createObjectURL(file) : "", supplier: c ? c.name : String(d.supplier || "").trim(), total: d.total != null && num(d.total) > 0 ? num(d.total) : "", docNo: String(d.doc_number || "").trim(), docDate: isoOk(d.date) ? d.date : "", paid: isRec, desc: "",
       topic: (prev && prev.jobTopic) || (c && DOC_TOPICS.includes(c.specialty) ? c.specialty : "") || "רכוש כללי", target: "new", unc: (d.uncertain_fields || []).map(String), dirty: !!file, lines: [] };
@@ -297,7 +308,7 @@
   }
   function defStock(R){ if (R.stockTouched) return; const inv = known().map(norm), st = stock().map(x => norm(x.name)); R.lines.forEach(l => { if (l.touched) return; l.stock = R.topic !== "מטבח" && !SPSUP(R.supplier) && (st.includes(norm(l.name)) || (R.topic === "רכוש כללי" && !(inv.includes(norm(l.name)) && !st.includes(norm(l.name))))); }); }
   function targets(R){
-    const n = norm(R.supplier), like = s => { const m = norm(s); return !!m && !!n && (m === n || m.includes(n) || n.includes(m)); }, J = collectJobs();
+    const n = key(supOf(R)), like = s => { const m = key(s); return !!m && !!n && (m === n || m.includes(n) || n.includes(m)); }, J = collectJobs();
     const pay = J.filter(j => j.vp && !j.noCharge && !(j.proc) && (R.paid ? !j.hasReceipt && (!j.closed) : !j.hasInvoice && !j.paid)).map(j => ({ v: "v" + j.vp.id, j, like: like(j.pro), l: [j.pro, j.title, j.amount ? money(j.amount) : ""].filter(Boolean).join(" · ") }));
     const used = new Set(pay.filter(p => p.j.task).map(p => p.j.task.id));
     const tk = (data.tasks || []).filter(t => t && !used.has(t.id) && !t.noCharge && !finDocs(t.docs).length && !(taskVP(t) && vpIsPaid(taskVP(t)))).filter(t => t.status !== "בוצע" || like(t.assignee)).map(t => ({ v: "t" + t.id, like: like(t.assignee), l: ["משימה", t.desc || "", t.assignee || ""].filter(Boolean).join(" · ") }));
@@ -309,8 +320,8 @@
     if (ex.length === 1) R.target = ex[0].v;
   }
   function dup(R){
-    const n = norm(R.supplier); if (!n) return null; const own = R.target.charAt(0) === "v" ? Number(R.target.slice(1)) : R.target.charAt(0) === "t" ? ((data.tasks || []).find(t => t.id === Number(R.target.slice(1))) || {}).vendorPayId : null;
-    return (data.vendorPayments || []).find(v => v && v.id !== own && norm(v.vendor) === n && (R.docNo ? norm(v.docNo) === norm(R.docNo) || (!v.docNo && num(R.total) && Math.abs(num(v.amount) - num(R.total)) < .02 && near(v, R)) : num(R.total) && Math.abs(num(v.amount) - num(R.total)) < .02 && near(v, R))) || null;
+    const n = key(supOf(R)); if (!n) return null; const own = R.target.charAt(0) === "v" ? Number(R.target.slice(1)) : R.target.charAt(0) === "t" ? ((data.tasks || []).find(t => t.id === Number(R.target.slice(1))) || {}).vendorPayId : null;
+    return (data.vendorPayments || []).find(v => v && v.id !== own && key(v.vendor) === n && (R.docNo ? norm(v.docNo) === norm(R.docNo) || (!v.docNo && num(R.total) && Math.abs(num(v.amount) - num(R.total)) < .02 && near(v, R)) : num(R.total) && Math.abs(num(v.amount) - num(R.total)) < .02 && near(v, R))) || null;
   }
   function near(v, R){ const a = Date.parse(vpDate(v)), b = Date.parse(R.docDate || today()); return !isNaN(a) && Math.abs(a - b) < 40 * 864e5; }
 
@@ -325,7 +336,7 @@
       o.innerHTML = `<div class="ln-dl${R.file ? "" : " nf"}" role="dialog" aria-modal="true" aria-label="חשבונית הגיעה"><div class="ln-dh"><h2>${R.file ? "לבדוק ולשמור" : "חשבונית בלי קובץ"}</h2><button type="button" class="ln-x" data-close aria-label="סגירה">${ico("close", 20)}</button></div>
         <div class="ln-db">${R.err ? `<div class="ln-n w">הקריאה האוטומטית לא הצליחה. אפשר למלא ידנית, והקובץ יישמר. <small>${esc(R.err)}</small></div>` : ""}<div id="lnDup"></div>${R.file ? `<a class="ln-mo" href="${R.url}" target="_blank" rel="noopener">לראות את המסמך</a>` : ""}
         <div class="ln-2"><label class="ln-f"><span>ספק${u("supplier")}</span><input data-f="supplier" value="${esc(R.supplier)}" list="lnSup" autocomplete="off"></label><label class="ln-f"><span>סכום כולל מע״מ${u("total")}</span><input data-f="total" inputmode="decimal" value="${esc(R.total)}"></label></div>
-        <p class="ln-h" id="lnNew"></p>
+        <div id="lnNew"></div>
         <div class="ln-ch2" role="group" aria-label="מצב תשלום"><button type="button" data-a="pay" data-v="0" class="${R.paid ? "" : "on"}" aria-pressed="${!R.paid}">חשבונית לתשלום</button><button type="button" data-a="pay" data-v="1" class="${R.paid ? "on" : ""}" aria-pressed="${!!R.paid}">קבלה, כבר שולם</button></div>
         <h3>מה קנינו</h3><div class="ln-ls">${R.lines.map(line).join("") || '<p class="ln-h">אפשר לשמור גם בלי לפרט מוצרים.</p>'}</div><button type="button" class="ln-lk" data-a="add">להוסיף מוצר</button>
         <h3>פרטים</h3><div class="ln-2"><label class="ln-f">נושא<select data-f="topic">${DOC_TOPICS.concat(DOC_TOPICS.includes(R.topic) ? [] : [R.topic]).map(t => `<option${t === R.topic ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label><label class="ln-f">שייך ל<select data-f="target"><option value="new">קנייה חדשה</option>${T.pay.length ? `<optgroup label="${R.paid ? "תשלומים שמחכים לקבלה" : "תשלומים שמחכים לחשבונית"}">${T.pay.map(opt).join("")}</optgroup>` : ""}${T.tasks.length ? `<optgroup label="משימות">${T.tasks.map(opt).join("")}</optgroup>` : ""}</select></label>
@@ -339,12 +350,12 @@
     const notes = () => {
       const d = dup(R), c = contactOf(R.supplier), n = $("lnNew");
       if ($("lnDup")) $("lnDup").innerHTML = d ? `<div class="ln-n w">נראה שהחשבונית הזו כבר קיימת: ${esc(d.vendor)}, ${money(num(d.amount))}${vpDate(d) ? ", " + he(vpDate(d)) : ""}. לשמור רק אם זו חשבונית אחרת.</div>` : "";
-      if (n) n.textContent = !R.supplier.trim() ? "" : c ? (norm(c.name) === norm(R.supplier) ? "" : `יירשם בכרטיס של ${c.name}`) : "ספק חדש. ייפתח לו כרטיס באנשי קשר.";
+      if (n) n.innerHTML = !R.supplier.trim() ? "" : c ? (norm(c.name) === norm(R.supplier) ? "" : `<p class="ln-h">יירשם בכרטיס של ${esc(c.name)}</p>`) : whoHtml(R);
     };
     draw();
     o.addEventListener("input", e => {
       const f = e.target.dataset.f, l = e.target.dataset.l; R.dirty = true;
-      if (f && f !== "topic" && f !== "target") { R[f] = e.target.value; if (f === "supplier" || f === "total" || f === "docNo") notes(); }
+      if (f && f !== "topic" && f !== "target") { R[f] = e.target.value; if (f === "supplier") R.who = ""; if (f === "supplier" || f === "total" || f === "docNo") notes(); }
       if (l) { const x = R.lines[Number(e.target.closest("[data-i]").dataset.i)]; if (!x) return;
         if (l === "stock") { x.stock = e.target.checked; x.touched = true; }
         else if (l === "name") x.name = e.target.value;
@@ -354,6 +365,7 @@
       const f = e.target.dataset.f; if (!f) return;
       if (f === "topic") { R.topic = e.target.value; defStock(R); draw(); }
       else if (f === "target") { R.target = e.target.value; R.manualTarget = true; if (R.target !== "new" && !num(R.total)) { const j = findJob(R.target); if (j && j.amount) { R.total = j.amount; } if (j && !R.supplier && j.pro) R.supplier = j.pro; draw(); } else notes(); }
+      else if (f === "who") { R.who = e.target.value; const er = $("lnErr"); if (er) er.textContent = ""; pickTarget(R); draw(); const w = o.querySelector('[data-f="who"]'); if (w) w.focus(); }
       else if (f === "supplier" || f === "total") { const b = R.target; pickTarget(R); if (b !== R.target) draw(); }
     });
     o.addEventListener("click", e => {
@@ -373,6 +385,7 @@
     const err = m => { const e = $("lnErr"); if (e) { e.textContent = m; e.scrollIntoView({ block: "nearest" }); } };
     const sup = R.supplier.trim(), tot = Math.round(num(R.total) * 100) / 100;
     if (!sup) return err("צריך לכתוב שם ספק"); if (!(tot > 0) && (send || R.paid)) return err("צריך לכתוב סכום כדי להעביר למנהל החשבונות");
+    if (!whoOf(R) && R.who !== "new") { err("צריך לבחור: ספק חדש, או מישהו שכבר קיים באנשי הקשר"); const w = o.querySelector('[data-f="who"]'); if (w) w.focus(); return; }
     const lines = R.lines.filter(l => String(l.name).trim()), addStock = lines.filter(l => l.stock && num(l.got) > 0);
     if (addStock.length && !canStock()) return;
     R.busy = true; const btns = o.querySelectorAll(".ln-df button"); btns.forEach(b => { b.disabled = true; }); const t0 = btns[0].textContent; btns[0].textContent = "שומר…";
@@ -380,7 +393,8 @@
     try { if (R.file) { const ref = storage.ref().child(`uploads/vendor-invoices/${Date.now()}_${R.file.name || "invoice.jpg"}`); await ref.put(R.file); url = await ref.getDownloadURL(); } }
     catch (e) { console.error(e); R.busy = false; btns.forEach(b => { b.disabled = false; }); btns[0].textContent = t0; return err("הקובץ לא עלה, ולכן שום דבר לא נשמר. אפשר ללחוץ שוב. (" + (e.message || "שגיאה") + ")"); }
     const did = [], now = new Date().toISOString(), docType = R.paid ? "קבלה" : "חשבונית";
-    const c = contactOf(sup), vendor = c ? c.name : sup;
+    const c = whoOf(R), vendor = c ? c.name : sup, alias = !!c && !contactOf(sup);
+    if (alias) { c.aliases = [...new Set((Array.isArray(c.aliases) ? c.aliases : []).concat(sup))]; scheduleSave("contacts", "contactsSaved"); }
     const doc = url ? { name: docType, topic: DOC_TOPICS.includes(R.topic) ? R.topic : "", docType, fileUrl: url, uploadedAt: today() } : null;
     const desc = lines.length ? lines.slice(0, 3).map(l => String(l.name).trim()).join(", ") + (lines.length > 3 ? " ועוד" : "") : docType + (R.docNo ? " " + R.docNo : "");
     let vp = null, task = null, where = "";
@@ -399,10 +413,10 @@
     if (send || R.paid) vp.approved = true;
     if (R.paid && !vpIsPaid(vp)) { vp.paid = true; vp.paymentStatus = "שולם"; vp.paidAt = isoOk(R.docDate) && R.docDate <= today() ? new Date(R.docDate + "T12:00:00").toISOString() : now; }
     scheduleSave("vendorPayments", "vendorPaySaved");
-    if (!c) { data.contacts.push({ id: nextId() + 6000, name: vendor, contactType: "ספק", specialty: R.topic === "אחר" ? "" : R.topic, phone: "", email: "", priceType: "", cost: "", notes: "", createdAt: today() }); scheduleSave("contacts", "contactsSaved"); }
+    if (!c) { data.contacts.push({ id: nextId() + 6000, name: vendor, contactType: "ספק", specialty: R.topic === "אחר" ? "" : R.topic, phone: "", email: "", priceType: "", cost: "", notes: "", createdAt: today(), fromInvoice: true }); scheduleSave("contacts", "contactsSaved"); }
     if (addStock.length) { addStock.forEach(l => stockAdd(l.name, num(l.got), "קנייה מ" + vendor, num(l.price))); saveStock(); }
     did.unshift(R.paid ? "נרשם כתשלום ששולם, ומופיע אצל מנהל החשבונות" : send ? "מופיע במסך של מנהל החשבונות, לתשלום" : "נשמר אצלך. עוד לא הועבר למנהל החשבונות");
-    if (where) did.push(where); if (!c) did.push(`נפתח כרטיס ספק חדש: ${vendor}`);
+    if (where) did.push(where); if (!c) did.push(`נפתח כרטיס ספק חדש: ${vendor}`); if (alias) did.push(`השם "${sup}" נשמר בכרטיס של ${vendor}. בפעם הבאה הוא יזוהה לבד`);
     if (addStock.length) did.push("נכנס למלאי: " + addStock.map(l => num(l.got) + " " + l.name).join(", "));
     const ms = lines.filter(l => num(l.got) < num(l.qty)); if (ms.length) did.push("סומן שעוד לא הגיע: " + ms.map(l => (num(l.qty) - num(l.got)) + " " + l.name).join(", "));
     R.done = true; R.busy = false; R.vpId = vp.id;
