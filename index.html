@@ -1427,10 +1427,10 @@ button.lc-track-h:focus-visible{ outline:2px solid var(--brand); outline-offset:
 .um-zlift{ z-index:10040 !important; }
 @media print{ .um{ display:none !important; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261182">
-<link rel="stylesheet" href="shell.css?v=20261182">
-<link rel="stylesheet" href="lux.css?v=20261182">
-<link rel="stylesheet" href="line.css?v=20261182">
+<link rel="stylesheet" href="theme.css?v=20261183">
+<link rel="stylesheet" href="shell.css?v=20261183">
+<link rel="stylesheet" href="lux.css?v=20261183">
+<link rel="stylesheet" href="line.css?v=20261183">
 <style id="jobsFlowStyles">
 /* ===== תיק עבודה: משימה ↔ תשלום ↔ מסמכים ↔ דוח (אוקטובר 2026) ===== */
 :root{
@@ -3881,7 +3881,7 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
 const APP_COLLECTION = "buildingApp";
-const APP_BUILD = 20261182; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
+const APP_BUILD = 20261183; // לעדכן (להגדיל) בכל העלאת גרסה חדשה
 
 const UID_TO_ROLE = {
   "UxdEfuUl6dhBaH3GBrPXtosn1Iv2": "admin",
@@ -12867,10 +12867,14 @@ function cfRenderEntry(){
   const to = activeInstallment, can = cfCan(to);
   const btn = document.getElementById("cfOpenBtn"), box = document.getElementById("staffCarry");
   const empty = can && !scRowsOf(to).some(r => cfRowRoles(r).length);
+  const left = can ? cfList(to).filter(w => !w.inTo).length : 0;
   if(btn) btn.style.display = can && !empty ? "" : "none";
   if(!box) return;
-  box.innerHTML = empty ? `<div class="scc"><div class="scc-h"><b>מי ממשיך לפעימה ${to + 1}?</b></div>
-    <div class="scc-sub">אפשר להעביר לכאן את העובדים והתורנים מפעימה ${to}, עם התפקידים והתעריף האחרון, ולהוריד את הסימון ממי שסיים.</div>
+  /* הכרטיסייה מוצגת כל עוד יש מפעימה קודמת מי שעוד לא הועבר (גם אם כבר נוספו עובדים לפעימה הזו) */
+  const sub = empty ? `אפשר להעביר לכאן את העובדים והתורנים מפעימה ${to}, עם התפקידים והתעריף האחרון, ולהוריד את הסימון ממי שסיים.`
+    : `${left === 1 ? "עובד אחד" : left + " עובדים"} מפעימה ${to} עוד לא ${left === 1 ? "הועבר" : "הועברו"} לכאן. מי שכבר בפעימה ${to + 1} לא ישתנה.`;
+  box.innerHTML = left ? `<div class="scc"><div class="scc-h"><b>מי ממשיך לפעימה ${to + 1}?</b></div>
+    <div class="scc-sub">${sub}</div>
     <button type="button" class="scc-btn" onclick="cfOpen()">${svgIcon("users", 16)} העברת ממשיכים מפעימה ${to}</button></div>` : "";
 }
 function cfOpen(){
@@ -31213,24 +31217,24 @@ Object.defineProperties(SPX, {
 return SPX;
 })();
 </script>
-<script src="theme.js?v=20261182"></script>
-<script src="shell.js?v=20261182"></script>
-<script src="ai.js?v=20261182"></script>
-<script src="users.js?v=20261182"></script>
-<script src="history.js?v=20261182"></script>
-<script src="voice.js?v=20261182"></script>
-<script src="prolinks.js?v=20261182"></script>
-<script src="mgrlinks.js?v=20261182"></script>
-<script src="mashlinks.js?v=20261182"></script>
-<script src="ratemeet.js?v=20261182"></script>
-<script src="projects.js?v=20261182"></script>
-<script src="waiting.js?v=20261182"></script>
-<script src="luxart.js?v=20261182"></script>
-<script src="lux.js?v=20261182"></script>
-<script src="luxrules.js?v=20261182"></script>
-<script src="luxflow.js?v=20261182"></script>
-<script src="luxcare.js?v=20261182"></script>
-<script src="line.js?v=20261182"></script>
+<script src="theme.js?v=20261183"></script>
+<script src="shell.js?v=20261183"></script>
+<script src="ai.js?v=20261183"></script>
+<script src="users.js?v=20261183"></script>
+<script src="history.js?v=20261183"></script>
+<script src="voice.js?v=20261183"></script>
+<script src="prolinks.js?v=20261183"></script>
+<script src="mgrlinks.js?v=20261183"></script>
+<script src="mashlinks.js?v=20261183"></script>
+<script src="ratemeet.js?v=20261183"></script>
+<script src="projects.js?v=20261183"></script>
+<script src="waiting.js?v=20261183"></script>
+<script src="luxart.js?v=20261183"></script>
+<script src="lux.js?v=20261183"></script>
+<script src="luxrules.js?v=20261183"></script>
+<script src="luxflow.js?v=20261183"></script>
+<script src="luxcare.js?v=20261183"></script>
+<script src="line.js?v=20261183"></script>
 <script>
 /* ===== איקס לניקוי בכל שורת חיפוש באפליקציה (נובמבר 2026) =====
    מוצא כל שדה חיפוש (גם כאלה שנבנים מחדש), ומוסיף לידו איקס קטן כשיש בו טקסט.
